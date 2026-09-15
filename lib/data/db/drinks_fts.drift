@@ -1,0 +1,10 @@
+-- 中文检索用 trigram，避免默认分词把汉字拆坏。
+CREATE VIRTUAL TABLE drinks_fts USING fts5(
+  drink_id UNINDEXED,
+  name_zh,
+  name_en,
+  summary,
+  intro,
+  flavor_tags,
+  tokenize = 'trigram'
+);

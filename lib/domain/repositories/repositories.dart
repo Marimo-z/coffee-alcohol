@@ -1,0 +1,60 @@
+import '../models/models.dart';
+
+/// 图鉴与吧台只读查询。
+abstract class CatalogRepository {
+  Future<List<DrinkSummary>> listDrinks(DrinkDomain domain, {String? categoryId});
+
+  Future<List<DrinkSummary>> featured(DrinkDomain domain);
+
+  Future<List<DrinkSummary>> recentViews();
+
+  Future<List<CategoryItem>> listCategories(DrinkDomain domain);
+
+  Future<List<IngredientItem>> listIngredients(IngredientKind kind);
+
+  Future<IngredientItem?> ingredientById(String id);
+
+  Future<List<DrinkSummary>> drinksUsingIngredient(String ingredientId);
+
+  Future<DrinkDetail?> drinkDetail(String id);
+
+  Future<List<DrinkSummary>> search({
+    required DrinkDomain domain,
+    String query = '',
+    String? ingredientId,
+    List<String> flavorTags = const [],
+    double? minAbv,
+    double? maxAbv,
+  });
+
+  Future<List<String>> allFlavorTags(DrinkDomain domain);
+
+  Future<void> recordView(String drinkId);
+}
+
+/// 收藏与菜单（咖单 / 酒单）。
+abstract class UserListRepository {
+  Future<List<DrinkSummary>> favorites({DrinkDomain? domain});
+
+  Future<List<DrinkSummary>> menu(DrinkDomain domain);
+
+  Future<void> toggleFavorite(String drinkId);
+
+  Future<void> toggleMenu(String drinkId);
+
+  Future<void> reorderMenu(DrinkDomain domain, List<String> drinkIds);
+}
+
+/// 外观、板块、时段等设置。
+abstract class SettingsRepository {
+  Future<AppSettings> load();
+
+  Future<void> save(AppSettings settings);
+}
+
+/// 本地 JSON 备份。
+abstract class BackupRepository {
+  Future<BackupPayload> export();
+
+  Future<BackupImportResult> importPayload(BackupPayload payload);
+}

@@ -1,0 +1,368 @@
+import 'package:drift/drift.dart';
+
+import '../../core/constants.dart';
+import '../../domain/models/models.dart';
+import '../../domain/repositories/repositories.dart';
+import 'db/app_database.dart';
+
+class DriftCatalogRepository implements CatalogRepository {
+  DriftCatalogRepository(this._db);
+
+  final AppDatabase _db;
+
+  Future<Set<String>> _favoriteIds() async {
+    final rows = await _db.select(_db.favorites).get();
+    return rows.map((e) => e.drinkId).toSet();
+  }
+
+  Future<Set<String>> _menuIds() async {
+    final rows = await _db.select(_db.menuItems).get();
+    return rows.map((e) => e.drinkId).toSet();
+  }
+
+  Future<List<DrinkSummary>> _mapDrinks(List<Drink> rows) async {
+    final fav = await _favoriteIds();
+    final menu = await _menuIds();
+    return rows
+        .map(
+          (row) => drinkToSummary(
+            row,
+            isFavorite: fav.contains(row.id),
+            onMenu: menu.contains(row.id),
+          ),
+        )
+        .toList();
+  }
+
+  @override
+  Future<List<DrinkSummary>> listDrinks(DrinkDomain domain, {String? categoryId}) async {
+    final query = _db.select(_db.drinks)
+      ..where((t) => t.retired.equals(0) & t.domain.equals(domain.storage));
+    if (categoryId != null) {
+      query.where((t) => t.categoryId.equals(categoryId));
+    }
+    query.orderBy([(t) => OrderingTerm.asc(t.nameZh)]);
+    return _mapDrinks(await query.get());
+  }
+
+  @override
+  Future<List<DrinkSummary>> featured(DrinkDomain domain) async {
+    final query = _db.select(_db.drinks)
+      ..where(
+        (t) =>
+            t.retired.equals(0) & t.domain.equals(domain.storage) & t.featured.equals(1),
+      )
+      ..limit(8);
+    return _mapDrinks(await query.get());
+  }
+
+  @override
+  Future<List<DrinkSummary>> recentViews() async {
+    final views =
+        await (_db.select(_db.drinkViews)..orderBy([(t) => OrderingTerm.desc(t.viewedAt)])).get();
+    if (views.isEmpty) return const [];
+    final ids = views.map((e) => e.drinkId).toList();
+    final drinks = await (_db.select(_db.drinks)..where((t) => t.id.isIn(ids) & t.retired.equals(0))).get();
+    final byId = {for (final d in drinks) d.id: d};
+    final ordered = [for (final id in ids) if (byId[id] != null) byId[id]!];
+    return _mapDrinks(ordered);
+  }
+
+  @override
+  Future<List<CategoryItem>> listCategories(DrinkDomain domain) async {
+    final cats =
+        await (_db.select(_db.categories)
+              ..where((t) => t.domain.equals(domain.storage))
+              ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+            .get();
+    final counts = <String, int>{};
+    final drinks = await (_db.select(
+      _db.drinks,
+    )..where((t) => t.retired.equals(0) & t.domain.equals(domain.storage))).get();
+    for (final drink in drinks) {
+      counts[drink.categoryId] = (counts[drink.categoryId] ?? 0) + 1;
+    }
+    return [
+      for (final cat in cats)
+        CategoryItem(
+          id: cat.id,
+          domain: domain,
+          name: cat.name,
+          sortOrder: cat.sortOrder,
+          coverAsset: cat.coverAsset,
+          drinkCount: counts[cat.id] ?? 0,
+        ),
+    ];
+  }
+
+  @override
+  Future<List<IngredientItem>> listIngredients(IngredientKind kind) async {
+    final rows =
+        await (_db.select(_db.ingredients)..where((t) => t.kind.equals(kind.name))).get();
+    rows.sort((a, b) => a.name.compareTo(b.name));
+    return rows.map(_mapIngredient).toList();
+  }
+
+  @override
+  Future<IngredientItem?> ingredientById(String id) async {
+    final row = await (_db.select(_db.ingredients)..where((t) => t.id.equals(id))).getSingleOrNull();
+    return row == null ? null : _mapIngredient(row);
+  }
+
+  IngredientItem _mapIngredient(Ingredient row) {
+    return IngredientItem(
+      id: row.id,
+      kind: row.kind == 'bean' ? IngredientKind.bean : IngredientKind.spirit,
+      name: row.name,
+      origin: row.origin,
+      summary: row.summary,
+      body: row.body,
+      flavorTags: decodeStringList(row.flavorTags),
+      methods: decodeStringList(row.methods),
+      imageAsset: row.imageAsset,
+    );
+  }
+
+  @override
+  Future<List<DrinkSummary>> drinksUsingIngredient(String ingredientId) async {
+    final links =
+        await (_db.select(_db.drinkIngredients)..where((t) => t.ingredientId.equals(ingredientId))).get();
+    final ids = links.map((e) => e.drinkId).toSet().toList();
+    if (ids.isEmpty) return const [];
+    final rows = await (_db.select(
+      _db.drinks,
+    )..where((t) => t.id.isIn(ids) & t.retired.equals(0))).get();
+    return _mapDrinks(rows);
+  }
+
+  @override
+  Future<DrinkDetail?> drinkDetail(String id) async {
+    final row = await (_db.select(_db.drinks)..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (row == null) return null;
+    final cat = await (_db.select(
+      _db.categories,
+    )..where((t) => t.id.equals(row.categoryId))).getSingleOrNull();
+    final recipeRows =
+        await (_db.select(_db.drinkIngredients)
+              ..where((t) => t.drinkId.equals(id))
+              ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+            .get();
+    final steps =
+        await (_db.select(_db.drinkSteps)
+              ..where((t) => t.drinkId.equals(id))
+              ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+            .get();
+    final notes =
+        await (_db.select(_db.flavorNotes)
+              ..where((t) => t.drinkId.equals(id))
+              ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+            .get();
+    final mapped = await _mapDrinks([row]);
+    String? base;
+    for (final line in recipeRows) {
+      if (line.isBase == 1) {
+        base = line.name;
+        break;
+      }
+    }
+    return DrinkDetail(
+      summary: mapped.first,
+      intro: row.intro,
+      categoryName: cat?.name ?? '',
+      recipe: [
+        for (final line in recipeRows)
+          RecipeLine(
+            ingredientId: line.ingredientId,
+            name: line.name,
+            amountMl: line.amountMl,
+            amountLabel: line.amountLabel,
+            isBase: line.isBase == 1,
+            sortOrder: line.sortOrder,
+          ),
+      ],
+      steps: [for (final step in steps) step.body],
+      flavorRadar: [
+        for (final note in notes)
+          FlavorRadarPoint(axis: note.axis, label: note.label, value: note.value),
+      ],
+      tips: row.tips,
+      baseIngredientName: base,
+    );
+  }
+
+  @override
+  Future<List<DrinkSummary>> search({
+    required DrinkDomain domain,
+    String query = '',
+    String? ingredientId,
+    List<String> flavorTags = const [],
+    double? minAbv,
+    double? maxAbv,
+  }) async {
+    final rows = await _db.searchDrinks(
+      domain: domain.storage,
+      query: query,
+      ingredientId: ingredientId,
+      flavorTags: flavorTags,
+      minAbv: minAbv,
+      maxAbv: maxAbv,
+    );
+    return _mapDrinks(rows);
+  }
+
+  @override
+  Future<List<String>> allFlavorTags(DrinkDomain domain) async {
+    final rows = await (_db.select(
+      _db.drinks,
+    )..where((t) => t.retired.equals(0) & t.domain.equals(domain.storage))).get();
+    final tags = <String>{};
+    for (final row in rows) {
+      tags.addAll(decodeStringList(row.flavorTags));
+    }
+    final list = tags.toList()..sort();
+    return list;
+  }
+
+  @override
+  Future<void> recordView(String drinkId) async {
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await _db.into(_db.drinkViews).insertOnConflictUpdate(
+      DrinkViewsCompanion(drinkId: Value(drinkId), viewedAt: Value(now)),
+    );
+    final all =
+        await (_db.select(_db.drinkViews)..orderBy([(t) => OrderingTerm.desc(t.viewedAt)])).get();
+    if (all.length > CaConstants.maxRecentViews) {
+      final extra = all.skip(CaConstants.maxRecentViews);
+      for (final row in extra) {
+        await (_db.delete(_db.drinkViews)..where((t) => t.drinkId.equals(row.drinkId))).go();
+      }
+    }
+  }
+}
+
+class DriftUserListRepository implements UserListRepository {
+  DriftUserListRepository(this._db, this._catalog);
+
+  final AppDatabase _db;
+  final CatalogRepository _catalog;
+
+  @override
+  Future<List<DrinkSummary>> favorites({DrinkDomain? domain}) async {
+    final rows =
+        await (_db.select(_db.favorites)..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).get();
+    final result = <DrinkSummary>[];
+    for (final row in rows) {
+      final detail = await _catalog.drinkDetail(row.drinkId);
+      if (detail == null) continue;
+      if (domain != null && detail.summary.domain != domain) continue;
+      result.add(detail.summary.copyWith(isFavorite: true));
+    }
+    return result;
+  }
+
+  @override
+  Future<List<DrinkSummary>> menu(DrinkDomain domain) async {
+    final rows =
+        await (_db.select(_db.menuItems)
+              ..where((t) => t.domain.equals(domain.storage))
+              ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+            .get();
+    final result = <DrinkSummary>[];
+    for (final row in rows) {
+      final detail = await _catalog.drinkDetail(row.drinkId);
+      if (detail == null) continue;
+      result.add(detail.summary.copyWith(onMenu: true));
+    }
+    return result;
+  }
+
+  @override
+  Future<void> toggleFavorite(String drinkId) async {
+    final existing =
+        await (_db.select(_db.favorites)..where((t) => t.drinkId.equals(drinkId))).getSingleOrNull();
+    if (existing == null) {
+      await _db
+          .into(_db.favorites)
+          .insert(
+            FavoritesCompanion.insert(
+              drinkId: drinkId,
+              createdAt: DateTime.now().millisecondsSinceEpoch,
+            ),
+          );
+    } else {
+      await (_db.delete(_db.favorites)..where((t) => t.drinkId.equals(drinkId))).go();
+    }
+  }
+
+  @override
+  Future<void> toggleMenu(String drinkId) async {
+    final existing =
+        await (_db.select(_db.menuItems)..where((t) => t.drinkId.equals(drinkId))).getSingleOrNull();
+    if (existing != null) {
+      await (_db.delete(_db.menuItems)..where((t) => t.drinkId.equals(drinkId))).go();
+      return;
+    }
+    final drink = await (_db.select(_db.drinks)..where((t) => t.id.equals(drinkId))).getSingle();
+    final maxOrder = await (_db.select(_db.menuItems)..where((t) => t.domain.equals(drink.domain)))
+        .get()
+        .then((rows) => rows.isEmpty ? -1 : rows.map((e) => e.sortOrder).reduce((a, b) => a > b ? a : b));
+    await _db
+        .into(_db.menuItems)
+        .insert(
+          MenuItemsCompanion.insert(
+            drinkId: drinkId,
+            domain: drink.domain,
+            sortOrder: maxOrder + 1,
+            createdAt: DateTime.now().millisecondsSinceEpoch,
+          ),
+        );
+  }
+
+  @override
+  Future<void> reorderMenu(DrinkDomain domain, List<String> drinkIds) async {
+    await _db.transaction(() async {
+      for (var i = 0; i < drinkIds.length; i++) {
+        await (_db.update(_db.menuItems)..where((t) => t.drinkId.equals(drinkIds[i]))).write(
+          MenuItemsCompanion(sortOrder: Value(i)),
+        );
+      }
+    });
+  }
+}
+
+class DriftSettingsRepository implements SettingsRepository {
+  DriftSettingsRepository(this._db);
+
+  final AppDatabase _db;
+
+  @override
+  Future<AppSettings> load() async {
+    await _db.ensureDefaults();
+    final row = await (_db.select(_db.appSettingsRows)..where((t) => t.id.equals(1))).getSingle();
+    return AppSettings(
+      themeMode: ThemePrefX.fromStorage(row.themeMode),
+      domainMode: DomainPrefX.fromStorage(row.domainMode),
+      dayStartMinutes: row.dayStartMinutes,
+      nightStartMinutes: row.nightStartMinutes,
+      volumeUnit: VolumeUnitX.fromStorage(row.volumeUnit),
+      notifyDomainSwitch: row.notifyDomainSwitch == 1,
+    );
+  }
+
+  @override
+  Future<void> save(AppSettings settings) async {
+    await _db
+        .into(_db.appSettingsRows)
+        .insertOnConflictUpdate(
+          AppSettingsRowsCompanion(
+            id: const Value(1),
+            themeMode: Value(settings.themeMode.storage),
+            domainMode: Value(settings.domainMode.storage),
+            dayStartMinutes: Value(settings.dayStartMinutes),
+            nightStartMinutes: Value(settings.nightStartMinutes),
+            volumeUnit: Value(settings.volumeUnit.storage),
+            notifyDomainSwitch: Value(settings.notifyDomainSwitch ? 1 : 0),
+          ),
+        );
+  }
+}

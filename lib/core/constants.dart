@@ -1,0 +1,12 @@
+/// 应用级常量。
+abstract final class CaConstants {
+  static const appName = '日咖夜酒';
+  static const appShort = 'C&A';
+  static const backupFormat = 'ca-backup';
+  static const backupFormatVersion = 1;
+  static const defaultDayStartMinutes = 7 * 60;
+  static const defaultNightStartMinutes = 18 * 60;
+  static const maxRecentViews = 10;
+  static const mlPerOz = 29.5735;
+  static const notificationChannelId = 'ca_day_night';
+}

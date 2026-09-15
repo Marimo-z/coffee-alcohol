@@ -1,0 +1,19 @@
+---
+description: 日咖夜酒（C&A）离线 App 的产品与工程约束
+alwaysApply: true
+---
+
+# 日咖夜酒 C&A
+
+先读 `docs/README.md`。尚未 `flutter create` 时不要写业务 Dart；一旦开始实现，以 `docs/` 为准。
+
+- 离线：禁止业务 HTTP；字体和图片必须在 assets。
+- 首期仅 Android。通知只初始化 Android。
+- 栈：Flutter、Riverpod（codegen）、go_router、Drift、fl_chart、phosphor_icons。不要混用 Bloc/GetX/Material Icons。
+- 导航：今日 / 图鉴 / 菜单 / 我的。吧台与收藏是二级页。菜单内部分 **咖单** 与 **酒单**。
+- 外观（明亮/暗色/跟随时间）与板块（咖啡/酒/跟随时间）是两套独立开关。
+- 颜色走 ColorScheme / CaColors，禁止页面硬编码色值。字体：标题 Noto Serif SC，正文 Noto Sans SC。
+- 种子 UPSERT 不得清空 favorites、menu_items。
+- 注释：中文、一句功能说明；不要复述代码。
+- UI 以 `docs/03-设计系统.md` 为准，不要套用 ui-ux-pro-max 的 Caveat/落地页方案。
+- 不要使用 `flutter-use-http-package` 接接口。

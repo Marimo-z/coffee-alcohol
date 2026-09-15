@@ -1,0 +1,182 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+
+import '../../core/constants.dart';
+import '../../domain/models/models.dart';
+import 'tables.dart';
+
+part 'app_database.g.dart';
+
+/// 本地 SQLite：图鉴种子 + 用户收藏/菜单/设置。
+@DriftDatabase(
+  tables: [
+    Categories,
+    Ingredients,
+    Drinks,
+    DrinkIngredients,
+    DrinkSteps,
+    FlavorNotes,
+    Favorites,
+    MenuItems,
+    DrinkViews,
+    AppSettingsRows,
+    SeedMeta,
+  ],
+  include: {'drinks_fts.drift'},
+)
+class AppDatabase extends _$AppDatabase {
+  AppDatabase([QueryExecutor? executor])
+    : super(executor ?? driftDatabase(name: 'ca_app'));
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (m) async {
+      await m.createAll();
+      await customStatement('''
+CREATE VIRTUAL TABLE IF NOT EXISTS drinks_fts USING fts5(
+  drink_id UNINDEXED,
+  name_zh,
+  name_en,
+  summary,
+  intro,
+  flavor_tags,
+  tokenize='trigram'
+);
+''');
+    },
+  );
+
+  Future<void> ensureDefaults() async {
+    final settings = await (select(appSettingsRows)..where((t) => t.id.equals(1))).getSingleOrNull();
+    if (settings == null) {
+      await into(appSettingsRows).insert(
+        AppSettingsRowsCompanion.insert(
+          id: const Value(1),
+          themeMode: ThemePref.followTime.storage,
+          domainMode: DomainPref.followTime.storage,
+          dayStartMinutes: CaConstants.defaultDayStartMinutes,
+          nightStartMinutes: CaConstants.defaultNightStartMinutes,
+          volumeUnit: VolumeUnit.ml.storage,
+          notifyDomainSwitch: 0,
+        ),
+      );
+    }
+  }
+
+  Future<int> currentCatalogVersion() async {
+    final row = await (select(seedMeta)..where((t) => t.id.equals(1))).getSingleOrNull();
+    return row?.catalogVersion ?? 0;
+  }
+
+  Future<void> rebuildFts() async {
+    await customStatement('DELETE FROM drinks_fts');
+    final rows = await (select(drinks)..where((t) => t.retired.equals(0))).get();
+    for (final row in rows) {
+      await customStatement(
+        'INSERT INTO drinks_fts(drink_id, name_zh, name_en, summary, intro, flavor_tags) VALUES (?, ?, ?, ?, ?, ?)',
+        [
+          row.id,
+          row.nameZh,
+          row.nameEn ?? '',
+          row.summary,
+          row.intro,
+          row.flavorTags,
+        ],
+      );
+    }
+  }
+
+  Future<List<Drink>> searchDrinks({
+    required String domain,
+    String query = '',
+    String? ingredientId,
+    List<String> flavorTags = const [],
+    double? minAbv,
+    double? maxAbv,
+  }) async {
+    final like = '%$query%';
+    final hasQuery = query.trim().isNotEmpty;
+    var sql = '''
+SELECT d.* FROM drinks d
+WHERE d.retired = 0 AND d.domain = ?
+''';
+    final args = <Variable<Object>>[Variable.withString(domain)];
+    if (hasQuery) {
+      sql += '''
+AND (
+  d.id IN (SELECT drink_id FROM drinks_fts WHERE drinks_fts MATCH ?)
+  OR d.name_zh LIKE ? OR IFNULL(d.name_en,'') LIKE ?
+  OR d.summary LIKE ? OR d.flavor_tags LIKE ?
+)
+''';
+      args.addAll([
+        Variable.withString(query.trim()),
+        Variable.withString(like),
+        Variable.withString(like),
+        Variable.withString(like),
+        Variable.withString(like),
+      ]);
+    }
+    if (ingredientId != null) {
+      sql +=
+          'AND EXISTS (SELECT 1 FROM drink_ingredients di WHERE di.drink_id = d.id AND di.ingredient_id = ?) ';
+      args.add(Variable.withString(ingredientId));
+    }
+    if (minAbv != null) {
+      sql += 'AND IFNULL(d.abv_percent, 0) >= ? ';
+      args.add(Variable.withReal(minAbv));
+    }
+    if (maxAbv != null) {
+      sql += 'AND IFNULL(d.abv_percent, 0) <= ? ';
+      args.add(Variable.withReal(maxAbv));
+    }
+    for (final tag in flavorTags) {
+      sql += 'AND d.flavor_tags LIKE ? ';
+      args.add(Variable.withString('%$tag%'));
+    }
+    sql += 'ORDER BY d.name_zh';
+    final rows = await customSelect(
+      sql,
+      variables: args,
+      readsFrom: {drinks},
+    ).get();
+    return rows.map((row) => drinks.map(row.data)).toList();
+  }
+}
+
+List<String> decodeStringList(String raw) {
+  if (raw.isEmpty) return const [];
+  final decoded = jsonDecode(raw);
+  if (decoded is List) {
+    return decoded.map((e) => e.toString()).toList();
+  }
+  return const [];
+}
+
+String encodeStringList(List<String> values) => jsonEncode(values);
+
+DrinkSummary drinkToSummary(
+  Drink row, {
+  bool isFavorite = false,
+  bool onMenu = false,
+}) {
+  return DrinkSummary(
+    id: row.id,
+    domain: DrinkDomainX.fromStorage(row.domain),
+    categoryId: row.categoryId,
+    nameZh: row.nameZh,
+    nameEn: row.nameEn,
+    summary: row.summary,
+    abvPercent: row.abvPercent,
+    featured: row.featured == 1,
+    imageAsset: row.imageAsset,
+    flavorTags: decodeStringList(row.flavorTags),
+    isFavorite: isFavorite,
+    onMenu: onMenu,
+  );
+}

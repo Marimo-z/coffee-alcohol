@@ -1,0 +1,142 @@
+{
+  "version": 1,
+  "categories": [
+    {
+      "id": "cat_espresso",
+      "domain": "coffee",
+      "name": "意式",
+      "sortOrder": 0,
+      "coverAsset": null
+    },
+    {
+      "id": "cat_short",
+      "domain": "alcohol",
+      "name": "经典短饮",
+      "sortOrder": 0,
+      "coverAsset": null
+    }
+  ],
+  "ingredients": [
+    {
+      "id": "ing_espresso_blend",
+      "kind": "bean",
+      "name": "意式拼配",
+      "origin": "多产地拼配",
+      "summary": "厚实油脂，适合浓缩与奶咖。",
+      "body": "意式拼配通常混合数个产地，追求稳定的苦甜平衡与持久的油脂。吧台用它做浓缩底，再延展成美式或拿铁。深烘常见，但不是唯一选择。",
+      "flavorTags": ["可可", "坚果", "焦糖"],
+      "methods": ["浓缩", "美式", "奶咖"],
+      "imageAsset": null
+    },
+    {
+      "id": "ing_gin",
+      "kind": "spirit",
+      "name": "金酒",
+      "origin": "伦敦干金",
+      "summary": "杜松子为骨，柑橘与草本为翼。",
+      "body": "金酒以杜松子为法定香气核心。伦敦干金酒风格干净、偏干，是内格罗尼、马天尼等短饮的常见骨架。选酒时看杜松是否清晰，而不是只看酒精度。",
+      "flavorTags": ["杜松", "柑橘", "草本"],
+      "methods": ["搅拌", "摇和", "高球"],
+      "imageAsset": null
+    }
+  ],
+  "drinks": [
+    {
+      "id": "drink_americano",
+      "domain": "coffee",
+      "categoryId": "cat_espresso",
+      "nameZh": "美式",
+      "nameEn": "Americano",
+      "summary": "浓缩加水，干净而长。",
+      "intro": "美式把浓缩的密度摊开，让可可与烘焙香在热水里慢慢散开。它不是「稀释的失败」，而是另一种喝法：温度、水量、是否保留油脂，都会改变一口的厚度。适合当作白天图鉴的起点。",
+      "abvPercent": null,
+      "featured": true,
+      "imageAsset": null,
+      "tips": "想更接近手冲的干净，把热水先倒进杯再注入浓缩，油脂会薄一些。",
+      "flavorTags": ["可可", "烘焙", "干净"],
+      "flavorRadar": [
+        { "axis": "acid", "label": "酸", "value": 2 },
+        { "axis": "sweet", "label": "甜", "value": 2 },
+        { "axis": "bitter", "label": "苦", "value": 3 },
+        { "axis": "body", "label": "醇厚度", "value": 2 }
+      ],
+      "recipe": [
+        {
+          "ingredientId": "ing_espresso_blend",
+          "name": "浓缩咖啡",
+          "amountMl": 30,
+          "amountLabel": null,
+          "isBase": true
+        },
+        {
+          "ingredientId": null,
+          "name": "热水",
+          "amountMl": 120,
+          "amountLabel": null,
+          "isBase": false
+        }
+      ],
+      "steps": [
+        "萃取一份浓缩，观察油脂是否完整。",
+        "杯中先放热水，再缓缓注入浓缩，或反过来以保留更多油脂。",
+        "不加糖先喝一口，再决定要不要缩短或加长水量。"
+      ]
+    },
+    {
+      "id": "drink_negroni",
+      "domain": "alcohol",
+      "categoryId": "cat_short",
+      "nameZh": "内格罗尼",
+      "nameEn": "Negroni",
+      "summary": "金酒、甜苦艾与金巴丽，一比一。",
+      "intro": "内格罗尼是短饮里最直白的平衡课：金酒的杜松、甜苦艾的草药甜、金巴丽的苦橙。三等份搅拌，喝起来应该是苦、甜、香气同时在场，而不是某一种原料在喊。它适合夜晚酒单的第一行。",
+      "abvPercent": 28,
+      "featured": true,
+      "imageAsset": null,
+      "tips": "橙皮只挤油、不要整块丢进嘴里咬。冰块要大，融化慢。",
+      "flavorTags": ["苦", "柑橘", "草本"],
+      "flavorRadar": [
+        { "axis": "acid", "label": "酸", "value": 2 },
+        { "axis": "sweet", "label": "甜", "value": 3 },
+        { "axis": "bitter", "label": "苦", "value": 4 },
+        { "axis": "body", "label": "酒体", "value": 3 },
+        { "axis": "spice", "label": "香料", "value": 3 }
+      ],
+      "recipe": [
+        {
+          "ingredientId": "ing_gin",
+          "name": "金酒",
+          "amountMl": 30,
+          "amountLabel": null,
+          "isBase": true
+        },
+        {
+          "ingredientId": null,
+          "name": "甜苦艾酒",
+          "amountMl": 30,
+          "amountLabel": null,
+          "isBase": false
+        },
+        {
+          "ingredientId": null,
+          "name": "金巴丽",
+          "amountMl": 30,
+          "amountLabel": null,
+          "isBase": false
+        },
+        {
+          "ingredientId": null,
+          "name": "橙皮",
+          "amountMl": null,
+          "amountLabel": "1 片",
+          "isBase": false
+        }
+      ],
+      "steps": [
+        "搅拌杯加冰块，按金酒、甜苦艾、金巴丽的顺序倒入。",
+        "搅拌至杯壁起雾，酒液变冷但仍清澈。",
+        "滤入装有大冰块的洛克杯，挤橙皮油于液面，挂皮即可。"
+      ]
+    }
+  ]
+}

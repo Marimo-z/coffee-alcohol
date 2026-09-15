@@ -1,0 +1,627 @@
+{
+  "version": 2,
+  "categories": [
+    { "id": "cat_espresso", "domain": "coffee", "name": "意式", "sortOrder": 0, "coverAsset": null },
+    { "id": "cat_pour", "domain": "coffee", "name": "手冲", "sortOrder": 1, "coverAsset": null },
+    { "id": "cat_milk", "domain": "coffee", "name": "奶咖", "sortOrder": 2, "coverAsset": null },
+    { "id": "cat_sweet", "domain": "coffee", "name": "巧克力与甜", "sortOrder": 3, "coverAsset": null },
+    { "id": "cat_iced", "domain": "coffee", "name": "冰饮", "sortOrder": 4, "coverAsset": null },
+    { "id": "cat_short", "domain": "alcohol", "name": "经典短饮", "sortOrder": 0, "coverAsset": null },
+    { "id": "cat_long", "domain": "alcohol", "name": "长饮", "sortOrder": 1, "coverAsset": null },
+    { "id": "cat_sour", "domain": "alcohol", "name": "酸酒", "sortOrder": 2, "coverAsset": null },
+    { "id": "cat_sparkling", "domain": "alcohol", "name": "气泡", "sortOrder": 3, "coverAsset": null },
+    { "id": "cat_zero", "domain": "alcohol", "name": "无酒精", "sortOrder": 4, "coverAsset": null }
+  ],
+  "ingredients": [
+    {
+      "id": "ing_espresso_blend",
+      "kind": "bean",
+      "name": "意式拼配",
+      "origin": "多产地拼配",
+      "summary": "厚实油脂，适合浓缩与奶咖。",
+      "body": "意式拼配通常混合数个产地，追求稳定的苦甜平衡与持久的油脂。吧台用它做浓缩底，再延展成美式或拿铁。深烘常见，但不是唯一选择。",
+      "flavorTags": ["可可", "坚果", "焦糖"],
+      "methods": ["浓缩", "美式", "奶咖"],
+      "imageAsset": null
+    },
+    {
+      "id": "ing_ethiopia",
+      "kind": "bean",
+      "name": "埃塞俄比亚水洗",
+      "origin": "耶加雪菲一带",
+      "summary": "干净的柑橘与花香，适合手冲。",
+      "body": "水洗处理把果胶洗去，杯测更干净。浅中烘时常见柠檬、茉莉，苦感靠后。手冲时水温略降，能让花香先出来，再落到茶感收尾。",
+      "flavorTags": ["柑橘", "花香", "茶感"],
+      "methods": ["手冲", "冷萃"],
+      "imageAsset": null
+    },
+    {
+      "id": "ing_gin",
+      "kind": "spirit",
+      "name": "金酒",
+      "origin": "伦敦干金",
+      "summary": "杜松子为骨，柑橘与草本为翼。",
+      "body": "金酒以杜松子为香气核心。伦敦干金酒风格干净、偏干，是内格罗尼、马天尼、金汤力的常见骨架。选酒时看杜松是否清晰，而不是只看酒精度。",
+      "flavorTags": ["杜松", "柑橘", "草本"],
+      "methods": ["搅拌", "摇和", "高球"],
+      "imageAsset": null
+    },
+    {
+      "id": "ing_sweet_vermouth",
+      "kind": "spirit",
+      "name": "甜苦艾酒",
+      "origin": "意大利红苦艾",
+      "summary": "草药甜与葡萄底，短饮里的柔软那一层。",
+      "body": "甜苦艾酒是加了草药的加强葡萄酒。开瓶后要冷藏，香气会慢慢变钝。它在内格罗尼和曼哈顿里负责甜与草本，用量与金酒或威士忌对等时，酒体才站得住。",
+      "flavorTags": ["草药", "甜", "葡萄"],
+      "methods": ["搅拌", "加冰净饮"],
+      "imageAsset": null
+    },
+    {
+      "id": "ing_campari",
+      "kind": "spirit",
+      "name": "金巴丽",
+      "origin": "意大利苦酒",
+      "summary": "苦橙与草药，红色那一笔。",
+      "body": "金巴丽是意大利开胃苦酒，苦橙皮和草药很直白。它几乎不单独喝得很长，却能把金酒或气泡酒拉出轮廓。内格罗尼里它负责苦，少一点会甜，多一点会涩。",
+      "flavorTags": ["苦橙", "草药", "苦"],
+      "methods": ["搅拌", "高球"],
+      "imageAsset": null
+    },
+    {
+      "id": "ing_whisky",
+      "kind": "spirit",
+      "name": "威士忌",
+      "origin": "调和或波本",
+      "summary": "谷物与橡木，短饮和酸酒都能撑住。",
+      "body": "吧台短饮常用波本或调和威士忌：前者香草与玉米甜更明显，后者更平整。酸酒要选不至于被柠檬盖过的酒体；曼哈顿则需要能和甜苦艾握手的橡木香。",
+      "flavorTags": ["橡木", "香草", "谷物"],
+      "methods": ["搅拌", "摇和", "净饮"],
+      "imageAsset": null
+    },
+    {
+      "id": "ing_rum",
+      "kind": "spirit",
+      "name": "朗姆",
+      "origin": "白朗姆 / 金朗姆",
+      "summary": "甘蔗底，莫吉托与代基里的骨架。",
+      "body": "白朗姆干净、偏甜草本，适合莫吉托和代基里；金朗姆带一点桶味，长饮更暖。摇和时不要把糖浆当主角，朗姆自己要先被喝到。",
+      "flavorTags": ["甘蔗", "香草", "热带"],
+      "methods": ["摇和", "捣棒", "高球"],
+      "imageAsset": null
+    },
+    {
+      "id": "ing_tequila",
+      "kind": "spirit",
+      "name": "龙舌兰",
+      "origin": "墨西哥 Blanco",
+      "summary": "龙舌兰植物的草本与胡椒。",
+      "body": "未过桶的 Blanco 更接近植物本身：草、胡椒、一点柑橘。玛格丽塔要的是这层干净，而不是被糖浆和盐圈盖住。选 100% 龙舌兰，杂酒会发甜发闷。",
+      "flavorTags": ["草本", "胡椒", "柑橘"],
+      "methods": ["摇和", "高球"],
+      "imageAsset": null
+    }
+  ],
+  "drinks": [
+    {
+      "id": "drink_americano",
+      "domain": "coffee",
+      "categoryId": "cat_espresso",
+      "nameZh": "美式",
+      "nameEn": "Americano",
+      "summary": "浓缩加水，干净而长。",
+      "intro": "美式把浓缩的密度摊开，让可可与烘焙香在热水里慢慢散开。它不是稀释的失败，而是另一种喝法：温度、水量、是否保留油脂，都会改变一口的厚度。适合当作白天图鉴的起点。",
+      "abvPercent": null,
+      "featured": true,
+      "imageAsset": null,
+      "tips": "想更接近手冲的干净，把热水先倒进杯再注入浓缩，油脂会薄一些。",
+      "flavorTags": ["可可", "烘焙", "干净"],
+      "flavorRadar": [
+        { "axis": "acid", "label": "酸", "value": 2 },
+        { "axis": "sweet", "label": "甜", "value": 2 },
+        { "axis": "bitter", "label": "苦", "value": 3 },
+        { "axis": "body", "label": "醇厚度", "value": 2 }
+      ],
+      "recipe": [
+        { "ingredientId": "ing_espresso_blend", "name": "浓缩咖啡", "amountMl": 30, "amountLabel": null, "isBase": true },
+        { "ingredientId": null, "name": "热水", "amountMl": 120, "amountLabel": null, "isBase": false }
+      ],
+      "steps": [
+        "萃取一份浓缩，观察油脂是否完整。",
+        "杯中先放热水，再缓缓注入浓缩，或反过来以保留更多油脂。",
+        "不加糖先喝一口，再决定要不要缩短或加长水量。"
+      ]
+    },
+    {
+      "id": "drink_espresso",
+      "domain": "coffee",
+      "categoryId": "cat_espresso",
+      "nameZh": "浓缩",
+      "nameEn": "Espresso",
+      "summary": "短、密、带油脂的一口。",
+      "intro": "浓缩是意式吧台的度量衡。二十五到三十秒里，水穿过压实的粉饼，把可可、焦糖和一点点酸挤进一小杯。喝它不是为了提神仪式感，而是为了判断这锅豆子今天能不能撑起后面的美式和奶咖。",
+      "abvPercent": null,
+      "featured": false,
+      "imageAsset": null,
+      "tips": "粉量、研磨、时间三者只改一个，才知道问题出在哪。",
+      "flavorTags": ["可可", "焦糖", "油脂"],
+      "flavorRadar": [
+        { "axis": "acid", "label": "酸", "value": 2 },
+        { "axis": "sweet", "label": "甜", "value": 3 },
+        { "axis": "bitter", "label": "苦", "value": 4 },
+        { "axis": "body", "label": "醇厚度", "value": 5 }
+      ],
+      "recipe": [
+        { "ingredientId": "ing_espresso_blend", "name": "意式拼配", "amountMl": null, "amountLabel": "18 g", "isBase": true },
+        { "ingredientId": null, "name": "萃取液", "amountMl": 36, "amountLabel": null, "isBase": false }
+      ],
+      "steps": [
+        "研磨到手指搓起来像细砂糖，填压平整。",
+        "萃取约 25 到 30 秒，出液约两倍粉重。",
+        "先闻油脂，再一口喝完，判断苦甜是否同时在场。"
+      ]
+    },
+    {
+      "id": "drink_latte",
+      "domain": "coffee",
+      "categoryId": "cat_milk",
+      "nameZh": "拿铁",
+      "nameEn": "Caffè Latte",
+      "summary": "浓缩加温奶，拉成一层丝绒。",
+      "intro": "拿铁用牛奶把浓缩的锋利磨圆。好的温奶不是泡泡堆，而是能倒出丝带的微沫。咖啡要还能被喝到，不能只剩甜奶。白天菜单上它往往是第一杯，因为好做，也容易做错。",
+      "abvPercent": null,
+      "featured": true,
+      "imageAsset": null,
+      "tips": "牛奶停在六十度上下，舌尖刚好不烫，甜感最高。",
+      "flavorTags": ["奶", "可可", "顺滑"],
+      "flavorRadar": [
+        { "axis": "acid", "label": "酸", "value": 1 },
+        { "axis": "sweet", "label": "甜", "value": 4 },
+        { "axis": "bitter", "label": "苦", "value": 2 },
+        { "axis": "body", "label": "醇厚度", "value": 4 }
+      ],
+      "recipe": [
+        { "ingredientId": "ing_espresso_blend", "name": "浓缩咖啡", "amountMl": 30, "amountLabel": null, "isBase": true },
+        { "ingredientId": null, "name": "温牛奶", "amountMl": 180, "amountLabel": null, "isBase": false }
+      ],
+      "steps": [
+        "萃取一份浓缩到杯中。",
+        "打发牛奶至微沫、有光泽，不要大泡。",
+        "从中心注入，收尾拉出简单的叶片即可。"
+      ]
+    },
+    {
+      "id": "drink_cappuccino",
+      "domain": "coffee",
+      "categoryId": "cat_milk",
+      "nameZh": "卡布奇诺",
+      "nameEn": "Cappuccino",
+      "summary": "浓缩、奶与沫，三层更短。",
+      "intro": "卡布奇诺比拿铁更短、沫更厚。传统比例接近一比一比一：浓缩、温奶、奶沫。喝到的是咖啡切过奶盖，而不是一整杯甜汤。它适合想喝奶咖、又不想喝太长的上午。",
+      "abvPercent": null,
+      "featured": false,
+      "imageAsset": null,
+      "tips": "杯子小一些，沫才能堆住，不会迅速塌成拿铁。",
+      "flavorTags": ["奶沫", "可可", "烘焙"],
+      "flavorRadar": [
+        { "axis": "acid", "label": "酸", "value": 2 },
+        { "axis": "sweet", "label": "甜", "value": 3 },
+        { "axis": "bitter", "label": "苦", "value": 3 },
+        { "axis": "body", "label": "醇厚度", "value": 4 }
+      ],
+      "recipe": [
+        { "ingredientId": "ing_espresso_blend", "name": "浓缩咖啡", "amountMl": 30, "amountLabel": null, "isBase": true },
+        { "ingredientId": null, "name": "温牛奶", "amountMl": 60, "amountLabel": null, "isBase": false },
+        { "ingredientId": null, "name": "奶沫", "amountMl": 60, "amountLabel": null, "isBase": false }
+      ],
+      "steps": [
+        "萃取一份浓缩到杯中。",
+        "牛奶打发得比拿铁更厚一层。",
+        "注入后保留明显奶盖，撒可可粉可选。"
+      ]
+    },
+    {
+      "id": "drink_oat_latte",
+      "domain": "coffee",
+      "categoryId": "cat_milk",
+      "nameZh": "燕麦拿铁",
+      "nameEn": "Oat Latte",
+      "summary": "燕麦奶的谷物甜，托住浓缩。",
+      "intro": "燕麦拿铁不是拿铁的替代品口号，而是另一种甜：谷物、一点脂感，和深烘浓缩很合。选适合打发的燕麦奶，才容易打出微沫。如果燕麦味盖过咖啡，多半是奶太香或浓缩太淡。",
+      "abvPercent": null,
+      "featured": false,
+      "imageAsset": null,
+      "tips": "燕麦奶比牛奶更容易煮沸发甜发腻，温度宁低勿高。",
+      "flavorTags": ["谷物", "奶", "焦糖"],
+      "flavorRadar": [
+        { "axis": "acid", "label": "酸", "value": 1 },
+        { "axis": "sweet", "label": "甜", "value": 4 },
+        { "axis": "bitter", "label": "苦", "value": 2 },
+        { "axis": "body", "label": "醇厚度", "value": 4 }
+      ],
+      "recipe": [
+        { "ingredientId": "ing_espresso_blend", "name": "浓缩咖啡", "amountMl": 30, "amountLabel": null, "isBase": true },
+        { "ingredientId": null, "name": "燕麦奶", "amountMl": 180, "amountLabel": null, "isBase": false }
+      ],
+      "steps": [
+        "萃取一份浓缩到杯中。",
+        "燕麦奶加热并轻轻打出微沫。",
+        "注入时观察分层，不要把底部咖啡冲散成一锅灰。"
+      ]
+    },
+    {
+      "id": "drink_pour_over",
+      "domain": "coffee",
+      "categoryId": "cat_pour",
+      "nameZh": "手冲",
+      "nameEn": "Pour Over",
+      "summary": "热水绕圈，把豆子摊成一杯茶感。",
+      "intro": "手冲没有浓缩的密度，却能把产地香气摊开。浅烘埃塞常见柑橘和花，注水节奏决定酸是明亮还是尖。它适合愿意等三分钟的白天，而不是赶路的一口因。",
+      "abvPercent": null,
+      "featured": true,
+      "imageAsset": null,
+      "tips": "粉水比可从 1:15 起，水先闷蒸半分钟再绕圈。",
+      "flavorTags": ["柑橘", "花香", "茶感"],
+      "flavorRadar": [
+        { "axis": "acid", "label": "酸", "value": 4 },
+        { "axis": "sweet", "label": "甜", "value": 3 },
+        { "axis": "bitter", "label": "苦", "value": 1 },
+        { "axis": "body", "label": "醇厚度", "value": 2 }
+      ],
+      "recipe": [
+        { "ingredientId": "ing_ethiopia", "name": "埃塞俄比亚水洗", "amountMl": null, "amountLabel": "15 g", "isBase": true },
+        { "ingredientId": null, "name": "热水", "amountMl": 225, "amountLabel": "约 92°C", "isBase": false }
+      ],
+      "steps": [
+        "滤纸润湿，粉倒入刮平，记时间。",
+        "先注入约两倍粉重的水闷蒸三十秒。",
+        "分两到三圈注完，总时间约两分半到三分，滤尽即饮。"
+      ]
+    },
+    {
+      "id": "drink_mocha",
+      "domain": "coffee",
+      "categoryId": "cat_sweet",
+      "nameZh": "摩卡",
+      "nameEn": "Caffè Mocha",
+      "summary": "可可、浓缩与奶，甜要有骨。",
+      "intro": "摩卡容易做成热巧克力加一点咖啡。真正好喝的是可可苦和浓缩苦对上，牛奶只负责把它们送进嘴里。巧克力酱少放，先尝咖啡，再决定要不要更甜。",
+      "abvPercent": null,
+      "featured": false,
+      "imageAsset": null,
+      "tips": "用可可粉或苦甜酱，不要用过甜的即溶热巧粉当唯一味道。",
+      "flavorTags": ["可可", "甜", "奶"],
+      "flavorRadar": [
+        { "axis": "acid", "label": "酸", "value": 1 },
+        { "axis": "sweet", "label": "甜", "value": 5 },
+        { "axis": "bitter", "label": "苦", "value": 3 },
+        { "axis": "body", "label": "醇厚度", "value": 4 }
+      ],
+      "recipe": [
+        { "ingredientId": "ing_espresso_blend", "name": "浓缩咖啡", "amountMl": 30, "amountLabel": null, "isBase": true },
+        { "ingredientId": null, "name": "巧克力酱", "amountMl": 20, "amountLabel": null, "isBase": false },
+        { "ingredientId": null, "name": "温牛奶", "amountMl": 150, "amountLabel": null, "isBase": false }
+      ],
+      "steps": [
+        "杯中先放巧克力酱，倒入热浓缩搅匀。",
+        "注入温牛奶并留一层薄沫。",
+        "不加奶油也能成立；要装饰就薄薄一层。"
+      ]
+    },
+    {
+      "id": "drink_cold_brew",
+      "domain": "coffee",
+      "categoryId": "cat_iced",
+      "nameZh": "冷萃",
+      "nameEn": "Cold Brew",
+      "summary": "长时间冷水浸泡，低酸而甜。",
+      "intro": "冷萃不靠高温把香气赶出来，而是用时间。酸更低、可可和甜更靠前，夏天很好喝，也容易显得平。浓缩冰美式是另一条路：更亮、更冲。冷萃适合提前一晚准备，白天直接倒。",
+      "abvPercent": null,
+      "featured": false,
+      "imageAsset": null,
+      "tips": "粗研磨、冷藏十二到十八小时，滤完再兑水或冰块，避免一次泡得过浓发闷。",
+      "flavorTags": ["可可", "低酸", "冰"],
+      "flavorRadar": [
+        { "axis": "acid", "label": "酸", "value": 1 },
+        { "axis": "sweet", "label": "甜", "value": 4 },
+        { "axis": "bitter", "label": "苦", "value": 2 },
+        { "axis": "body", "label": "醇厚度", "value": 3 }
+      ],
+      "recipe": [
+        { "ingredientId": "ing_ethiopia", "name": "咖啡豆", "amountMl": null, "amountLabel": "60 g", "isBase": true },
+        { "ingredientId": null, "name": "冷水", "amountMl": 500, "amountLabel": null, "isBase": false }
+      ],
+      "steps": [
+        "粗研磨与冷水混合，冷藏浸泡过夜。",
+        "用滤纸或滤网滤净粉渣。",
+        "饮用时加冰，或按口味兑一点水，不要加热走回手冲。"
+      ]
+    },
+    {
+      "id": "drink_negroni",
+      "domain": "alcohol",
+      "categoryId": "cat_short",
+      "nameZh": "内格罗尼",
+      "nameEn": "Negroni",
+      "summary": "金酒、甜苦艾与金巴丽，一比一。",
+      "intro": "内格罗尼是短饮里最直白的平衡课：金酒的杜松、甜苦艾的草药甜、金巴丽的苦橙。三等份搅拌，喝起来应该是苦、甜、香气同时在场，而不是某一种原料在喊。它适合夜晚酒单的第一行。",
+      "abvPercent": 24,
+      "featured": true,
+      "imageAsset": null,
+      "tips": "橙皮只挤油、不要整块丢进嘴里咬。冰块要大，融化慢。",
+      "flavorTags": ["苦", "柑橘", "草本"],
+      "flavorRadar": [
+        { "axis": "acid", "label": "酸", "value": 2 },
+        { "axis": "sweet", "label": "甜", "value": 3 },
+        { "axis": "bitter", "label": "苦", "value": 4 },
+        { "axis": "body", "label": "酒体", "value": 3 },
+        { "axis": "spice", "label": "香料", "value": 3 }
+      ],
+      "recipe": [
+        { "ingredientId": "ing_gin", "name": "金酒", "amountMl": 30, "amountLabel": null, "isBase": true },
+        { "ingredientId": "ing_sweet_vermouth", "name": "甜苦艾酒", "amountMl": 30, "amountLabel": null, "isBase": false },
+        { "ingredientId": "ing_campari", "name": "金巴丽", "amountMl": 30, "amountLabel": null, "isBase": false },
+        { "ingredientId": null, "name": "橙皮", "amountMl": null, "amountLabel": "1 片", "isBase": false }
+      ],
+      "steps": [
+        "搅拌杯加冰块，按金酒、甜苦艾、金巴丽的顺序倒入。",
+        "搅拌至杯壁起雾，酒液变冷但仍清澈。",
+        "滤入装有大冰块的洛克杯，挤橙皮油于液面，挂皮即可。"
+      ]
+    },
+    {
+      "id": "drink_manhattan",
+      "domain": "alcohol",
+      "categoryId": "cat_short",
+      "nameZh": "曼哈顿",
+      "nameEn": "Manhattan",
+      "summary": "威士忌与甜苦艾，樱桃收尾。",
+      "intro": "曼哈顿几乎是内格罗尼的威士忌表亲：烈酒加甜苦艾，搅拌，不加冰在杯里融化。苦精给它一个角。喝起来应该是橡木和草药甜，而不是糖水。夜晚短饮里，它比酸酒更暖、更坐得住。",
+      "abvPercent": 30,
+      "featured": false,
+      "imageAsset": null,
+      "tips": "波本会更甜更圆，黑麦威士忌更干更香料。苦精两滴足够。",
+      "flavorTags": ["橡木", "草药", "甜"],
+      "flavorRadar": [
+        { "axis": "acid", "label": "酸", "value": 1 },
+        { "axis": "sweet", "label": "甜", "value": 3 },
+        { "axis": "bitter", "label": "苦", "value": 2 },
+        { "axis": "body", "label": "酒体", "value": 4 },
+        { "axis": "spice", "label": "香料", "value": 3 }
+      ],
+      "recipe": [
+        { "ingredientId": "ing_whisky", "name": "威士忌", "amountMl": 50, "amountLabel": null, "isBase": true },
+        { "ingredientId": "ing_sweet_vermouth", "name": "甜苦艾酒", "amountMl": 25, "amountLabel": null, "isBase": false },
+        { "ingredientId": null, "name": "芳香苦精", "amountMl": null, "amountLabel": "2 滴", "isBase": false },
+        { "ingredientId": null, "name": "鸡尾酒樱桃", "amountMl": null, "amountLabel": "1 颗", "isBase": false }
+      ],
+      "steps": [
+        "搅拌杯加冰，倒入威士忌、甜苦艾与苦精。",
+        "搅拌至足够冷，滤入冰镇杯。",
+        "用樱桃点缀，不要再加汽水。"
+      ]
+    },
+    {
+      "id": "drink_gin_tonic",
+      "domain": "alcohol",
+      "categoryId": "cat_long",
+      "nameZh": "金汤力",
+      "nameEn": "Gin & Tonic",
+      "summary": "金酒加汤力，高球里最省事的一杯。",
+      "intro": "金汤力看起来简单，差在冰块、汤力气泡和金酒本身。杜松要站得住，汤力提供苦和气泡，青柠皮油比大量果汁更干净。它是长饮，不是把金酒兑掉的办法。",
+      "abvPercent": 12,
+      "featured": true,
+      "imageAsset": null,
+      "tips": "先加满冰，再倒金酒，最后汤力沿棒倒入，少搅。",
+      "flavorTags": ["杜松", "气泡", "柑橘"],
+      "flavorRadar": [
+        { "axis": "acid", "label": "酸", "value": 2 },
+        { "axis": "sweet", "label": "甜", "value": 2 },
+        { "axis": "bitter", "label": "苦", "value": 3 },
+        { "axis": "body", "label": "酒体", "value": 2 },
+        { "axis": "spice", "label": "香料", "value": 2 }
+      ],
+      "recipe": [
+        { "ingredientId": "ing_gin", "name": "金酒", "amountMl": 45, "amountLabel": null, "isBase": true },
+        { "ingredientId": null, "name": "汤力水", "amountMl": 120, "amountLabel": null, "isBase": false },
+        { "ingredientId": null, "name": "青柠片", "amountMl": null, "amountLabel": "1 片", "isBase": false }
+      ],
+      "steps": [
+        "高球杯加满冰块。",
+        "倒入金酒，用棒轻轻靠一侧。",
+        "沿棒倒入汤力，挤青柠皮或挂一片即可。"
+      ]
+    },
+    {
+      "id": "drink_mojito",
+      "domain": "alcohol",
+      "categoryId": "cat_long",
+      "nameZh": "莫吉托",
+      "nameEn": "Mojito",
+      "summary": "朗姆、青柠、薄荷与苏打。",
+      "intro": "莫吉托靠捣薄荷出香，而不是把叶子捣成泥。白朗姆和青柠是骨架，苏打把酒拉长。夏天长饮里它最容易过量甜：糖浆少放，薄荷多拍，冰块要够。",
+      "abvPercent": 13,
+      "featured": false,
+      "imageAsset": null,
+      "tips": "薄荷拍香即可，捣碎会出苦叶绿。",
+      "flavorTags": ["薄荷", "青柠", "甘蔗"],
+      "flavorRadar": [
+        { "axis": "acid", "label": "酸", "value": 4 },
+        { "axis": "sweet", "label": "甜", "value": 3 },
+        { "axis": "bitter", "label": "苦", "value": 1 },
+        { "axis": "body", "label": "酒体", "value": 2 },
+        { "axis": "spice", "label": "香料", "value": 2 }
+      ],
+      "recipe": [
+        { "ingredientId": "ing_rum", "name": "白朗姆", "amountMl": 45, "amountLabel": null, "isBase": true },
+        { "ingredientId": null, "name": "青柠汁", "amountMl": 20, "amountLabel": null, "isBase": false },
+        { "ingredientId": null, "name": "糖浆", "amountMl": 15, "amountLabel": null, "isBase": false },
+        { "ingredientId": null, "name": "薄荷", "amountMl": null, "amountLabel": "8 片", "isBase": false },
+        { "ingredientId": null, "name": "苏打水", "amountMl": 60, "amountLabel": null, "isBase": false }
+      ],
+      "steps": [
+        "杯中放薄荷、糖浆和青柠汁，轻压出香。",
+        "加碎冰与朗姆，轻轻翻动。",
+        "顶上苏打，再插一把薄荷。不要猛搅跑气。"
+      ]
+    },
+    {
+      "id": "drink_whisky_sour",
+      "domain": "alcohol",
+      "categoryId": "cat_sour",
+      "nameZh": "威士忌酸",
+      "nameEn": "Whisky Sour",
+      "summary": "威士忌、柠檬与糖，可加蛋白。",
+      "intro": "酸酒公式是烈、酸、甜。威士忌酸要让柠檬先到，谷物和橡木紧跟，糖只负责把棱角磨平。蛋白让它起一层泡沫，但不是必须。摇和够冷、够劲，口感才会短而干净。",
+      "abvPercent": 20,
+      "featured": true,
+      "imageAsset": null,
+      "tips": "先无冰干摇蛋白，再加冰摇，泡沫更稳。",
+      "flavorTags": ["柠檬", "橡木", "顺滑"],
+      "flavorRadar": [
+        { "axis": "acid", "label": "酸", "value": 4 },
+        { "axis": "sweet", "label": "甜", "value": 3 },
+        { "axis": "bitter", "label": "苦", "value": 1 },
+        { "axis": "body", "label": "酒体", "value": 3 },
+        { "axis": "spice", "label": "香料", "value": 2 }
+      ],
+      "recipe": [
+        { "ingredientId": "ing_whisky", "name": "威士忌", "amountMl": 50, "amountLabel": null, "isBase": true },
+        { "ingredientId": null, "name": "柠檬汁", "amountMl": 25, "amountLabel": null, "isBase": false },
+        { "ingredientId": null, "name": "糖浆", "amountMl": 15, "amountLabel": null, "isBase": false },
+        { "ingredientId": null, "name": "蛋清", "amountMl": 15, "amountLabel": "可选", "isBase": false }
+      ],
+      "steps": [
+        "雪克杯放入威士忌、柠檬汁、糖浆，可选蛋清。",
+        "先无冰干摇，再加冰大力摇至杯壁结霜。",
+        "滤入杯中，表面可滴苦精做简单图案。"
+      ]
+    },
+    {
+      "id": "drink_daiquiri",
+      "domain": "alcohol",
+      "categoryId": "cat_sour",
+      "nameZh": "代基里",
+      "nameEn": "Daiquiri",
+      "summary": "朗姆、青柠与糖，摇到发亮。",
+      "intro": "代基里比莫吉托更短、更冷、没有苏打和薄荷打掩护。白朗姆必须干净，青柠必须新鲜。甜一多就变成糖水，酸一多就刺喉。它是检验雪克基本功的杯子。",
+      "abvPercent": 22,
+      "featured": false,
+      "imageAsset": null,
+      "tips": "糖浆比砂糖更容易化开，比例可按朗姆甜度微调。",
+      "flavorTags": ["青柠", "甘蔗", "干净"],
+      "flavorRadar": [
+        { "axis": "acid", "label": "酸", "value": 5 },
+        { "axis": "sweet", "label": "甜", "value": 3 },
+        { "axis": "bitter", "label": "苦", "value": 0 },
+        { "axis": "body", "label": "酒体", "value": 2 },
+        { "axis": "spice", "label": "香料", "value": 1 }
+      ],
+      "recipe": [
+        { "ingredientId": "ing_rum", "name": "白朗姆", "amountMl": 50, "amountLabel": null, "isBase": true },
+        { "ingredientId": null, "name": "青柠汁", "amountMl": 25, "amountLabel": null, "isBase": false },
+        { "ingredientId": null, "name": "糖浆", "amountMl": 15, "amountLabel": null, "isBase": false }
+      ],
+      "steps": [
+        "雪克杯加冰，倒入朗姆、青柠汁和糖浆。",
+        "大力摇至足够冷。",
+        "双层过滤入冰镇杯，不加装饰也成立。"
+      ]
+    },
+    {
+      "id": "drink_margarita",
+      "domain": "alcohol",
+      "categoryId": "cat_sour",
+      "nameZh": "玛格丽塔",
+      "nameEn": "Margarita",
+      "summary": "龙舌兰、橙酒与青柠，盐圈可选。",
+      "intro": "玛格丽塔不是冰沙机里的甜橙。Blanco 龙舌兰的植物感要在，橙酒只负责香和一点点甜，青柠把它们拉紧。盐圈是选项，不是遮丑。摇和后应该清澈、冷、短。",
+      "abvPercent": 22,
+      "featured": false,
+      "imageAsset": null,
+      "tips": "盐只抹半圈，让舌头自己决定要不要碰上。",
+      "flavorTags": ["青柠", "龙舌兰", "盐"],
+      "flavorRadar": [
+        { "axis": "acid", "label": "酸", "value": 4 },
+        { "axis": "sweet", "label": "甜", "value": 2 },
+        { "axis": "bitter", "label": "苦", "value": 1 },
+        { "axis": "body", "label": "酒体", "value": 2 },
+        { "axis": "spice", "label": "香料", "value": 3 }
+      ],
+      "recipe": [
+        { "ingredientId": "ing_tequila", "name": "龙舌兰", "amountMl": 50, "amountLabel": null, "isBase": true },
+        { "ingredientId": null, "name": "橙味利口酒", "amountMl": 20, "amountLabel": null, "isBase": false },
+        { "ingredientId": null, "name": "青柠汁", "amountMl": 20, "amountLabel": null, "isBase": false },
+        { "ingredientId": null, "name": "盐", "amountMl": null, "amountLabel": "半圈", "isBase": false }
+      ],
+      "steps": [
+        "杯口半圈沾盐，可选。",
+        "雪克杯加冰摇龙舌兰、橙酒与青柠汁。",
+        "滤入杯中，挂一片青柠。"
+      ]
+    },
+    {
+      "id": "drink_campari_soda",
+      "domain": "alcohol",
+      "categoryId": "cat_sparkling",
+      "nameZh": "金巴丽苏打",
+      "nameEn": "Campari Soda",
+      "summary": "苦橙气泡，开胃而不甜。",
+      "intro": "金巴丽苏打几乎没有技巧，却很能说明苦酒为什么存在：气泡把苦摊开，橙皮油在液面。它比鸡尾酒更短、更适合晚饭前。不想喝烈、又想要夜晚气质时，先上这一杯。",
+      "abvPercent": 8,
+      "featured": false,
+      "imageAsset": null,
+      "tips": "苏打要冰、要新开，金巴丽用量可比配方再少一点。",
+      "flavorTags": ["苦橙", "气泡", "开胃"],
+      "flavorRadar": [
+        { "axis": "acid", "label": "酸", "value": 2 },
+        { "axis": "sweet", "label": "甜", "value": 2 },
+        { "axis": "bitter", "label": "苦", "value": 5 },
+        { "axis": "body", "label": "酒体", "value": 1 },
+        { "axis": "spice", "label": "香料", "value": 2 }
+      ],
+      "recipe": [
+        { "ingredientId": "ing_campari", "name": "金巴丽", "amountMl": 40, "amountLabel": null, "isBase": true },
+        { "ingredientId": null, "name": "苏打水", "amountMl": 100, "amountLabel": null, "isBase": false },
+        { "ingredientId": null, "name": "橙皮", "amountMl": null, "amountLabel": "1 片", "isBase": false }
+      ],
+      "steps": [
+        "高球杯加满冰块。",
+        "倒入金巴丽，再沿棒倒苏打。",
+        "挤橙皮油，轻轻一搅。"
+      ]
+    },
+    {
+      "id": "drink_zero_citrus",
+      "domain": "alcohol",
+      "categoryId": "cat_zero",
+      "nameZh": "柑橘苦高球",
+      "nameEn": "Citrus Bitter Highball",
+      "summary": "无酒精：柑橘、苦味与气泡。",
+      "intro": "不是把鸡尾酒里的酒抽掉就叫无酒精。这杯用新鲜柑橘汁、无酒精苦味汽水或浓缩茶，做出开胃的苦和酸。夜晚如果有人不开酒，菜单里也应该有一行站得住的东西，而不是甜汽水。",
+      "abvPercent": 0,
+      "featured": false,
+      "imageAsset": null,
+      "tips": "苦味可用无酒精苦精或浓红茶代替，避免只加糖浆。",
+      "flavorTags": ["柑橘", "苦", "气泡"],
+      "flavorRadar": [
+        { "axis": "acid", "label": "酸", "value": 4 },
+        { "axis": "sweet", "label": "甜", "value": 2 },
+        { "axis": "bitter", "label": "苦", "value": 3 },
+        { "axis": "body", "label": "酒体", "value": 1 },
+        { "axis": "spice", "label": "香料", "value": 1 }
+      ],
+      "recipe": [
+        { "ingredientId": null, "name": "葡萄柚汁", "amountMl": 60, "amountLabel": null, "isBase": true },
+        { "ingredientId": null, "name": "青柠汁", "amountMl": 15, "amountLabel": null, "isBase": false },
+        { "ingredientId": null, "name": "无酒精苦味汽水", "amountMl": 90, "amountLabel": null, "isBase": false },
+        { "ingredientId": null, "name": "橙皮", "amountMl": null, "amountLabel": "1 片", "isBase": false }
+      ],
+      "steps": [
+        "高球杯加冰，倒入葡萄柚汁与青柠汁。",
+        "加无酒精苦味汽水，轻轻翻动。",
+        "挤橙皮油。没有苦味汽水时，可用冰红茶加一两滴苦精替代。"
+      ]
+    }
+  ]
+}
