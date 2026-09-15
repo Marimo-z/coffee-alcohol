@@ -116,8 +116,8 @@ class MenuPage extends ConsumerWidget {
                           return ListTile(
                             key: ValueKey(drink.id),
                             leading: const Icon(PhosphorIconsRegular.dotsSixVertical),
-                            title: Text(drink.nameZh),
-                            subtitle: Text(drink.summary),
+                            title: Text(drink.listTitle),
+                            subtitle: Text(drink.listSubtitle),
                             trailing: TextButton(
                               onPressed: () async {
                                 await ref.read(userListRepositoryProvider).toggleMenu(drink.id);

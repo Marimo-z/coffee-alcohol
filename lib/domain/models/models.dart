@@ -119,6 +119,27 @@ class DrinkSummary {
       onMenu: onMenu ?? this.onMenu,
     );
   }
+
+  /// 酒单条目：用英文名作主标题。
+  String get listTitle {
+    final en = nameEn;
+    if (domain == DrinkDomain.alcohol && en != null && en.isNotEmpty) {
+      return en;
+    }
+    return nameZh;
+  }
+
+  /// 鸡尾酒是否来自 IBA 名册。
+  bool get isIba => id.startsWith('drink_iba_');
+
+  /// 酒类副标题用中文名。
+  String get listSubtitle {
+    final en = nameEn;
+    if (domain == DrinkDomain.alcohol && en != null && en.isNotEmpty) {
+      return nameZh;
+    }
+    return summary;
+  }
 }
 
 class DrinkDetail {

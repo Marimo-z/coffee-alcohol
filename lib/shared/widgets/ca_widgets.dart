@@ -14,9 +14,6 @@ class CaDrinkCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final meta = drink.flavorTags.isNotEmpty
-        ? drink.flavorTags.first
-        : (drink.abvPercent != null ? '${drink.abvPercent!.toStringAsFixed(0)}% vol' : drink.summary);
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -25,16 +22,16 @@ class CaDrinkCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: CaInitialHero(name: drink.nameZh, aspect: compact ? 1 : 1),
+              child: CaDrinkHero(drink: drink),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(drink.nameZh, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium),
+                  Text(drink.listTitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.titleMedium),
                   const SizedBox(height: 4),
-                  Text(meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
+                  Text(drink.listSubtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant)),
                 ],
               ),
             ),
@@ -56,12 +53,38 @@ class CaDrinkTile extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      leading: SizedBox(width: 56, height: 56, child: ClipRRect(borderRadius: BorderRadius.circular(8), child: CaInitialHero(name: drink.nameZh))),
-      title: Text(drink.nameZh),
-      subtitle: Text(drink.summary, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurfaceVariant)),
+      leading: SizedBox(width: 56, height: 56, child: ClipRRect(borderRadius: BorderRadius.circular(8), child: CaDrinkHero(drink: drink))),
+      title: Text(drink.listTitle),
+      subtitle: Text(drink.listSubtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(color: scheme.onSurfaceVariant)),
       trailing: trailing,
       onTap: () => context.push('/drinks/${drink.id}'),
     );
+  }
+}
+
+class CaDrinkHero extends StatelessWidget {
+  const CaDrinkHero({super.key, required this.drink, this.aspect});
+
+  final DrinkSummary drink;
+  final double? aspect;
+
+  @override
+  Widget build(BuildContext context) {
+    final asset = drink.imageAsset;
+    final Widget child;
+    if (asset == null || asset.isEmpty) {
+      child = CaInitialHero(name: drink.listTitle);
+    } else {
+      child = Image.asset(
+        asset,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (_, _, _) => CaInitialHero(name: drink.listTitle),
+      );
+    }
+    if (aspect == null) return child;
+    return AspectRatio(aspectRatio: aspect!, child: child);
   }
 }
 

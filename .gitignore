@@ -28,3 +28,7 @@ Thumbs.db
 
 # Flutter SDK zip leftovers
 *.log
+
+# IBA 官网参考图（仅本地手绘对照，不入库）
+tool/iba_photo_refs/images/
+__pycache__/

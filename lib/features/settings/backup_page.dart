@@ -8,7 +8,6 @@ import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../app/providers.dart';
 import '../../data/backup/backup_service.dart';
-import '../../shared/widgets/ca_widgets.dart';
 
 class BackupPage extends ConsumerWidget {
   const BackupPage({super.key});
@@ -105,9 +104,10 @@ class AboutPage extends StatelessWidget {
           ),
           const SizedBox(height: 24),
           const ListTile(title: Text('版本'), subtitle: Text('0.1.0')),
-          const CaEmpty(
-            icon: PhosphorIconsRegular.info,
-            message: '配方与介绍为项目原创改写，图片若后续加入将在致谢中列出许可。',
+          const SizedBox(height: 8),
+          Text(
+            '酒单 102 款与 IBA 官网名册一一对应：英文名、分类、用量可对照官网。介绍与步骤改写成中文。配图是本地静物示意图，不是官网实拍。',
+            style: Theme.of(context).textTheme.bodyLarge,
           ),
         ],
       ),

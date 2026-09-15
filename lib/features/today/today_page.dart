@@ -184,9 +184,9 @@ class TodayPage extends ConsumerWidget {
                         onTap: () => context.push('/drinks/${drink.id}'),
                         child: Column(
                           children: [
-                            Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(12), child: CaInitialHero(name: drink.nameZh))),
+                            Expanded(child: ClipRRect(borderRadius: BorderRadius.circular(12), child: CaDrinkHero(drink: drink))),
                             const SizedBox(height: 6),
-                            Text(drink.nameZh, maxLines: 1, overflow: TextOverflow.ellipsis),
+                            Text(drink.listTitle, maxLines: 1, overflow: TextOverflow.ellipsis),
                           ],
                         ),
                       ),

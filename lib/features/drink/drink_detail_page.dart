@@ -6,7 +6,6 @@ import 'package:phosphor_icons/phosphor_icons.dart';
 import '../../app/providers.dart';
 import '../../app/theme/ca_colors.dart';
 import '../../core/format.dart';
-import '../../domain/models/enums.dart';
 import '../../domain/models/models.dart';
 import '../../shared/widgets/ca_widgets.dart';
 
@@ -66,7 +65,7 @@ class DrinkDetailPage extends ConsumerWidget {
                   background: Stack(
                     fit: StackFit.expand,
                     children: [
-                      CaInitialHero(name: drink.nameZh),
+                      CaDrinkHero(drink: drink),
                       DecoratedBox(decoration: BoxDecoration(color: extras.heroScrim)),
                     ],
                   ),
@@ -76,14 +75,20 @@ class DrinkDetailPage extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(16, 24, 16, 120),
                 sliver: SliverList.list(
                   children: [
-                    if (drink.nameEn != null)
-                      Text(drink.nameEn!, style: Theme.of(context).textTheme.labelSmall),
-                    Text(drink.nameZh, style: Theme.of(context).textTheme.displaySmall),
+                    if (drink.domain == DrinkDomain.alcohol && drink.nameEn != null) ...[
+                      Text(drink.nameZh, style: Theme.of(context).textTheme.labelSmall),
+                      Text(drink.nameEn!, style: Theme.of(context).textTheme.displaySmall),
+                    ] else ...[
+                      if (drink.nameEn != null)
+                        Text(drink.nameEn!, style: Theme.of(context).textTheme.labelSmall),
+                      Text(drink.nameZh, style: Theme.of(context).textTheme.displaySmall),
+                    ],
                     const SizedBox(height: 12),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
+                        if (drink.isIba) const Chip(label: Text('IBA')),
                         Chip(label: Text(detail.categoryName)),
                         Chip(label: Text(formatAbv(drink.abvPercent))),
                         if (detail.baseIngredientName != null) Chip(label: Text(detail.baseIngredientName!)),

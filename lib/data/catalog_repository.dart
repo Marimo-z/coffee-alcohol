@@ -41,7 +41,10 @@ class DriftCatalogRepository implements CatalogRepository {
     if (categoryId != null) {
       query.where((t) => t.categoryId.equals(categoryId));
     }
-    query.orderBy([(t) => OrderingTerm.asc(t.nameZh)]);
+    query.orderBy([
+      (t) => OrderingTerm.asc(t.nameEn),
+      (t) => OrderingTerm.asc(t.nameZh),
+    ]);
     return _mapDrinks(await query.get());
   }
 
