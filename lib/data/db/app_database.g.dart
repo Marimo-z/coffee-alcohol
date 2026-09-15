@@ -3750,6 +3750,18 @@ class $AppSettingsRowsTable extends AppSettingsRows
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _atlasColumnsMeta = const VerificationMeta(
+    'atlasColumns',
+  );
+  @override
+  late final GeneratedColumn<int> atlasColumns = GeneratedColumn<int>(
+    'atlas_columns',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(2),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3759,6 +3771,7 @@ class $AppSettingsRowsTable extends AppSettingsRows
     nightStartMinutes,
     volumeUnit,
     notifyDomainSwitch,
+    atlasColumns,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3832,6 +3845,15 @@ class $AppSettingsRowsTable extends AppSettingsRows
     } else if (isInserting) {
       context.missing(_notifyDomainSwitchMeta);
     }
+    if (data.containsKey('atlas_columns')) {
+      context.handle(
+        _atlasColumnsMeta,
+        atlasColumns.isAcceptableOrUnknown(
+          data['atlas_columns']!,
+          _atlasColumnsMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -3869,6 +3891,10 @@ class $AppSettingsRowsTable extends AppSettingsRows
         DriftSqlType.int,
         data['${effectivePrefix}notify_domain_switch'],
       )!,
+      atlasColumns: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}atlas_columns'],
+      )!,
     );
   }
 
@@ -3886,6 +3912,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
   final int nightStartMinutes;
   final String volumeUnit;
   final int notifyDomainSwitch;
+  final int atlasColumns;
   const AppSettingsRow({
     required this.id,
     required this.themeMode,
@@ -3894,6 +3921,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     required this.nightStartMinutes,
     required this.volumeUnit,
     required this.notifyDomainSwitch,
+    required this.atlasColumns,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3905,6 +3933,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     map['night_start_minutes'] = Variable<int>(nightStartMinutes);
     map['volume_unit'] = Variable<String>(volumeUnit);
     map['notify_domain_switch'] = Variable<int>(notifyDomainSwitch);
+    map['atlas_columns'] = Variable<int>(atlasColumns);
     return map;
   }
 
@@ -3917,6 +3946,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       nightStartMinutes: Value(nightStartMinutes),
       volumeUnit: Value(volumeUnit),
       notifyDomainSwitch: Value(notifyDomainSwitch),
+      atlasColumns: Value(atlasColumns),
     );
   }
 
@@ -3933,6 +3963,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       nightStartMinutes: serializer.fromJson<int>(json['nightStartMinutes']),
       volumeUnit: serializer.fromJson<String>(json['volumeUnit']),
       notifyDomainSwitch: serializer.fromJson<int>(json['notifyDomainSwitch']),
+      atlasColumns: serializer.fromJson<int>(json['atlasColumns']),
     );
   }
   @override
@@ -3946,6 +3977,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       'nightStartMinutes': serializer.toJson<int>(nightStartMinutes),
       'volumeUnit': serializer.toJson<String>(volumeUnit),
       'notifyDomainSwitch': serializer.toJson<int>(notifyDomainSwitch),
+      'atlasColumns': serializer.toJson<int>(atlasColumns),
     };
   }
 
@@ -3957,6 +3989,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     int? nightStartMinutes,
     String? volumeUnit,
     int? notifyDomainSwitch,
+    int? atlasColumns,
   }) => AppSettingsRow(
     id: id ?? this.id,
     themeMode: themeMode ?? this.themeMode,
@@ -3965,6 +3998,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     nightStartMinutes: nightStartMinutes ?? this.nightStartMinutes,
     volumeUnit: volumeUnit ?? this.volumeUnit,
     notifyDomainSwitch: notifyDomainSwitch ?? this.notifyDomainSwitch,
+    atlasColumns: atlasColumns ?? this.atlasColumns,
   );
   AppSettingsRow copyWithCompanion(AppSettingsRowsCompanion data) {
     return AppSettingsRow(
@@ -3985,6 +4019,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       notifyDomainSwitch: data.notifyDomainSwitch.present
           ? data.notifyDomainSwitch.value
           : this.notifyDomainSwitch,
+      atlasColumns: data.atlasColumns.present
+          ? data.atlasColumns.value
+          : this.atlasColumns,
     );
   }
 
@@ -3997,7 +4034,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           ..write('dayStartMinutes: $dayStartMinutes, ')
           ..write('nightStartMinutes: $nightStartMinutes, ')
           ..write('volumeUnit: $volumeUnit, ')
-          ..write('notifyDomainSwitch: $notifyDomainSwitch')
+          ..write('notifyDomainSwitch: $notifyDomainSwitch, ')
+          ..write('atlasColumns: $atlasColumns')
           ..write(')'))
         .toString();
   }
@@ -4011,6 +4049,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     nightStartMinutes,
     volumeUnit,
     notifyDomainSwitch,
+    atlasColumns,
   );
   @override
   bool operator ==(Object other) =>
@@ -4022,7 +4061,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           other.dayStartMinutes == this.dayStartMinutes &&
           other.nightStartMinutes == this.nightStartMinutes &&
           other.volumeUnit == this.volumeUnit &&
-          other.notifyDomainSwitch == this.notifyDomainSwitch);
+          other.notifyDomainSwitch == this.notifyDomainSwitch &&
+          other.atlasColumns == this.atlasColumns);
 }
 
 class AppSettingsRowsCompanion extends UpdateCompanion<AppSettingsRow> {
@@ -4033,6 +4073,7 @@ class AppSettingsRowsCompanion extends UpdateCompanion<AppSettingsRow> {
   final Value<int> nightStartMinutes;
   final Value<String> volumeUnit;
   final Value<int> notifyDomainSwitch;
+  final Value<int> atlasColumns;
   const AppSettingsRowsCompanion({
     this.id = const Value.absent(),
     this.themeMode = const Value.absent(),
@@ -4041,6 +4082,7 @@ class AppSettingsRowsCompanion extends UpdateCompanion<AppSettingsRow> {
     this.nightStartMinutes = const Value.absent(),
     this.volumeUnit = const Value.absent(),
     this.notifyDomainSwitch = const Value.absent(),
+    this.atlasColumns = const Value.absent(),
   });
   AppSettingsRowsCompanion.insert({
     this.id = const Value.absent(),
@@ -4050,6 +4092,7 @@ class AppSettingsRowsCompanion extends UpdateCompanion<AppSettingsRow> {
     required int nightStartMinutes,
     required String volumeUnit,
     required int notifyDomainSwitch,
+    this.atlasColumns = const Value.absent(),
   }) : themeMode = Value(themeMode),
        domainMode = Value(domainMode),
        dayStartMinutes = Value(dayStartMinutes),
@@ -4064,6 +4107,7 @@ class AppSettingsRowsCompanion extends UpdateCompanion<AppSettingsRow> {
     Expression<int>? nightStartMinutes,
     Expression<String>? volumeUnit,
     Expression<int>? notifyDomainSwitch,
+    Expression<int>? atlasColumns,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4074,6 +4118,7 @@ class AppSettingsRowsCompanion extends UpdateCompanion<AppSettingsRow> {
       if (volumeUnit != null) 'volume_unit': volumeUnit,
       if (notifyDomainSwitch != null)
         'notify_domain_switch': notifyDomainSwitch,
+      if (atlasColumns != null) 'atlas_columns': atlasColumns,
     });
   }
 
@@ -4085,6 +4130,7 @@ class AppSettingsRowsCompanion extends UpdateCompanion<AppSettingsRow> {
     Value<int>? nightStartMinutes,
     Value<String>? volumeUnit,
     Value<int>? notifyDomainSwitch,
+    Value<int>? atlasColumns,
   }) {
     return AppSettingsRowsCompanion(
       id: id ?? this.id,
@@ -4094,6 +4140,7 @@ class AppSettingsRowsCompanion extends UpdateCompanion<AppSettingsRow> {
       nightStartMinutes: nightStartMinutes ?? this.nightStartMinutes,
       volumeUnit: volumeUnit ?? this.volumeUnit,
       notifyDomainSwitch: notifyDomainSwitch ?? this.notifyDomainSwitch,
+      atlasColumns: atlasColumns ?? this.atlasColumns,
     );
   }
 
@@ -4121,6 +4168,9 @@ class AppSettingsRowsCompanion extends UpdateCompanion<AppSettingsRow> {
     if (notifyDomainSwitch.present) {
       map['notify_domain_switch'] = Variable<int>(notifyDomainSwitch.value);
     }
+    if (atlasColumns.present) {
+      map['atlas_columns'] = Variable<int>(atlasColumns.value);
+    }
     return map;
   }
 
@@ -4133,7 +4183,8 @@ class AppSettingsRowsCompanion extends UpdateCompanion<AppSettingsRow> {
           ..write('dayStartMinutes: $dayStartMinutes, ')
           ..write('nightStartMinutes: $nightStartMinutes, ')
           ..write('volumeUnit: $volumeUnit, ')
-          ..write('notifyDomainSwitch: $notifyDomainSwitch')
+          ..write('notifyDomainSwitch: $notifyDomainSwitch, ')
+          ..write('atlasColumns: $atlasColumns')
           ..write(')'))
         .toString();
   }
@@ -6391,6 +6442,7 @@ typedef $$AppSettingsRowsTableCreateCompanionBuilder =
       required int nightStartMinutes,
       required String volumeUnit,
       required int notifyDomainSwitch,
+      Value<int> atlasColumns,
     });
 typedef $$AppSettingsRowsTableUpdateCompanionBuilder =
     AppSettingsRowsCompanion Function({
@@ -6401,6 +6453,7 @@ typedef $$AppSettingsRowsTableUpdateCompanionBuilder =
       Value<int> nightStartMinutes,
       Value<String> volumeUnit,
       Value<int> notifyDomainSwitch,
+      Value<int> atlasColumns,
     });
 
 class $$AppSettingsRowsTableFilterComposer
@@ -6444,6 +6497,11 @@ class $$AppSettingsRowsTableFilterComposer
 
   ColumnFilters<int> get notifyDomainSwitch => $composableBuilder(
     column: $table.notifyDomainSwitch,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get atlasColumns => $composableBuilder(
+    column: $table.atlasColumns,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6491,6 +6549,11 @@ class $$AppSettingsRowsTableOrderingComposer
     column: $table.notifyDomainSwitch,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get atlasColumns => $composableBuilder(
+    column: $table.atlasColumns,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsRowsTableAnnotationComposer
@@ -6530,6 +6593,11 @@ class $$AppSettingsRowsTableAnnotationComposer
 
   GeneratedColumn<int> get notifyDomainSwitch => $composableBuilder(
     column: $table.notifyDomainSwitch,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get atlasColumns => $composableBuilder(
+    column: $table.atlasColumns,
     builder: (column) => column,
   );
 }
@@ -6578,6 +6646,7 @@ class $$AppSettingsRowsTableTableManager
                 Value<int> nightStartMinutes = const Value.absent(),
                 Value<String> volumeUnit = const Value.absent(),
                 Value<int> notifyDomainSwitch = const Value.absent(),
+                Value<int> atlasColumns = const Value.absent(),
               }) => AppSettingsRowsCompanion(
                 id: id,
                 themeMode: themeMode,
@@ -6586,6 +6655,7 @@ class $$AppSettingsRowsTableTableManager
                 nightStartMinutes: nightStartMinutes,
                 volumeUnit: volumeUnit,
                 notifyDomainSwitch: notifyDomainSwitch,
+                atlasColumns: atlasColumns,
               ),
           createCompanionCallback:
               ({
@@ -6596,6 +6666,7 @@ class $$AppSettingsRowsTableTableManager
                 required int nightStartMinutes,
                 required String volumeUnit,
                 required int notifyDomainSwitch,
+                Value<int> atlasColumns = const Value.absent(),
               }) => AppSettingsRowsCompanion.insert(
                 id: id,
                 themeMode: themeMode,
@@ -6604,6 +6675,7 @@ class $$AppSettingsRowsTableTableManager
                 nightStartMinutes: nightStartMinutes,
                 volumeUnit: volumeUnit,
                 notifyDomainSwitch: notifyDomainSwitch,
+                atlasColumns: atlasColumns,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

@@ -1,28 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:phosphor_icons/phosphor_icons.dart';
 
-import '../app/providers.dart';
-import '../domain/models/enums.dart';
+import '../app/theme/ca_icons.dart';
 
 /// 四 Tab 壳，切换时保留各栈。
-class AppShell extends ConsumerWidget {
+class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final night = ref.watch(isNightProvider);
-    final domain = ref.watch(resolvedDomainProvider);
-    final todayIcon = night || domain == DrinkDomain.alcohol
-        ? PhosphorIconsRegular.moon
-        : PhosphorIconsRegular.sun;
-    final todaySelected = night || domain == DrinkDomain.alcohol
-        ? PhosphorIconsFill.moon
-        : PhosphorIconsFill.sun;
-
+  Widget build(BuildContext context) {
     return Scaffold(
       body: navigationShell,
       bottomNavigationBar: NavigationBar(
@@ -33,26 +21,26 @@ class AppShell extends ConsumerWidget {
             initialLocation: index == navigationShell.currentIndex,
           );
         },
-        destinations: [
+        destinations: const [
           NavigationDestination(
-            icon: Icon(todayIcon),
-            selectedIcon: Icon(todaySelected),
-            label: '今日',
-          ),
-          const NavigationDestination(
-            icon: Icon(PhosphorIconsRegular.bookOpen),
-            selectedIcon: Icon(PhosphorIconsFill.bookOpen),
+            icon: Icon(CaIcons.atlas),
+            selectedIcon: Icon(CaIcons.atlasFill),
             label: '图鉴',
           ),
-          const NavigationDestination(
-            icon: Icon(PhosphorIconsRegular.notebook),
-            selectedIcon: Icon(PhosphorIconsFill.notebook),
+          NavigationDestination(
+            icon: Icon(CaIcons.menu),
+            selectedIcon: Icon(CaIcons.menuFill),
             label: '菜单',
           ),
-          const NavigationDestination(
-            icon: Icon(PhosphorIconsRegular.user),
-            selectedIcon: Icon(PhosphorIconsFill.user),
-            label: '我的',
+          NavigationDestination(
+            icon: Icon(CaIcons.favorites),
+            selectedIcon: Icon(CaIcons.favoritesFill),
+            label: '收藏',
+          ),
+          NavigationDestination(
+            icon: Icon(CaIcons.home),
+            selectedIcon: Icon(CaIcons.homeFill),
+            label: '主页',
           ),
         ],
       ),

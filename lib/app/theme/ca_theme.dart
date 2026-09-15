@@ -4,7 +4,7 @@ import 'ca_colors.dart';
 
 TextTheme _textTheme(Brightness brightness, ColorScheme scheme) {
   final base = brightness == Brightness.light ? ThemeData.light().textTheme : ThemeData.dark().textTheme;
-  return base
+  final sans = base
       .copyWith(
         displaySmall: base.displaySmall?.copyWith(
           fontSize: 30,
@@ -50,6 +50,10 @@ TextTheme _textTheme(Brightness brightness, ColorScheme scheme) {
         ),
       )
       .apply(fontFamily: 'Noto Sans SC');
+  return sans.copyWith(
+    displaySmall: sans.displaySmall?.copyWith(fontFamily: 'Noto Serif SC', fontWeight: FontWeight.w600),
+    headlineSmall: sans.headlineSmall?.copyWith(fontFamily: 'Noto Serif SC', fontWeight: FontWeight.w600),
+  );
 }
 
 ThemeData _build({required Brightness brightness, required ColorScheme scheme, required CaColors extra}) {

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:phosphor_icons/phosphor_icons.dart';
-
 import '../../app/providers.dart';
+import '../../app/theme/ca_icons.dart';
 import '../../domain/models/models.dart';
 import '../../shared/widgets/ca_widgets.dart';
 
@@ -13,7 +12,7 @@ final categoryListProvider = FutureProvider.autoDispose<List<CategoryItem>>((ref
 });
 
 final categoryDrinksProvider = FutureProvider.autoDispose.family<List<DrinkSummary>, String>((ref, id) {
-  ref.watch(userListsTickProvider);
+  ref.watch(userListsChangedProvider);
   final domain = ref.watch(resolvedDomainProvider);
   return ref.watch(catalogRepositoryProvider).listDrinks(domain, categoryId: id);
 });
@@ -28,8 +27,8 @@ class CategoryPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('分类')),
       body: cats.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => const CaEmpty(icon: PhosphorIconsRegular.warningCircle, message: '分类加载失败'),
+        loading: () => const CaSkeletonList(),
+        error: (_, _) => const CaEmpty(icon: CaIcons.warning, message: '分类加载失败'),
         data: (items) => ListView.separated(
           padding: const EdgeInsets.all(16),
           itemCount: items.length,
@@ -40,7 +39,7 @@ class CategoryPage extends ConsumerWidget {
               child: ListTile(
                 title: Text(item.name),
                 subtitle: Text('${item.drinkCount} 款'),
-                trailing: const Icon(PhosphorIconsRegular.caretRight),
+                trailing: const Icon(CaIcons.caretRight),
                 onTap: () => Navigator.of(context).push(
                   MaterialPageRoute<void>(builder: (_) => CategoryDrinksPage(category: item)),
                 ),
@@ -64,15 +63,15 @@ class CategoryDrinksPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(category.name)),
       body: drinks.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => const CaEmpty(icon: PhosphorIconsRegular.warningCircle, message: '加载失败'),
+        loading: () => const CaSkeletonList(),
+        error: (_, _) => const CaEmpty(icon: CaIcons.warning, message: '加载失败'),
         data: (items) => ListView.builder(
           itemCount: items.length,
           itemBuilder: (context, index) => CaDrinkTile(
             drink: items[index],
             trailing: IconButton(
               onPressed: () => context.push('/drinks/${items[index].id}'),
-              icon: const Icon(PhosphorIconsRegular.caretRight),
+              icon: const Icon(CaIcons.caretRight),
             ),
           ),
         ),

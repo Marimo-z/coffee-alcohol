@@ -4,9 +4,15 @@ import '../models/models.dart';
 abstract class CatalogRepository {
   Future<List<DrinkSummary>> listDrinks(DrinkDomain domain, {String? categoryId});
 
+  Stream<List<DrinkSummary>> watchDrinks(DrinkDomain domain, {String? categoryId});
+
   Future<List<DrinkSummary>> featured(DrinkDomain domain);
 
   Future<List<DrinkSummary>> recentViews();
+
+  Stream<List<DrinkSummary>> watchRecentViews();
+
+  Stream<DrinkDetail?> watchDrinkDetail(String id);
 
   Future<List<CategoryItem>> listCategories(DrinkDomain domain);
 
@@ -36,7 +42,13 @@ abstract class CatalogRepository {
 abstract class UserListRepository {
   Future<List<DrinkSummary>> favorites({DrinkDomain? domain});
 
+  Stream<List<DrinkSummary>> watchFavorites({DrinkDomain? domain});
+
   Future<List<DrinkSummary>> menu(DrinkDomain domain);
+
+  Stream<List<DrinkSummary>> watchMenu(DrinkDomain domain);
+
+  Stream<int> watchChanges();
 
   Future<void> toggleFavorite(String drinkId);
 

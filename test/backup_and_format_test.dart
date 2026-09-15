@@ -20,6 +20,7 @@ void main() {
         nightStartMinutes: 1080,
         volumeUnit: VolumeUnit.oz,
         notifyDomainSwitch: false,
+        atlasColumns: 1,
       ),
       favorites: [(drinkId: 'drink_negroni', createdAt: 1)],
       menuItems: [(drinkId: 'drink_americano', sortOrder: 0, createdAt: 2)],
@@ -27,6 +28,7 @@ void main() {
     );
     final parsed = backupFromJson(backupToJson(payload));
     expect(parsed.settings.themeMode, ThemePref.dark);
+    expect(parsed.settings.atlasColumns, 1);
     expect(parsed.favorites.single.drinkId, 'drink_negroni');
     expect(parsed.menuItems.single.drinkId, 'drink_americano');
   });
@@ -44,6 +46,7 @@ void main() {
           'nightStartMinutes': 1080,
           'volumeUnit': 'ml',
           'notifyDomainSwitch': false,
+          'atlasColumns': 2,
         },
       }),
       throwsFormatException,

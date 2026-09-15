@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../app/providers.dart';
+import '../../app/theme/ca_icons.dart';
 import '../../domain/models/models.dart';
 import '../../shared/widgets/ca_widgets.dart';
 
-final atlasDrinksProvider = FutureProvider.autoDispose<List<DrinkSummary>>((ref) {
-  ref.watch(userListsTickProvider);
+final atlasDrinksProvider = StreamProvider.autoDispose<List<DrinkSummary>>((ref) {
   final domain = ref.watch(resolvedDomainProvider);
-  return ref.watch(catalogRepositoryProvider).listDrinks(domain);
+  return ref.watch(catalogRepositoryProvider).watchDrinks(domain);
 });
 
 // 图鉴：当前板块饮品卡片流。
@@ -21,6 +20,7 @@ class AtlasPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final domain = ref.watch(resolvedDomainProvider);
     final drinks = ref.watch(atlasDrinksProvider);
+    final columns = ref.watch(settingsControllerProvider).value?.atlasColumns ?? 2;
     return Scaffold(
       appBar: AppBar(
         title: const Text('图鉴'),
@@ -28,26 +28,31 @@ class AtlasPage extends ConsumerWidget {
           IconButton(
             tooltip: '检索',
             onPressed: () => context.push('/search'),
-            icon: const Icon(PhosphorIconsRegular.magnifyingGlass),
+            icon: const Icon(CaIcons.search),
           ),
           IconButton(
             tooltip: '分类',
             onPressed: () => context.push('/categories'),
-            icon: const Icon(PhosphorIconsRegular.squaresFour),
+            icon: const Icon(CaIcons.category),
+          ),
+          IconButton(
+            tooltip: '吧台',
+            onPressed: () => context.push('/bar'),
+            icon: const Icon(CaIcons.bar),
           ),
         ],
       ),
       body: drinks.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
+        loading: () => CaSkeletonGrid(columns: columns),
         error: (_, _) => CaEmpty(
-          icon: PhosphorIconsRegular.warningCircle,
+          icon: CaIcons.warning,
           message: '图鉴打不开',
           actionLabel: '重试',
           onAction: () => ref.invalidate(atlasDrinksProvider),
         ),
         data: (items) {
           if (items.isEmpty) {
-            return const CaEmpty(icon: PhosphorIconsRegular.bookOpen, message: '这一板块还没有饮品');
+            return const CaEmpty(icon: CaIcons.emptyAtlas, message: '这一板块还没有饮品');
           }
           return Column(
             children: [
@@ -59,17 +64,24 @@ class AtlasPage extends ConsumerWidget {
                 ),
               ),
               Expanded(
-                child: GridView.builder(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    mainAxisSpacing: 16,
-                    crossAxisSpacing: 16,
-                    childAspectRatio: 0.72,
-                  ),
-                  itemCount: items.length,
-                  itemBuilder: (context, index) => CaDrinkCard(drink: items[index]),
-                ),
+                child: columns == 1
+                    ? ListView.separated(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                        itemCount: items.length,
+                        separatorBuilder: (_, _) => const SizedBox(height: 12),
+                        itemBuilder: (context, index) => CaDrinkCard(drink: items[index], wide: true),
+                      )
+                    : GridView.builder(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          mainAxisSpacing: 16,
+                          crossAxisSpacing: 16,
+                          childAspectRatio: 0.72,
+                        ),
+                        itemCount: items.length,
+                        itemBuilder: (context, index) => CaDrinkCard(drink: items[index]),
+                      ),
               ),
             ],
           );

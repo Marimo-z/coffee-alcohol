@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 
 import '../../core/constants.dart';
+import '../../core/stream_combine.dart';
 import '../../domain/models/models.dart';
 import '../../domain/repositories/repositories.dart';
 import 'db/app_database.dart';
@@ -34,6 +35,19 @@ class DriftCatalogRepository implements CatalogRepository {
         .toList();
   }
 
+  List<DrinkSummary> _summariesFrom(
+    List<Drink> rows,
+    List<Favorite> favs,
+    List<MenuItem> menu,
+  ) {
+    final favIds = {for (final row in favs) row.drinkId};
+    final menuIds = {for (final row in menu) row.drinkId};
+    return [
+      for (final row in rows)
+        drinkToSummary(row, isFavorite: favIds.contains(row.id), onMenu: menuIds.contains(row.id)),
+    ];
+  }
+
   @override
   Future<List<DrinkSummary>> listDrinks(DrinkDomain domain, {String? categoryId}) async {
     final query = _db.select(_db.drinks)
@@ -46,6 +60,25 @@ class DriftCatalogRepository implements CatalogRepository {
       (t) => OrderingTerm.asc(t.nameZh),
     ]);
     return _mapDrinks(await query.get());
+  }
+
+  @override
+  Stream<List<DrinkSummary>> watchDrinks(DrinkDomain domain, {String? categoryId}) {
+    final query = _db.select(_db.drinks)
+      ..where((t) => t.retired.equals(0) & t.domain.equals(domain.storage));
+    if (categoryId != null) {
+      query.where((t) => t.categoryId.equals(categoryId));
+    }
+    query.orderBy([
+      (t) => OrderingTerm.asc(t.nameEn),
+      (t) => OrderingTerm.asc(t.nameZh),
+    ]);
+    return combineLatest3(
+      query.watch(),
+      _db.select(_db.favorites).watch(),
+      _db.select(_db.menuItems).watch(),
+      _summariesFrom,
+    );
   }
 
   @override
@@ -69,6 +102,24 @@ class DriftCatalogRepository implements CatalogRepository {
     final byId = {for (final d in drinks) d.id: d};
     final ordered = [for (final id in ids) if (byId[id] != null) byId[id]!];
     return _mapDrinks(ordered);
+  }
+
+  @override
+  Stream<List<DrinkSummary>> watchRecentViews() {
+    return combineLatest4(
+      (_db.select(_db.drinkViews)..orderBy([(t) => OrderingTerm.desc(t.viewedAt)])).watch(),
+      (_db.select(_db.drinks)..where((t) => t.retired.equals(0))).watch(),
+      _db.select(_db.favorites).watch(),
+      _db.select(_db.menuItems).watch(),
+      (views, drinks, favs, menu) {
+        final byId = {for (final drink in drinks) drink.id: drink};
+        final ordered = [
+          for (final view in views)
+            if (byId[view.drinkId] != null) byId[view.drinkId]!,
+        ];
+        return _summariesFrom(ordered, favs, menu);
+      },
+    );
   }
 
   @override
@@ -194,6 +245,16 @@ class DriftCatalogRepository implements CatalogRepository {
   }
 
   @override
+  Stream<DrinkDetail?> watchDrinkDetail(String id) {
+    return combineLatest3(
+      (_db.select(_db.drinks)..where((t) => t.id.equals(id))).watch(),
+      _db.select(_db.favorites).watch(),
+      _db.select(_db.menuItems).watch(),
+      (drinks, favs, menu) => (drinks, favs, menu),
+    ).asyncMap((_) => drinkDetail(id));
+  }
+
+  @override
   Future<List<DrinkSummary>> search({
     required DrinkDomain domain,
     String query = '',
@@ -264,6 +325,32 @@ class DriftUserListRepository implements UserListRepository {
   }
 
   @override
+  Stream<List<DrinkSummary>> watchFavorites({DrinkDomain? domain}) {
+    return combineLatest3(
+      (_db.select(_db.favorites)..orderBy([(t) => OrderingTerm.desc(t.createdAt)])).watch(),
+      (_db.select(_db.drinks)..where((t) => t.retired.equals(0))).watch(),
+      _db.select(_db.menuItems).watch(),
+      (favs, drinks, menu) {
+        final byId = {for (final drink in drinks) drink.id: drink};
+        final summaries = <DrinkSummary>[];
+        for (final fav in favs) {
+          final drink = byId[fav.drinkId];
+          if (drink == null) continue;
+          if (domain != null && DrinkDomainX.fromStorage(drink.domain) != domain) continue;
+          summaries.add(
+            drinkToSummary(
+              drink,
+              isFavorite: true,
+              onMenu: menu.any((item) => item.drinkId == drink.id),
+            ),
+          );
+        }
+        return summaries;
+      },
+    );
+  }
+
+  @override
   Future<List<DrinkSummary>> menu(DrinkDomain domain) async {
     final rows =
         await (_db.select(_db.menuItems)
@@ -277,6 +364,37 @@ class DriftUserListRepository implements UserListRepository {
       result.add(detail.summary.copyWith(onMenu: true));
     }
     return result;
+  }
+
+  @override
+  Stream<List<DrinkSummary>> watchMenu(DrinkDomain domain) {
+    return combineLatest3(
+      (_db.select(_db.menuItems)
+            ..where((t) => t.domain.equals(domain.storage))
+            ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+          .watch(),
+      (_db.select(_db.drinks)..where((t) => t.retired.equals(0))).watch(),
+      _db.select(_db.favorites).watch(),
+      (items, drinks, favs) {
+        final byId = {for (final drink in drinks) drink.id: drink};
+        final favIds = {for (final fav in favs) fav.drinkId};
+        return [
+          for (final item in items)
+            if (byId[item.drinkId] != null)
+              drinkToSummary(byId[item.drinkId]!, isFavorite: favIds.contains(item.drinkId), onMenu: true),
+        ];
+      },
+    );
+  }
+
+  @override
+  Stream<int> watchChanges() {
+    var tick = 0;
+    return combineLatest2(
+      _db.select(_db.favorites).watch(),
+      _db.select(_db.menuItems).watch(),
+      (_, _) => ++tick,
+    );
   }
 
   @override
@@ -349,6 +467,7 @@ class DriftSettingsRepository implements SettingsRepository {
       nightStartMinutes: row.nightStartMinutes,
       volumeUnit: VolumeUnitX.fromStorage(row.volumeUnit),
       notifyDomainSwitch: row.notifyDomainSwitch == 1,
+      atlasColumns: AppSettings.normalizeColumns(row.atlasColumns),
     );
   }
 
@@ -365,6 +484,7 @@ class DriftSettingsRepository implements SettingsRepository {
             nightStartMinutes: Value(settings.nightStartMinutes),
             volumeUnit: Value(settings.volumeUnit.storage),
             notifyDomainSwitch: Value(settings.notifyDomainSwitch ? 1 : 0),
+            atlasColumns: Value(AppSettings.normalizeColumns(settings.atlasColumns)),
           ),
         );
   }

@@ -1,20 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_icons/phosphor_icons.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
+import '../../app/theme/ca_icons.dart';
 import '../../core/format.dart';
-import '../../domain/models/enums.dart';
 import '../../domain/models/models.dart';
 import '../../domain/time_of_day_policy.dart';
 import '../../shared/widgets/ca_widgets.dart';
 
 final favoritesFilterProvider = StateProvider.autoDispose<DrinkDomain?>((ref) => null);
 
-final favoritesListProvider = FutureProvider.autoDispose<List<DrinkSummary>>((ref) {
-  ref.watch(userListsTickProvider);
+final favoritesListProvider = StreamProvider.autoDispose<List<DrinkSummary>>((ref) {
   final filter = ref.watch(favoritesFilterProvider);
-  return ref.watch(userListRepositoryProvider).favorites(domain: filter);
+  return ref.watch(userListRepositoryProvider).watchFavorites(domain: filter);
 });
 
 class FavoritesPage extends ConsumerWidget {
@@ -43,15 +42,16 @@ class FavoritesPage extends ConsumerWidget {
           ),
           Expanded(
             child: list.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, _) => const CaEmpty(icon: PhosphorIconsRegular.warningCircle, message: '收藏加载失败'),
+              loading: () => const CaSkeletonList(),
+              error: (_, _) => const CaEmpty(icon: CaIcons.warning, message: '收藏加载失败'),
               data: (items) {
                 if (items.isEmpty) {
                   return CaEmpty(
-                    icon: PhosphorIconsRegular.heart,
+                    illustrationAsset: 'assets/illustrations/empty_favorites.svg',
+                    icon: CaIcons.emptyFavorites,
                     message: '还没有收藏。去图鉴里点一颗心。',
                     actionLabel: '去图鉴',
-                    onAction: () => Navigator.of(context).pop(),
+                    onAction: () => GoRouter.of(context).go('/atlas'),
                   );
                 }
                 return ListView.builder(
@@ -79,8 +79,8 @@ class AppearancePage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('外观与格式')),
       body: async.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => const CaEmpty(icon: PhosphorIconsRegular.warningCircle, message: '设置读不出来'),
+        loading: () => const CaSkeletonList(),
+        error: (_, _) => const CaEmpty(icon: CaIcons.warning, message: '设置读不出来'),
         data: (settings) {
           final banner =
               '现在是${night ? '夜晚' : '白天'} · ${domain.label}板块 · ${themeMode == ThemeMode.dark ? '暗色' : '明亮'}外观';

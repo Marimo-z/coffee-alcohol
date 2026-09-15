@@ -105,8 +105,6 @@ final resolvedDomainProvider = Provider<DrinkDomain>((ref) {
   };
 });
 
-final userListsTickProvider = StateProvider<int>((ref) => 0);
-
-void bumpUserLists(WidgetRef ref) {
-  ref.read(userListsTickProvider.notifier).state++;
-}
+final userListsChangedProvider = StreamProvider<int>((ref) {
+  return ref.watch(userListRepositoryProvider).watchChanges();
+});

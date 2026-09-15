@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_icons/phosphor_icons.dart';
-
 import '../../app/providers.dart';
-import '../../domain/models/enums.dart';
+import '../../app/theme/ca_icons.dart';
 import '../../domain/models/models.dart';
 import '../../shared/widgets/ca_widgets.dart';
 
@@ -44,7 +42,7 @@ class SearchQuery {
 final searchQueryProvider = StateProvider.autoDispose<SearchQuery>((ref) => const SearchQuery());
 
 final searchResultProvider = FutureProvider.autoDispose<List<DrinkSummary>>((ref) {
-  ref.watch(userListsTickProvider);
+  ref.watch(userListsChangedProvider);
   final domain = ref.watch(resolvedDomainProvider);
   final q = ref.watch(searchQueryProvider);
   return ref.watch(catalogRepositoryProvider).search(
@@ -109,7 +107,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
               controller: _controller,
               autofocus: true,
               decoration: const InputDecoration(
-                prefixIcon: Icon(PhosphorIconsRegular.magnifyingGlass),
+                prefixIcon: Icon(CaIcons.search),
                 hintText: '搜名字、简介、风味',
               ),
               onChanged: (value) {
@@ -173,12 +171,12 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           ),
           Expanded(
             child: results.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, _) => const CaEmpty(icon: PhosphorIconsRegular.warningCircle, message: '检索失败'),
+              loading: () => const CaSkeletonList(),
+              error: (_, _) => const CaEmpty(icon: CaIcons.warning, message: '检索失败'),
               data: (items) {
                 if (items.isEmpty) {
                   return CaEmpty(
-                    icon: PhosphorIconsRegular.magnifyingGlass,
+                    icon: CaIcons.emptySearch,
                     message: '没有找到，试试少选一个风味',
                     actionLabel: '清除筛选',
                     onAction: () {

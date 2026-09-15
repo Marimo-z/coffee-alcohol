@@ -31,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'ca_app'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -49,6 +49,13 @@ CREATE VIRTUAL TABLE IF NOT EXISTS drinks_fts USING fts5(
 );
 ''');
     },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await customStatement(
+          'ALTER TABLE app_settings ADD COLUMN atlas_columns INTEGER NOT NULL DEFAULT 2',
+        );
+      }
+    },
   );
 
   Future<void> ensureDefaults() async {
@@ -63,6 +70,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS drinks_fts USING fts5(
           nightStartMinutes: CaConstants.defaultNightStartMinutes,
           volumeUnit: VolumeUnit.ml.storage,
           notifyDomainSwitch: 0,
+          atlasColumns: const Value(2),
         ),
       );
     }

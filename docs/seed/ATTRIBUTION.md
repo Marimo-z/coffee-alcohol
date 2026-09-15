@@ -9,3 +9,7 @@ IBA 官网照片与长文案受版权保护，App 内配图仍是本地绘制的
 - 咖啡 8 款，鸡尾酒 102 款
 - 图片路径：`assets/images/drinks/{drink.id}.jpg`，id 为 `drink_iba_{slug}`，与官网路径一致
 - 种子版本：5
+
+## 字体
+
+正文字体 [Noto Sans SC](https://github.com/notofonts/noto-cjk) 与标题字体 [Noto Serif SC](https://github.com/notofonts/noto-cjk) 使用 SIL Open Font License 1.1。可变字体子集位于 `assets/fonts/`，许可证全文见 `assets/fonts/OFL.txt`。

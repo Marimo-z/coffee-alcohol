@@ -4,9 +4,8 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_icons/phosphor_icons.dart';
-
 import '../../app/providers.dart';
+import '../../app/theme/ca_icons.dart';
 import '../../data/backup/backup_service.dart';
 
 class BackupPage extends ConsumerWidget {
@@ -26,13 +25,13 @@ class BackupPage extends ConsumerWidget {
           const SizedBox(height: 24),
           FilledButton.icon(
             onPressed: () => _export(context, ref),
-            icon: const Icon(PhosphorIconsRegular.export),
+            icon: const Icon(CaIcons.export),
             label: const Text('导出备份'),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
             onPressed: () => _import(context, ref),
-            icon: const Icon(PhosphorIconsRegular.downloadSimple),
+            icon: const Icon(CaIcons.download),
             label: const Text('导入备份'),
           ),
         ],
@@ -72,7 +71,6 @@ class BackupPage extends ConsumerWidget {
       if (ok != true) return;
       final imported = await ref.read(backupRepositoryProvider).importPayload(payload);
       await ref.read(settingsControllerProvider.notifier).saveSettings(payload.settings);
-      bumpUserLists(ref);
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(imported.ignoredCount == 0 ? '已导入' : '已导入，忽略了 ${imported.ignoredCount} 条失效条目')),

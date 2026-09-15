@@ -22,13 +22,15 @@ class AndroidDayNightNotifications {
     _ready = true;
   }
 
-  Future<void> sync(AppSettings settings) async {
+  Future<void> sync(AppSettings settings, {bool requestPermission = true}) async {
     if (kIsWeb) return;
     await ensureInitialized();
     final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     await _plugin.cancelAll();
     if (android == null || !settings.notifyDomainSwitch) return;
-    final granted = await android.requestNotificationsPermission();
+    final granted = requestPermission
+        ? await android.requestNotificationsPermission()
+        : await android.areNotificationsEnabled();
     if (granted != true) return;
     await android.createNotificationChannel(
       const AndroidNotificationChannel(
@@ -38,7 +40,7 @@ class AndroidDayNightNotifications {
         importance: Importance.defaultImportance,
       ),
     );
-    await _schedule(1, settings.dayStartMinutes, '白天开始了', '来杯咖啡，翻翻今日图鉴。');
+    await _schedule(1, settings.dayStartMinutes, '白天开始了', '来杯咖啡，翻翻图鉴。');
     await _schedule(2, settings.nightStartMinutes, '夜晚开始了', '调一杯，打开今夜菜单。');
   }
 

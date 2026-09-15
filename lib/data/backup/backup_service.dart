@@ -99,6 +99,7 @@ Map<String, dynamic> backupToJson(BackupPayload payload) {
       'nightStartMinutes': payload.settings.nightStartMinutes,
       'volumeUnit': payload.settings.volumeUnit.storage,
       'notifyDomainSwitch': payload.settings.notifyDomainSwitch,
+      'atlasColumns': AppSettings.normalizeColumns(payload.settings.atlasColumns),
     },
     'favorites': [
       for (final item in payload.favorites)
@@ -137,6 +138,7 @@ BackupPayload backupFromJson(Map<String, dynamic> json) {
       nightStartMinutes: settings['nightStartMinutes'] as int,
       volumeUnit: VolumeUnitX.fromStorage(settings['volumeUnit'] as String),
       notifyDomainSwitch: settings['notifyDomainSwitch'] as bool? ?? false,
+      atlasColumns: AppSettings.normalizeColumns(settings['atlasColumns'] as int?),
     ),
     favorites: [
       for (final item in (json['favorites'] as List? ?? const []).cast<Map<String, dynamic>>())

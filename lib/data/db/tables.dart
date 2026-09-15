@@ -115,6 +115,7 @@ class AppSettingsRows extends Table {
   IntColumn get nightStartMinutes => integer()();
   TextColumn get volumeUnit => text()();
   IntColumn get notifyDomainSwitch => integer()();
+  IntColumn get atlasColumns => integer().withDefault(const Constant(2))();
 
   @override
   String get tableName => 'app_settings';

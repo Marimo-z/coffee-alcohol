@@ -1,19 +1,20 @@
+import 'dart:async';
+
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:phosphor_icons/phosphor_icons.dart';
 
 import '../../app/providers.dart';
 import '../../app/theme/ca_colors.dart';
+import '../../app/theme/ca_icons.dart';
 import '../../core/format.dart';
 import '../../domain/models/models.dart';
 import '../../shared/widgets/ca_widgets.dart';
 
-final drinkDetailProvider = FutureProvider.autoDispose.family<DrinkDetail?, String>((ref, id) async {
-  ref.watch(userListsTickProvider);
+final drinkDetailProvider = StreamProvider.autoDispose.family<DrinkDetail?, String>((ref, id) {
   final repo = ref.watch(catalogRepositoryProvider);
-  await repo.recordView(id);
-  return repo.drinkDetail(id);
+  unawaited(repo.recordView(id));
+  return repo.watchDrinkDetail(id);
 });
 
 // 饮品详情：介绍、风味、配方、步骤。
@@ -30,16 +31,16 @@ class DrinkDetailPage extends ConsumerWidget {
     final extras = context.caColors;
 
     return async.when(
-      loading: () => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      loading: () => const Scaffold(body: CaSkeletonList()),
       error: (_, _) => Scaffold(
         appBar: AppBar(),
-        body: const CaEmpty(icon: PhosphorIconsRegular.warningCircle, message: '打不开这杯'),
+        body: const CaEmpty(icon: CaIcons.warning, message: '打不开这杯'),
       ),
       data: (detail) {
         if (detail == null) {
           return Scaffold(
             appBar: AppBar(),
-            body: const CaEmpty(icon: PhosphorIconsRegular.coffee, message: '图鉴里没有这杯'),
+            body: const CaEmpty(icon: CaIcons.coffee, message: '图鉴里没有这杯'),
           );
         }
         final drink = detail.summary;
@@ -53,10 +54,9 @@ class DrinkDetailPage extends ConsumerWidget {
                   IconButton(
                     onPressed: () async {
                       await ref.read(userListRepositoryProvider).toggleFavorite(drink.id);
-                      bumpUserLists(ref);
                     },
                     icon: Icon(
-                      drink.isFavorite ? PhosphorIconsFill.heart : PhosphorIconsRegular.heart,
+                      drink.isFavorite ? CaIcons.heartFill : CaIcons.heart,
                       color: drink.isFavorite ? scheme.secondary : null,
                     ),
                   ),
@@ -182,9 +182,8 @@ class DrinkDetailPage extends ConsumerWidget {
                     child: OutlinedButton.icon(
                       onPressed: () async {
                         await ref.read(userListRepositoryProvider).toggleFavorite(drink.id);
-                        bumpUserLists(ref);
                       },
-                      icon: Icon(drink.isFavorite ? PhosphorIconsFill.heart : PhosphorIconsRegular.heart),
+                      icon: Icon(drink.isFavorite ? CaIcons.heartFill : CaIcons.heart),
                       label: Text(drink.isFavorite ? '已收藏' : '收藏'),
                     ),
                   ),
@@ -193,7 +192,6 @@ class DrinkDetailPage extends ConsumerWidget {
                     child: FilledButton(
                       onPressed: () async {
                         await ref.read(userListRepositoryProvider).toggleMenu(drink.id);
-                        bumpUserLists(ref);
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(content: Text(drink.onMenu ? '已从${drink.domain.sheetName}下架' : '已加入${drink.domain.sheetName}')),

@@ -172,6 +172,7 @@ class AppSettings {
     required this.nightStartMinutes,
     required this.volumeUnit,
     required this.notifyDomainSwitch,
+    this.atlasColumns = 2,
   });
 
   final ThemePref themeMode;
@@ -180,6 +181,9 @@ class AppSettings {
   final int nightStartMinutes;
   final VolumeUnit volumeUnit;
   final bool notifyDomainSwitch;
+  final int atlasColumns;
+
+  static int normalizeColumns(int? value) => value == 1 ? 1 : 2;
 
   AppSettings copyWith({
     ThemePref? themeMode,
@@ -188,6 +192,7 @@ class AppSettings {
     int? nightStartMinutes,
     VolumeUnit? volumeUnit,
     bool? notifyDomainSwitch,
+    int? atlasColumns,
   }) {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
@@ -196,6 +201,7 @@ class AppSettings {
       nightStartMinutes: nightStartMinutes ?? this.nightStartMinutes,
       volumeUnit: volumeUnit ?? this.volumeUnit,
       notifyDomainSwitch: notifyDomainSwitch ?? this.notifyDomainSwitch,
+      atlasColumns: atlasColumns ?? this.atlasColumns,
     );
   }
 }

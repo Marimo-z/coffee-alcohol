@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:phosphor_icons/phosphor_icons.dart';
-
 import '../../app/providers.dart';
-import '../../domain/models/enums.dart';
+import '../../app/theme/ca_icons.dart';
 import '../../domain/models/models.dart';
 import '../../shared/widgets/ca_widgets.dart';
 
@@ -23,7 +21,7 @@ final ingredientProvider = FutureProvider.autoDispose.family<IngredientItem?, St
 });
 
 final ingredientDrinksProvider = FutureProvider.autoDispose.family<List<DrinkSummary>, String>((ref, id) {
-  ref.watch(userListsTickProvider);
+  ref.watch(userListsChangedProvider);
   return ref.watch(catalogRepositoryProvider).drinksUsingIngredient(id);
 });
 
@@ -54,8 +52,8 @@ class BarPage extends ConsumerWidget {
           ),
           Expanded(
             child: items.when(
-              loading: () => const Center(child: CircularProgressIndicator()),
-              error: (_, _) => const CaEmpty(icon: PhosphorIconsRegular.warningCircle, message: '吧台加载失败'),
+              loading: () => const CaSkeletonList(),
+              error: (_, _) => const CaEmpty(icon: CaIcons.warning, message: '吧台加载失败'),
               data: (list) => ListView.separated(
                 padding: const EdgeInsets.all(16),
                 itemCount: list.length,
@@ -91,11 +89,11 @@ class IngredientPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: item.maybeWhen(data: (v) => Text(v?.name ?? '原料'), orElse: () => const Text('原料'))),
       body: item.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => const CaEmpty(icon: PhosphorIconsRegular.warningCircle, message: '找不到这支原料'),
+        loading: () => const CaSkeletonList(),
+        error: (_, _) => const CaEmpty(icon: CaIcons.warning, message: '找不到这支原料'),
         data: (ingredient) {
           if (ingredient == null) {
-            return const CaEmpty(icon: PhosphorIconsRegular.coffee, message: '原料不存在');
+            return const CaEmpty(icon: CaIcons.coffee, message: '原料不存在');
           }
           return ListView(
             padding: const EdgeInsets.all(16),
