@@ -6,11 +6,11 @@ import '../../app/theme/ca_icons.dart';
 import '../../domain/models/models.dart';
 import '../../shared/widgets/ca_widgets.dart';
 
-final categoryListProvider = FutureProvider.autoDispose<List<CategoryItem>>((
+final categoryListProvider = StreamProvider.autoDispose<List<CategoryItem>>((
   ref,
 ) {
   final domain = ref.watch(resolvedDomainProvider);
-  return ref.watch(catalogRepositoryProvider).listCategories(domain);
+  return ref.watch(catalogRepositoryProvider).watchCategories(domain);
 });
 
 final categoryDrinksProvider = FutureProvider.autoDispose
@@ -30,7 +30,16 @@ class CategoryPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final cats = ref.watch(categoryListProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('分类')),
+      appBar: AppBar(
+        title: const Text('分类'),
+        actions: [
+          IconButton(
+            tooltip: '新增分类',
+            onPressed: () => context.push('/categories/new'),
+            icon: const Icon(CaIcons.plus),
+          ),
+        ],
+      ),
       body: cats.when(
         loading: () => const CaSkeletonList(),
         error: (_, _) => const CaEmpty(
@@ -54,9 +63,31 @@ class CategoryPage extends ConsumerWidget {
               final item = items[index];
               return Card(
                 child: ListTile(
+                  leading: SizedBox(
+                    width: 56,
+                    height: 56,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: CaMediaHero(
+                        path: item.coverAsset,
+                        fallbackName: item.name,
+                      ),
+                    ),
+                  ),
                   title: Text(item.name),
-                  subtitle: Text('${item.drinkCount} 款'),
-                  trailing: const Icon(CaIcons.caretRight),
+                  subtitle: Text(
+                    item.isUser
+                        ? '${item.drinkCount} 款 · 自制'
+                        : '${item.drinkCount} 款',
+                  ),
+                  trailing: item.isUser
+                      ? IconButton(
+                          tooltip: '编辑',
+                          onPressed: () =>
+                              context.push('/categories/${item.id}/edit'),
+                          icon: const Icon(CaIcons.pencil),
+                        )
+                      : const Icon(CaIcons.caretRight),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => CategoryDrinksPage(category: item),

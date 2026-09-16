@@ -133,13 +133,20 @@ class DriftCatalogRepository implements CatalogRepository {
               ..where((t) => t.domain.equals(domain.storage))
               ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
             .get();
+    final drinks = await (_db.select(
+      _db.drinks,
+    )..where((t) => t.retired.equals(0))).get();
+    return _mapCategories(domain, cats, drinks);
+  }
+
+  List<CategoryItem> _mapCategories(
+    DrinkDomain domain,
+    List<Category> cats,
+    List<Drink> drinks,
+  ) {
     final counts = <String, int>{};
-    final drinks =
-        await (_db.select(_db.drinks)..where(
-              (t) => t.retired.equals(0) & t.domain.equals(domain.storage),
-            ))
-            .get();
     for (final drink in drinks) {
+      if (drink.retired != 0 || drink.domain != domain.storage) continue;
       counts[drink.categoryId] = (counts[drink.categoryId] ?? 0) + 1;
     }
     return [
@@ -151,8 +158,21 @@ class DriftCatalogRepository implements CatalogRepository {
           sortOrder: cat.sortOrder,
           coverAsset: cat.coverAsset,
           drinkCount: counts[cat.id] ?? 0,
+          isUser: cat.source == CaConstants.sourceUser,
         ),
     ];
+  }
+
+  @override
+  Stream<List<CategoryItem>> watchCategories(DrinkDomain domain) {
+    return combineLatest2(
+      (_db.select(_db.categories)
+            ..where((t) => t.domain.equals(domain.storage))
+            ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+          .watch(),
+      (_db.select(_db.drinks)..where((t) => t.retired.equals(0))).watch(),
+      (cats, drinks) => _mapCategories(domain, cats, drinks),
+    );
   }
 
   @override
@@ -165,11 +185,29 @@ class DriftCatalogRepository implements CatalogRepository {
   }
 
   @override
+  Stream<List<IngredientItem>> watchIngredients(IngredientKind kind) {
+    return (_db.select(_db.ingredients)
+          ..where((t) => t.kind.equals(kind.name)))
+        .watch()
+        .map((rows) {
+          final copy = [...rows]..sort((a, b) => a.name.compareTo(b.name));
+          return copy.map(_mapIngredient).toList();
+        });
+  }
+
+  @override
   Future<IngredientItem?> ingredientById(String id) async {
     final row = await (_db.select(
       _db.ingredients,
     )..where((t) => t.id.equals(id))).getSingleOrNull();
     return row == null ? null : _mapIngredient(row);
+  }
+
+  @override
+  Stream<IngredientItem?> watchIngredientById(String id) {
+    return (_db.select(_db.ingredients)..where((t) => t.id.equals(id)))
+        .watch()
+        .map((rows) => rows.isEmpty ? null : _mapIngredient(rows.first));
   }
 
   IngredientItem _mapIngredient(Ingredient row) {
@@ -183,6 +221,7 @@ class DriftCatalogRepository implements CatalogRepository {
       flavorTags: decodeStringList(row.flavorTags),
       methods: decodeStringList(row.methods),
       imageAsset: row.imageAsset,
+      isUser: row.source == CaConstants.sourceUser,
     );
   }
 

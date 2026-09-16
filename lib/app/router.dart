@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../app/app_shell.dart';
 import '../features/atlas/atlas_page.dart';
 import '../features/bar/bar_page.dart';
+import '../features/bar/ingredient_form_page.dart';
+import '../features/category/category_form_page.dart';
 import '../features/category/category_page.dart';
 import '../features/drink/drink_detail_page.dart';
 import '../features/favorites/favorites_page.dart';
@@ -74,9 +76,31 @@ final caRouter = GoRouter(
       builder: (context, state) => const CategoryPage(),
     ),
     GoRoute(
+      path: '/categories/new',
+      parentNavigatorKey: _rootKey,
+      builder: (context, state) => const CategoryFormPage(),
+    ),
+    GoRoute(
+      path: '/categories/:id/edit',
+      parentNavigatorKey: _rootKey,
+      builder: (context, state) =>
+          CategoryFormPage(categoryId: state.pathParameters['id']),
+    ),
+    GoRoute(
       path: '/bar',
       parentNavigatorKey: _rootKey,
       builder: (context, state) => const BarPage(),
+    ),
+    GoRoute(
+      path: '/bar/new',
+      parentNavigatorKey: _rootKey,
+      builder: (context, state) => const IngredientFormPage(),
+    ),
+    GoRoute(
+      path: '/ingredients/:id/edit',
+      parentNavigatorKey: _rootKey,
+      builder: (context, state) =>
+          IngredientFormPage(ingredientId: state.pathParameters['id']),
     ),
     GoRoute(
       path: '/ingredients/:id',

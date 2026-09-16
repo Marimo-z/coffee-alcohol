@@ -179,12 +179,146 @@ class DriftUserCatalogRepository implements UserCatalogRepository {
     await _db.rebuildFts();
   }
 
+  @override
+  Future<String> saveUserCategory(UserCategoryDraft draft) async {
+    final name = draft.name.trim();
+    if (name.isEmpty) throw StateError('请填写分类名');
+    final existingId = draft.id;
+    if (existingId != null) await _assertUserCategory(existingId);
+    final id =
+        existingId ??
+        '${CaConstants.userCategoryIdPrefix}${DateTime.now().microsecondsSinceEpoch}';
+    var cover = draft.coverAsset;
+    final pending = draft.pendingImagePath;
+    if (pending != null && pending.isNotEmpty) {
+      final imported = await CaMediaStore.importImage(
+        source: File(pending),
+        kind: CaMediaStore.categories,
+        id: id,
+      );
+      if (cover != imported) await CaMediaStore.deleteIfLocal(cover);
+      cover = imported;
+    }
+    final maxOrder = await (_db.select(
+      _db.categories,
+    )..where((t) => t.domain.equals(draft.domain.storage))).get().then(
+      (rows) => rows.isEmpty
+          ? -1
+          : rows.map((e) => e.sortOrder).reduce((a, b) => a > b ? a : b),
+    );
+    final existing = existingId == null
+        ? null
+        : await (_db.select(
+            _db.categories,
+          )..where((t) => t.id.equals(existingId))).getSingleOrNull();
+    await _db
+        .into(_db.categories)
+        .insertOnConflictUpdate(
+          CategoriesCompanion(
+            id: Value(id),
+            domain: Value(draft.domain.storage),
+            name: Value(name),
+            sortOrder: Value(existing?.sortOrder ?? (maxOrder + 1)),
+            coverAsset: Value(cover),
+            seedVersion: const Value(0),
+            source: const Value(CaConstants.sourceUser),
+          ),
+        );
+    return id;
+  }
+
+  @override
+  Future<void> deleteUserCategory(String id) async {
+    final row = await _assertUserCategory(id);
+    final used = await (_db.select(
+      _db.drinks,
+    )..where((t) => t.categoryId.equals(id) & t.retired.equals(0))).get();
+    if (used.isNotEmpty) {
+      throw StateError('还有 ${used.length} 款饮品在用这个分类');
+    }
+    await (_db.delete(_db.categories)..where((t) => t.id.equals(id))).go();
+    await CaMediaStore.deleteIfLocal(row.coverAsset);
+  }
+
+  @override
+  Future<String> saveUserIngredient(UserIngredientDraft draft) async {
+    final name = draft.name.trim();
+    if (name.isEmpty) throw StateError('请填写名称');
+    final existingId = draft.id;
+    if (existingId != null) await _assertUserIngredient(existingId);
+    final id =
+        existingId ??
+        '${CaConstants.userIngredientIdPrefix}${DateTime.now().microsecondsSinceEpoch}';
+    var image = draft.imageAsset;
+    final pending = draft.pendingImagePath;
+    if (pending != null && pending.isNotEmpty) {
+      final imported = await CaMediaStore.importImage(
+        source: File(pending),
+        kind: CaMediaStore.ingredients,
+        id: id,
+      );
+      if (image != imported) await CaMediaStore.deleteIfLocal(image);
+      image = imported;
+    }
+    await _db
+        .into(_db.ingredients)
+        .insertOnConflictUpdate(
+          IngredientsCompanion(
+            id: Value(id),
+            kind: Value(draft.kind.name),
+            name: Value(name),
+            origin: Value(_emptyToNull(draft.origin)),
+            summary: Value(draft.summary.trim()),
+            body: Value(draft.body.trim()),
+            flavorTags: Value(encodeStringList(draft.flavorTags)),
+            methods: Value(encodeStringList(draft.methods)),
+            imageAsset: Value(image),
+            seedVersion: const Value(0),
+            source: const Value(CaConstants.sourceUser),
+          ),
+        );
+    return id;
+  }
+
+  @override
+  Future<void> deleteUserIngredient(String id) async {
+    final row = await _assertUserIngredient(id);
+    final used = await (_db.select(
+      _db.drinkIngredients,
+    )..where((t) => t.ingredientId.equals(id))).get();
+    if (used.isNotEmpty) {
+      throw StateError('还有特调在用这支原料');
+    }
+    await (_db.delete(_db.ingredients)..where((t) => t.id.equals(id))).go();
+    await CaMediaStore.deleteIfLocal(row.imageAsset);
+  }
+
   Future<Drink> _assertUserDrink(String id) async {
     final row = await (_db.select(
       _db.drinks,
     )..where((t) => t.id.equals(id))).getSingleOrNull();
     if (row == null || row.source != CaConstants.sourceUser) {
       throw StateError('只能改自己的特调');
+    }
+    return row;
+  }
+
+  Future<Category> _assertUserCategory(String id) async {
+    final row = await (_db.select(
+      _db.categories,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (row == null || row.source != CaConstants.sourceUser) {
+      throw StateError('种子分类不能改');
+    }
+    return row;
+  }
+
+  Future<Ingredient> _assertUserIngredient(String id) async {
+    final row = await (_db.select(
+      _db.ingredients,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (row == null || row.source != CaConstants.sourceUser) {
+      throw StateError('种子原料不能改');
     }
     return row;
   }

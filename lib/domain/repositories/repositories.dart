@@ -22,9 +22,15 @@ abstract class CatalogRepository {
 
   Future<List<CategoryItem>> listCategories(DrinkDomain domain);
 
+  Stream<List<CategoryItem>> watchCategories(DrinkDomain domain);
+
   Future<List<IngredientItem>> listIngredients(IngredientKind kind);
 
+  Stream<List<IngredientItem>> watchIngredients(IngredientKind kind);
+
   Future<IngredientItem?> ingredientById(String id);
+
+  Stream<IngredientItem?> watchIngredientById(String id);
 
   Future<List<DrinkSummary>> drinksUsingIngredient(String ingredientId);
 
@@ -52,6 +58,14 @@ abstract class UserCatalogRepository {
   Future<String> saveUserDrink(UserDrinkDraft draft);
 
   Future<void> deleteUserDrink(String id);
+
+  Future<String> saveUserCategory(UserCategoryDraft draft);
+
+  Future<void> deleteUserCategory(String id);
+
+  Future<String> saveUserIngredient(UserIngredientDraft draft);
+
+  Future<void> deleteUserIngredient(String id);
 }
 
 /// 收藏与菜单（咖单 / 酒单）。

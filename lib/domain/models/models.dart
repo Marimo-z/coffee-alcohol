@@ -10,6 +10,7 @@ class CategoryItem {
     required this.sortOrder,
     this.coverAsset,
     this.drinkCount = 0,
+    this.isUser = false,
   });
 
   final String id;
@@ -18,6 +19,7 @@ class CategoryItem {
   final int sortOrder;
   final String? coverAsset;
   final int drinkCount;
+  final bool isUser;
 }
 
 class IngredientItem {
@@ -31,6 +33,7 @@ class IngredientItem {
     required this.methods,
     this.origin,
     this.imageAsset,
+    this.isUser = false,
   });
 
   final String id;
@@ -42,6 +45,7 @@ class IngredientItem {
   final List<String> flavorTags;
   final List<String> methods;
   final String? imageAsset;
+  final bool isUser;
 }
 
 class RecipeLine {
@@ -194,6 +198,48 @@ class UserDrinkDraft {
   final List<String> steps;
   final String? grind;
   final double? abvPercent;
+}
+
+class UserCategoryDraft {
+  const UserCategoryDraft({
+    this.id,
+    required this.domain,
+    required this.name,
+    this.coverAsset,
+    this.pendingImagePath,
+  });
+
+  final String? id;
+  final DrinkDomain domain;
+  final String name;
+  final String? coverAsset;
+  final String? pendingImagePath;
+}
+
+class UserIngredientDraft {
+  const UserIngredientDraft({
+    this.id,
+    required this.kind,
+    required this.name,
+    required this.summary,
+    required this.body,
+    this.origin,
+    this.imageAsset,
+    this.pendingImagePath,
+    this.flavorTags = const [],
+    this.methods = const [],
+  });
+
+  final String? id;
+  final IngredientKind kind;
+  final String name;
+  final String? origin;
+  final String summary;
+  final String body;
+  final String? imageAsset;
+  final String? pendingImagePath;
+  final List<String> flavorTags;
+  final List<String> methods;
 }
 
 class DrinkDetail {

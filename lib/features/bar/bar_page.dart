@@ -15,14 +15,14 @@ final barKindProvider = StateProvider.autoDispose<IngredientKind>((ref) {
       : IngredientKind.spirit;
 });
 
-final barListProvider = FutureProvider.autoDispose<List<IngredientItem>>((ref) {
+final barListProvider = StreamProvider.autoDispose<List<IngredientItem>>((ref) {
   final kind = ref.watch(barKindProvider);
-  return ref.watch(catalogRepositoryProvider).listIngredients(kind);
+  return ref.watch(catalogRepositoryProvider).watchIngredients(kind);
 });
 
-final ingredientProvider = FutureProvider.autoDispose
+final ingredientProvider = StreamProvider.autoDispose
     .family<IngredientItem?, String>((ref, id) {
-      return ref.watch(catalogRepositoryProvider).ingredientById(id);
+      return ref.watch(catalogRepositoryProvider).watchIngredientById(id);
     });
 
 final ingredientDrinksProvider = FutureProvider.autoDispose
@@ -43,6 +43,11 @@ class BarPage extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('吧台'),
         actions: [
+          IconButton(
+            tooltip: '新增',
+            onPressed: () => context.push('/bar/new'),
+            icon: const Icon(CaIcons.plus),
+          ),
           Padding(
             padding: const EdgeInsets.only(right: 12),
             child: Center(
@@ -98,13 +103,33 @@ class BarPage extends ConsumerWidget {
               final item = list[index];
               return Card(
                 child: ListTile(
+                  leading: SizedBox(
+                    width: 56,
+                    height: 56,
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: CaMediaHero(
+                        path: item.imageAsset,
+                        fallbackName: item.name,
+                      ),
+                    ),
+                  ),
                   title: Text(item.name),
                   subtitle: Text(
-                    [item.origin, item.summary]
-                        .whereType<String>()
-                        .where((e) => e.isNotEmpty)
-                        .join(' · '),
+                    [
+                      if (item.isUser) '自制',
+                      item.origin,
+                      item.summary,
+                    ].whereType<String>().where((e) => e.isNotEmpty).join(' · '),
                   ),
+                  trailing: item.isUser
+                      ? IconButton(
+                          tooltip: '编辑',
+                          onPressed: () =>
+                              context.push('/ingredients/${item.id}/edit'),
+                          icon: const Icon(CaIcons.pencil),
+                        )
+                      : null,
                   onTap: () => context.push('/ingredients/${item.id}'),
                 ),
               );
@@ -131,6 +156,18 @@ class IngredientPage extends ConsumerWidget {
           data: (v) => Text(v?.name ?? '原料'),
           orElse: () => const Text('原料'),
         ),
+        actions: [
+          item.maybeWhen(
+            data: (v) => v != null && v.isUser
+                ? IconButton(
+                    tooltip: '编辑',
+                    onPressed: () => context.push('/ingredients/${v.id}/edit'),
+                    icon: const Icon(CaIcons.pencil),
+                  )
+                : const SizedBox.shrink(),
+            orElse: () => const SizedBox.shrink(),
+          ),
+        ],
       ),
       body: item.when(
         loading: () => const CaSkeletonList(),
@@ -156,11 +193,23 @@ class IngredientPage extends ConsumerWidget {
           return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
             children: [
+              AspectRatio(
+                aspectRatio: 16 / 9,
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12),
+                  child: CaMediaHero(
+                    path: ingredient.imageAsset,
+                    fallbackName: ingredient.name,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
               Wrap(
                 spacing: 4,
                 runSpacing: 4,
                 children: [
                   CaTag(kindLabel),
+                  if (ingredient.isUser) const CaTag('自制'),
                   if (origin != null && origin.isNotEmpty) CaTag(origin),
                 ],
               ),
