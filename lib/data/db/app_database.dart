@@ -125,7 +125,7 @@ CREATE VIRTUAL TABLE IF NOT EXISTS drinks_fts USING fts5(
     double? minAbv,
     double? maxAbv,
   }) async {
-    final like = '%$query%';
+    final like = '%${query.trim()}%';
     final hasQuery = query.trim().isNotEmpty;
     var sql = '''
 SELECT d.* FROM drinks d
@@ -133,17 +133,15 @@ WHERE d.retired = 0 AND d.domain = ?
 ''';
     final args = <Variable<Object>>[Variable.withString(domain)];
     if (hasQuery) {
+      // 关键词只搜中英文名；简介与风味不参与。不足三字 trigram 匹配不到，名称再补 LIKE。
       sql += '''
 AND (
   d.id IN (SELECT drink_id FROM drinks_fts WHERE drinks_fts MATCH ?)
   OR d.name_zh LIKE ? OR IFNULL(d.name_en,'') LIKE ?
-  OR d.summary LIKE ? OR d.flavor_tags LIKE ?
 )
 ''';
       args.addAll([
-        Variable.withString(query.trim()),
-        Variable.withString(like),
-        Variable.withString(like),
+        Variable.withString(_ftsNameMatch(query)),
         Variable.withString(like),
         Variable.withString(like),
       ]);
@@ -153,17 +151,24 @@ AND (
           'AND EXISTS (SELECT 1 FROM drink_ingredients di WHERE di.drink_id = d.id AND di.ingredient_id = ?) ';
       args.add(Variable.withString(ingredientId));
     }
-    if (minAbv != null) {
-      sql += 'AND IFNULL(d.abv_percent, 0) >= ? ';
-      args.add(Variable.withReal(minAbv));
-    }
     if (maxAbv != null) {
       sql += 'AND IFNULL(d.abv_percent, 0) <= ? ';
       args.add(Variable.withReal(maxAbv));
     }
-    for (final tag in flavorTags) {
-      sql += 'AND d.flavor_tags LIKE ? ';
-      args.add(Variable.withString('%$tag%'));
+    if (minAbv != null) {
+      sql += 'AND d.abv_percent > ? ';
+      args.add(Variable.withReal(minAbv));
+    }
+    if (flavorTags.isNotEmpty) {
+      sql += 'AND (';
+      sql += List.filled(
+        flavorTags.length,
+        'd.flavor_tags LIKE ?',
+      ).join(' OR ');
+      sql += ') ';
+      for (final tag in flavorTags) {
+        args.add(Variable.withString('%"$tag"%'));
+      }
     }
     sql += 'ORDER BY d.name_zh';
     final rows = await customSelect(
@@ -173,6 +178,11 @@ AND (
     ).get();
     return rows.map((row) => drinks.map(row.data)).toList();
   }
+}
+
+String _ftsNameMatch(String raw) {
+  final q = raw.trim().replaceAll('"', '""');
+  return '{name_zh name_en} : "$q"';
 }
 
 List<String> decodeStringList(String raw) {

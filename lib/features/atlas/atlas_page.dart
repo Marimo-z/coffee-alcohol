@@ -16,7 +16,7 @@ final atlasDrinksProvider = StreamProvider.autoDispose<List<DrinkSummary>>((
   return ref.watch(catalogRepositoryProvider).watchDrinks(domain);
 });
 
-// 图鉴：auto 跟随时间，coffee 明亮，alcohol 暗色；款数在列表末尾。
+// 图鉴：时钟跟随时间，咖啡杯明亮咖啡，酒杯暗色酒；款数在列表末尾。
 class AtlasPage extends ConsumerWidget {
   const AtlasPage({super.key});
 
@@ -61,23 +61,38 @@ class AtlasPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         titleSpacing: 8,
-        title: DefaultTextStyle.merge(
-          style: Theme.of(context).textTheme.labelLarge,
-          child: SegmentedButton<_AtlasMode>(
-            showSelectedIcon: false,
-            style: const ButtonStyle(
-              visualDensity: VisualDensity.compact,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            segments: const [
-              ButtonSegment(value: _AtlasMode.auto, label: Text('auto')),
-              ButtonSegment(value: _AtlasMode.coffee, label: Text('coffee')),
-              ButtonSegment(value: _AtlasMode.alcohol, label: Text('alcohol')),
-            ],
-            selected: {mode},
-            emptySelectionAllowed: false,
-            onSelectionChanged: (value) => _applyMode(ref, value.first),
+        title: SegmentedButton<_AtlasMode>(
+          showSelectedIcon: false,
+          style: const ButtonStyle(
+            visualDensity: VisualDensity.compact,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
+          segments: [
+            ButtonSegment(
+              value: _AtlasMode.auto,
+              icon: Icon(
+                mode == _AtlasMode.auto ? CaIcons.clockFill : CaIcons.clock,
+              ),
+              tooltip: '跟随时间',
+            ),
+            ButtonSegment(
+              value: _AtlasMode.coffee,
+              icon: Icon(
+                mode == _AtlasMode.coffee ? CaIcons.coffeeFill : CaIcons.coffee,
+              ),
+              tooltip: '咖啡手册',
+            ),
+            ButtonSegment(
+              value: _AtlasMode.alcohol,
+              icon: Icon(
+                mode == _AtlasMode.alcohol ? CaIcons.wineFill : CaIcons.wine,
+              ),
+              tooltip: '酒吧酒单',
+            ),
+          ],
+          selected: {mode},
+          emptySelectionAllowed: false,
+          onSelectionChanged: (value) => _applyMode(ref, value.first),
         ),
         actions: [
           IconButton(
@@ -118,33 +133,27 @@ class AtlasPage extends ConsumerWidget {
           }
           return CustomScrollView(
             slivers: [
-              if (columns == 1)
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  sliver: SliverList.separated(
-                    itemCount: items.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) =>
-                        CaDrinkCard(drink: items[index], wide: true),
-                  ),
-                )
-              else
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  sliver: SliverGrid(
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 2,
-                          mainAxisSpacing: 16,
-                          crossAxisSpacing: 16,
-                          childAspectRatio: 0.72,
-                        ),
-                    delegate: SliverChildBuilderDelegate(
-                      (context, index) => CaDrinkCard(drink: items[index]),
-                      childCount: items.length,
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                sliver: SliverGrid(
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: columns,
+                    mainAxisSpacing: 16,
+                    crossAxisSpacing: 16,
+                    childAspectRatio: caAtlasCardAspect(
+                      MediaQuery.sizeOf(context).width,
+                      columns,
                     ),
                   ),
+                  delegate: SliverChildBuilderDelegate(
+                    (context, index) => CaDrinkCard(
+                      drink: items[index],
+                      showTags: columns == 1,
+                    ),
+                    childCount: items.length,
+                  ),
                 ),
+              ),
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),

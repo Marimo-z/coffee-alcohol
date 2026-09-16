@@ -10,6 +10,7 @@ import '../features/favorites/favorites_page.dart';
 import '../features/home/home_page.dart';
 import '../features/menu/menu_page.dart';
 import '../features/search/search_page.dart';
+import '../features/settings/appearance_page.dart';
 import '../features/settings/backup_page.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
@@ -27,16 +28,36 @@ final caRouter = GoRouter(
       },
       branches: [
         StatefulShellBranch(
-          routes: [GoRoute(path: '/atlas', builder: (context, state) => const AtlasPage())],
+          routes: [
+            GoRoute(
+              path: '/atlas',
+              builder: (context, state) => const AtlasPage(),
+            ),
+          ],
         ),
         StatefulShellBranch(
-          routes: [GoRoute(path: '/menu', builder: (context, state) => const MenuPage())],
+          routes: [
+            GoRoute(
+              path: '/menu',
+              builder: (context, state) => const MenuPage(),
+            ),
+          ],
         ),
         StatefulShellBranch(
-          routes: [GoRoute(path: '/favorites', builder: (context, state) => const FavoritesPage())],
+          routes: [
+            GoRoute(
+              path: '/favorites',
+              builder: (context, state) => const FavoritesPage(),
+            ),
+          ],
         ),
         StatefulShellBranch(
-          routes: [GoRoute(path: '/home', builder: (context, state) => const HomePage())],
+          routes: [
+            GoRoute(
+              path: '/home',
+              builder: (context, state) => const HomePage(),
+            ),
+          ],
         ),
       ],
     ),
@@ -58,12 +79,14 @@ final caRouter = GoRouter(
     GoRoute(
       path: '/ingredients/:id',
       parentNavigatorKey: _rootKey,
-      builder: (context, state) => IngredientPage(id: state.pathParameters['id']!),
+      builder: (context, state) =>
+          IngredientPage(id: state.pathParameters['id']!),
     ),
     GoRoute(
       path: '/drinks/:id',
       parentNavigatorKey: _rootKey,
-      builder: (context, state) => DrinkDetailPage(id: state.pathParameters['id']!),
+      builder: (context, state) =>
+          DrinkDetailPage(id: state.pathParameters['id']!),
     ),
     GoRoute(
       path: '/me/appearance',

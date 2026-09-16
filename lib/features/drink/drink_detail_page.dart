@@ -105,20 +105,20 @@ class DrinkDetailPage extends ConsumerWidget {
                         drink.nameZh,
                         style: Theme.of(context).textTheme.displaySmall,
                       ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 8),
                     Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
+                      spacing: 4,
+                      runSpacing: 4,
                       children: [
-                        if (drink.isIba) const Chip(label: Text('IBA')),
-                        Chip(label: Text(detail.categoryName)),
+                        if (drink.isIba) const CaTag('IBA'),
+                        CaTag(detail.categoryName),
                         if (drink.domain == DrinkDomain.alcohol)
-                          Chip(label: Text(formatAbv(drink.abvPercent))),
+                          CaTag(formatAbv(drink.abvPercent)),
                         if (drink.domain == DrinkDomain.coffee &&
                             drink.grind != null)
-                          Chip(label: Text(formatGrind(drink.grind!))),
+                          CaTag(formatGrind(drink.grind!)),
                         if (detail.baseIngredientName != null)
-                          Chip(label: Text(detail.baseIngredientName!)),
+                          CaTag(detail.baseIngredientName!),
                       ],
                     ),
                     const SizedBox(height: 32),
@@ -139,8 +139,8 @@ class DrinkDetailPage extends ConsumerWidget {
                         Expanded(
                           child: Wrap(
                             alignment: WrapAlignment.end,
-                            spacing: 8,
-                            runSpacing: 8,
+                            spacing: 4,
+                            runSpacing: 4,
                             children: [
                               for (final tag in drink.flavorTags) CaTag(tag),
                             ],
@@ -149,7 +149,7 @@ class DrinkDetailPage extends ConsumerWidget {
                       ],
                     ),
                     if (detail.flavorRadar.isNotEmpty) ...[
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 40),
                       SizedBox(
                         height: 240,
                         child: RadarChart(
@@ -367,7 +367,7 @@ class _MenuPriceDialogState extends State<_MenuPriceDialog> {
         ],
         decoration: InputDecoration(
           labelText: '价格（选填）',
-          hintText: '最多两位小数',
+          hintText: '请输入价格',
           prefixText: '${widget.currency.symbol} ',
           counterText: '',
         ),

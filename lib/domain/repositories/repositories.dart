@@ -2,9 +2,15 @@ import '../models/models.dart';
 
 /// 图鉴与吧台只读查询。
 abstract class CatalogRepository {
-  Future<List<DrinkSummary>> listDrinks(DrinkDomain domain, {String? categoryId});
+  Future<List<DrinkSummary>> listDrinks(
+    DrinkDomain domain, {
+    String? categoryId,
+  });
 
-  Stream<List<DrinkSummary>> watchDrinks(DrinkDomain domain, {String? categoryId});
+  Stream<List<DrinkSummary>> watchDrinks(
+    DrinkDomain domain, {
+    String? categoryId,
+  });
 
   Future<List<DrinkSummary>> featured(DrinkDomain domain);
 
@@ -24,6 +30,7 @@ abstract class CatalogRepository {
 
   Future<DrinkDetail?> drinkDetail(String id);
 
+  /// 关键词走名称 FTS；[minAbv] 为开区间（>），[maxAbv] 为闭区间（<=）。
   Future<List<DrinkSummary>> search({
     required DrinkDomain domain,
     String query = '',

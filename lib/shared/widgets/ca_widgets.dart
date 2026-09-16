@@ -6,62 +6,24 @@ import 'package:go_router/go_router.dart';
 import '../../app/theme/ca_icons.dart';
 import '../../domain/models/models.dart';
 
+/// 图鉴卡片宽高比：正方形图 + 名称区；一列再加一行风味标签。
+double caAtlasCardAspect(double pageWidth, int columns) {
+  final inner = pageWidth - 32;
+  final cellW = columns <= 1 ? inner : (inner - 16) / 2;
+  final textBlock = columns <= 1 ? 102.0 : 70.0;
+  return cellW / (cellW + textBlock);
+}
+
 class CaDrinkCard extends StatelessWidget {
-  const CaDrinkCard({
-    super.key,
-    required this.drink,
-    this.compact = false,
-    this.wide = false,
-  });
+  const CaDrinkCard({super.key, required this.drink, this.showTags = false});
 
   final DrinkSummary drink;
-  final bool compact;
-  final bool wide;
+  final bool showTags;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    if (wide) {
-      return Card(
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => context.push('/drinks/${drink.id}'),
-          child: SizedBox(
-            height: 112,
-            child: Row(
-              children: [
-                SizedBox(width: 112, child: CaDrinkHero(drink: drink)),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          drink.listTitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          drink.listSubtitle,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: scheme.onSurfaceVariant),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
+    final tags = drink.flavorTags.take(4).toList();
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -90,6 +52,14 @@ class CaDrinkCard extends StatelessWidget {
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
+                  if (showTags && tags.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 4,
+                      runSpacing: 4,
+                      children: [for (final tag in tags) CaTag(tag)],
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -207,7 +177,7 @@ class CaTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
         color: scheme.primaryContainer,
         borderRadius: BorderRadius.circular(8),
@@ -329,21 +299,14 @@ class CaSkeletonGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (columns == 1) {
-      return ListView.separated(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-        itemCount: 6,
-        separatorBuilder: (_, _) => const SizedBox(height: 12),
-        itemBuilder: (_, _) => const CaSkeletonBox(height: 112),
-      );
-    }
+    final width = MediaQuery.sizeOf(context).width;
     return GridView.builder(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: columns,
         mainAxisSpacing: 16,
         crossAxisSpacing: 16,
-        childAspectRatio: 0.72,
+        childAspectRatio: caAtlasCardAspect(width, columns),
       ),
       itemCount: 6,
       itemBuilder: (_, _) => const CaSkeletonBox(),

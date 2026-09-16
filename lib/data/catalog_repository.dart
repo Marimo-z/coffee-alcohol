@@ -279,6 +279,13 @@ class DriftCatalogRepository implements CatalogRepository {
     double? minAbv,
     double? maxAbv,
   }) async {
+    if (query.trim().isEmpty &&
+        ingredientId == null &&
+        flavorTags.isEmpty &&
+        minAbv == null &&
+        maxAbv == null) {
+      return const [];
+    }
     final rows = await _db.searchDrinks(
       domain: domain.storage,
       query: query,
