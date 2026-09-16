@@ -27,6 +27,7 @@ abstract final class CaIcons {
   static const IconData broom = PhosphorIconsRegular.broom;
   static const IconData arrowClockwise = PhosphorIconsRegular.arrowClockwise;
   static const IconData megaphone = PhosphorIconsRegular.megaphoneSimple;
+  static const IconData shield = PhosphorIconsRegular.shieldCheck;
   static const IconData info = PhosphorIconsRegular.info;
   static const IconData coffee = PhosphorIconsRegular.coffee;
   static const IconData coffeeFill = PhosphorIconsFill.coffee;

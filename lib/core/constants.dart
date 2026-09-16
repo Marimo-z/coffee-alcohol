@@ -17,4 +17,6 @@ abstract final class CaConstants {
   static const userDrinkIdPrefix = 'drink_user_';
   static const userCategoryIdPrefix = 'cat_user_';
   static const userIngredientIdPrefix = 'ing_user_';
+  static const alipayPayeeUid = '';
+  static const alipayTipMemo = '日咖夜酒';
 }

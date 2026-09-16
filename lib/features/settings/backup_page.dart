@@ -133,33 +133,3 @@ class BackupPage extends ConsumerWidget {
   }
 }
 
-class AboutPage extends StatelessWidget {
-  const AboutPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('关于')),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Text('日咖夜酒', style: Theme.of(context).textTheme.displaySmall),
-          const SizedBox(height: 8),
-          Text('C&A · Coffee & Alcohol', style: Theme.of(context).textTheme.labelSmall),
-          const SizedBox(height: 16),
-          Text(
-            '完全离线的饮品图鉴。白天翻咖啡，夜晚翻酒单。没有账号，也不上网。',
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
-          const SizedBox(height: 24),
-          const ListTile(title: Text('版本'), subtitle: Text('0.1.0')),
-          const SizedBox(height: 8),
-          Text(
-            '酒单 102 款与 IBA 官网名册一一对应：英文名、分类、用量可对照官网。介绍与步骤改写成中文。配图是本地静物示意图，不是官网实拍。',
-            style: Theme.of(context).textTheme.bodyLarge,
-          ),
-        ],
-      ),
-    );
-  }
-}
