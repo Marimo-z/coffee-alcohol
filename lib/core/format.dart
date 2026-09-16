@@ -17,6 +17,9 @@ String formatAbv(double? abv) {
   return '${isInt ? abv.toInt() : abv}% vol';
 }
 
+// 详情页研磨度 chip，如「极细研磨」。
+String formatGrind(String grind) => '$grind研磨';
+
 ({String title, String subtitle}) greeting({
   required bool isNight,
   required DrinkDomain domain,

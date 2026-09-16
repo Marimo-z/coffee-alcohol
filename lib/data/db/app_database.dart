@@ -31,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'ca_app'));
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -62,6 +62,9 @@ CREATE VIRTUAL TABLE IF NOT EXISTS drinks_fts USING fts5(
         await customStatement(
           "ALTER TABLE app_settings ADD COLUMN price_currency TEXT NOT NULL DEFAULT 'cny'",
         );
+      }
+      if (from < 5) {
+        await customStatement('ALTER TABLE drinks ADD COLUMN grind TEXT');
       }
     },
   );
@@ -200,6 +203,7 @@ DrinkSummary drinkToSummary(
     featured: row.featured == 1,
     imageAsset: row.imageAsset,
     flavorTags: decodeStringList(row.flavorTags),
+    grind: row.grind,
     isFavorite: isFavorite,
     onMenu: onMenu,
     menuPrice: menuPrice,

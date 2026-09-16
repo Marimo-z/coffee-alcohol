@@ -41,6 +41,9 @@ class Drinks extends Table {
   TextColumn get imageAsset => text().nullable()();
   TextColumn get tips => text().nullable()();
   TextColumn get flavorTags => text().withDefault(const Constant('[]'))();
+
+  /// 咖啡研磨度，酒为空。
+  TextColumn get grind => text().nullable()();
   IntColumn get retired => integer().withDefault(const Constant(0))();
   IntColumn get seedVersion => integer()();
 

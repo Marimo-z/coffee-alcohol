@@ -19,8 +19,10 @@ class SeedImporter {
     final current = await _db.currentCatalogVersion();
     if (current >= version) return;
 
-    final categories = (json['categories'] as List).cast<Map<String, dynamic>>();
-    final ingredients = (json['ingredients'] as List).cast<Map<String, dynamic>>();
+    final categories = (json['categories'] as List)
+        .cast<Map<String, dynamic>>();
+    final ingredients = (json['ingredients'] as List)
+        .cast<Map<String, dynamic>>();
     final drinks = (json['drinks'] as List).cast<Map<String, dynamic>>();
     final now = DateTime.now().millisecondsSinceEpoch;
 
@@ -54,8 +56,12 @@ class SeedImporter {
                 origin: Value(item['origin'] as String?),
                 summary: Value(item['summary'] as String),
                 body: Value(item['body'] as String),
-                flavorTags: Value(encodeStringList(_asStringList(item['flavorTags']))),
-                methods: Value(encodeStringList(_asStringList(item['methods']))),
+                flavorTags: Value(
+                  encodeStringList(_asStringList(item['flavorTags'])),
+                ),
+                methods: Value(
+                  encodeStringList(_asStringList(item['methods'])),
+                ),
                 imageAsset: Value(item['imageAsset'] as String?),
                 seedVersion: Value(version),
               ),
@@ -78,14 +84,23 @@ class SeedImporter {
                 featured: Value((item['featured'] as bool? ?? false) ? 1 : 0),
                 imageAsset: Value(item['imageAsset'] as String?),
                 tips: Value(item['tips'] as String?),
-                flavorTags: Value(encodeStringList(_asStringList(item['flavorTags']))),
+                flavorTags: Value(
+                  encodeStringList(_asStringList(item['flavorTags'])),
+                ),
+                grind: Value(item['grind'] as String?),
                 retired: const Value(0),
                 seedVersion: Value(version),
               ),
             );
-        await (_db.delete(_db.drinkIngredients)..where((t) => t.drinkId.equals(id))).go();
-        await (_db.delete(_db.drinkSteps)..where((t) => t.drinkId.equals(id))).go();
-        await (_db.delete(_db.flavorNotes)..where((t) => t.drinkId.equals(id))).go();
+        await (_db.delete(
+          _db.drinkIngredients,
+        )..where((t) => t.drinkId.equals(id))).go();
+        await (_db.delete(
+          _db.drinkSteps,
+        )..where((t) => t.drinkId.equals(id))).go();
+        await (_db.delete(
+          _db.flavorNotes,
+        )..where((t) => t.drinkId.equals(id))).go();
 
         final recipe = (item['recipe'] as List).cast<Map<String, dynamic>>();
         for (var i = 0; i < recipe.length; i++) {
@@ -116,7 +131,8 @@ class SeedImporter {
                 ),
               );
         }
-        final radar = (item['flavorRadar'] as List? ?? const []).cast<Map<String, dynamic>>();
+        final radar = (item['flavorRadar'] as List? ?? const [])
+            .cast<Map<String, dynamic>>();
         for (var i = 0; i < radar.length; i++) {
           final note = radar[i];
           await _db
@@ -136,40 +152,55 @@ class SeedImporter {
       final existingDrinks = await _db.select(_db.drinks).get();
       for (final row in existingDrinks) {
         if (incomingDrinkIds.contains(row.id)) continue;
-        final favored =
-            await (_db.select(_db.favorites)..where((t) => t.drinkId.equals(row.id))).getSingleOrNull();
-        final listed =
-            await (_db.select(_db.menuItems)..where((t) => t.drinkId.equals(row.id))).getSingleOrNull();
+        final favored = await (_db.select(
+          _db.favorites,
+        )..where((t) => t.drinkId.equals(row.id))).getSingleOrNull();
+        final listed = await (_db.select(
+          _db.menuItems,
+        )..where((t) => t.drinkId.equals(row.id))).getSingleOrNull();
         if (favored != null || listed != null) {
-          await (_db.update(_db.drinks)..where((t) => t.id.equals(row.id))).write(
-            const DrinksCompanion(retired: Value(1)),
-          );
+          await (_db.update(_db.drinks)..where((t) => t.id.equals(row.id)))
+              .write(const DrinksCompanion(retired: Value(1)));
         } else {
-          await (_db.delete(_db.drinkIngredients)..where((t) => t.drinkId.equals(row.id))).go();
-          await (_db.delete(_db.drinkSteps)..where((t) => t.drinkId.equals(row.id))).go();
-          await (_db.delete(_db.flavorNotes)..where((t) => t.drinkId.equals(row.id))).go();
-          await (_db.delete(_db.drinks)..where((t) => t.id.equals(row.id))).go();
+          await (_db.delete(
+            _db.drinkIngredients,
+          )..where((t) => t.drinkId.equals(row.id))).go();
+          await (_db.delete(
+            _db.drinkSteps,
+          )..where((t) => t.drinkId.equals(row.id))).go();
+          await (_db.delete(
+            _db.flavorNotes,
+          )..where((t) => t.drinkId.equals(row.id))).go();
+          await (_db.delete(
+            _db.drinks,
+          )..where((t) => t.id.equals(row.id))).go();
         }
       }
 
       final existingCats = await _db.select(_db.categories).get();
       for (final row in existingCats) {
         if (incomingCatIds.contains(row.id)) continue;
-        await (_db.delete(_db.categories)..where((t) => t.id.equals(row.id))).go();
+        await (_db.delete(
+          _db.categories,
+        )..where((t) => t.id.equals(row.id))).go();
       }
       final existingIngs = await _db.select(_db.ingredients).get();
       for (final row in existingIngs) {
         if (incomingIngIds.contains(row.id)) continue;
-        await (_db.delete(_db.ingredients)..where((t) => t.id.equals(row.id))).go();
+        await (_db.delete(
+          _db.ingredients,
+        )..where((t) => t.id.equals(row.id))).go();
       }
 
-      await _db.into(_db.seedMeta).insertOnConflictUpdate(
-        SeedMetaCompanion(
-          id: const Value(1),
-          catalogVersion: Value(version),
-          importedAt: Value(now),
-        ),
-      );
+      await _db
+          .into(_db.seedMeta)
+          .insertOnConflictUpdate(
+            SeedMetaCompanion(
+              id: const Value(1),
+              catalogVersion: Value(version),
+              importedAt: Value(now),
+            ),
+          );
     });
 
     await _db.rebuildFts();

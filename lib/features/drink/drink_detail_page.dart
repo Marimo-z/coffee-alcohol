@@ -112,7 +112,11 @@ class DrinkDetailPage extends ConsumerWidget {
                       children: [
                         if (drink.isIba) const Chip(label: Text('IBA')),
                         Chip(label: Text(detail.categoryName)),
-                        Chip(label: Text(formatAbv(drink.abvPercent))),
+                        if (drink.domain == DrinkDomain.alcohol)
+                          Chip(label: Text(formatAbv(drink.abvPercent))),
+                        if (drink.domain == DrinkDomain.coffee &&
+                            drink.grind != null)
+                          Chip(label: Text(formatGrind(drink.grind!))),
                         if (detail.baseIngredientName != null)
                           Chip(label: Text(detail.baseIngredientName!)),
                       ],
@@ -124,12 +128,24 @@ class DrinkDetailPage extends ConsumerWidget {
                       style: Theme.of(context).textTheme.bodyLarge,
                     ),
                     const SizedBox(height: 32),
-                    const CaSectionTitle('风味'),
-                    Wrap(
-                      spacing: 8,
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        for (final tag in drink.flavorTags)
-                          Chip(label: Text(tag)),
+                        Text(
+                          '风味',
+                          style: Theme.of(context).textTheme.labelSmall,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Wrap(
+                            alignment: WrapAlignment.end,
+                            spacing: 8,
+                            runSpacing: 8,
+                            children: [
+                              for (final tag in drink.flavorTags) CaTag(tag),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                     if (detail.flavorRadar.isNotEmpty) ...[

@@ -91,6 +91,7 @@
         "featured": { "type": "boolean" },
         "imageAsset": { "type": ["string", "null"] },
         "tips": { "type": ["string", "null"] },
+        "grind": { "type": ["string", "null"], "description": "咖啡研磨度，酒为 null" },
         "flavorTags": {
           "type": "array",
           "items": { "type": "string" },

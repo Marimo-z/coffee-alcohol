@@ -1151,6 +1151,15 @@ class $DrinksTable extends Drinks with TableInfo<$DrinksTable, Drink> {
     requiredDuringInsert: false,
     defaultValue: const Constant('[]'),
   );
+  static const VerificationMeta _grindMeta = const VerificationMeta('grind');
+  @override
+  late final GeneratedColumn<String> grind = GeneratedColumn<String>(
+    'grind',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _retiredMeta = const VerificationMeta(
     'retired',
   );
@@ -1188,6 +1197,7 @@ class $DrinksTable extends Drinks with TableInfo<$DrinksTable, Drink> {
     imageAsset,
     tips,
     flavorTags,
+    grind,
     retired,
     seedVersion,
   ];
@@ -1284,6 +1294,12 @@ class $DrinksTable extends Drinks with TableInfo<$DrinksTable, Drink> {
         flavorTags.isAcceptableOrUnknown(data['flavor_tags']!, _flavorTagsMeta),
       );
     }
+    if (data.containsKey('grind')) {
+      context.handle(
+        _grindMeta,
+        grind.isAcceptableOrUnknown(data['grind']!, _grindMeta),
+      );
+    }
     if (data.containsKey('retired')) {
       context.handle(
         _retiredMeta,
@@ -1358,6 +1374,10 @@ class $DrinksTable extends Drinks with TableInfo<$DrinksTable, Drink> {
         DriftSqlType.string,
         data['${effectivePrefix}flavor_tags'],
       )!,
+      grind: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}grind'],
+      ),
       retired: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}retired'],
@@ -1388,6 +1408,9 @@ class Drink extends DataClass implements Insertable<Drink> {
   final String? imageAsset;
   final String? tips;
   final String flavorTags;
+
+  /// 咖啡研磨度，酒为空。
+  final String? grind;
   final int retired;
   final int seedVersion;
   const Drink({
@@ -1403,6 +1426,7 @@ class Drink extends DataClass implements Insertable<Drink> {
     this.imageAsset,
     this.tips,
     required this.flavorTags,
+    this.grind,
     required this.retired,
     required this.seedVersion,
   });
@@ -1429,6 +1453,9 @@ class Drink extends DataClass implements Insertable<Drink> {
       map['tips'] = Variable<String>(tips);
     }
     map['flavor_tags'] = Variable<String>(flavorTags);
+    if (!nullToAbsent || grind != null) {
+      map['grind'] = Variable<String>(grind);
+    }
     map['retired'] = Variable<int>(retired);
     map['seed_version'] = Variable<int>(seedVersion);
     return map;
@@ -1454,6 +1481,9 @@ class Drink extends DataClass implements Insertable<Drink> {
           : Value(imageAsset),
       tips: tips == null && nullToAbsent ? const Value.absent() : Value(tips),
       flavorTags: Value(flavorTags),
+      grind: grind == null && nullToAbsent
+          ? const Value.absent()
+          : Value(grind),
       retired: Value(retired),
       seedVersion: Value(seedVersion),
     );
@@ -1477,6 +1507,7 @@ class Drink extends DataClass implements Insertable<Drink> {
       imageAsset: serializer.fromJson<String?>(json['imageAsset']),
       tips: serializer.fromJson<String?>(json['tips']),
       flavorTags: serializer.fromJson<String>(json['flavorTags']),
+      grind: serializer.fromJson<String?>(json['grind']),
       retired: serializer.fromJson<int>(json['retired']),
       seedVersion: serializer.fromJson<int>(json['seedVersion']),
     );
@@ -1497,6 +1528,7 @@ class Drink extends DataClass implements Insertable<Drink> {
       'imageAsset': serializer.toJson<String?>(imageAsset),
       'tips': serializer.toJson<String?>(tips),
       'flavorTags': serializer.toJson<String>(flavorTags),
+      'grind': serializer.toJson<String?>(grind),
       'retired': serializer.toJson<int>(retired),
       'seedVersion': serializer.toJson<int>(seedVersion),
     };
@@ -1515,6 +1547,7 @@ class Drink extends DataClass implements Insertable<Drink> {
     Value<String?> imageAsset = const Value.absent(),
     Value<String?> tips = const Value.absent(),
     String? flavorTags,
+    Value<String?> grind = const Value.absent(),
     int? retired,
     int? seedVersion,
   }) => Drink(
@@ -1530,6 +1563,7 @@ class Drink extends DataClass implements Insertable<Drink> {
     imageAsset: imageAsset.present ? imageAsset.value : this.imageAsset,
     tips: tips.present ? tips.value : this.tips,
     flavorTags: flavorTags ?? this.flavorTags,
+    grind: grind.present ? grind.value : this.grind,
     retired: retired ?? this.retired,
     seedVersion: seedVersion ?? this.seedVersion,
   );
@@ -1555,6 +1589,7 @@ class Drink extends DataClass implements Insertable<Drink> {
       flavorTags: data.flavorTags.present
           ? data.flavorTags.value
           : this.flavorTags,
+      grind: data.grind.present ? data.grind.value : this.grind,
       retired: data.retired.present ? data.retired.value : this.retired,
       seedVersion: data.seedVersion.present
           ? data.seedVersion.value
@@ -1577,6 +1612,7 @@ class Drink extends DataClass implements Insertable<Drink> {
           ..write('imageAsset: $imageAsset, ')
           ..write('tips: $tips, ')
           ..write('flavorTags: $flavorTags, ')
+          ..write('grind: $grind, ')
           ..write('retired: $retired, ')
           ..write('seedVersion: $seedVersion')
           ..write(')'))
@@ -1597,6 +1633,7 @@ class Drink extends DataClass implements Insertable<Drink> {
     imageAsset,
     tips,
     flavorTags,
+    grind,
     retired,
     seedVersion,
   );
@@ -1616,6 +1653,7 @@ class Drink extends DataClass implements Insertable<Drink> {
           other.imageAsset == this.imageAsset &&
           other.tips == this.tips &&
           other.flavorTags == this.flavorTags &&
+          other.grind == this.grind &&
           other.retired == this.retired &&
           other.seedVersion == this.seedVersion);
 }
@@ -1633,6 +1671,7 @@ class DrinksCompanion extends UpdateCompanion<Drink> {
   final Value<String?> imageAsset;
   final Value<String?> tips;
   final Value<String> flavorTags;
+  final Value<String?> grind;
   final Value<int> retired;
   final Value<int> seedVersion;
   final Value<int> rowid;
@@ -1649,6 +1688,7 @@ class DrinksCompanion extends UpdateCompanion<Drink> {
     this.imageAsset = const Value.absent(),
     this.tips = const Value.absent(),
     this.flavorTags = const Value.absent(),
+    this.grind = const Value.absent(),
     this.retired = const Value.absent(),
     this.seedVersion = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -1666,6 +1706,7 @@ class DrinksCompanion extends UpdateCompanion<Drink> {
     this.imageAsset = const Value.absent(),
     this.tips = const Value.absent(),
     this.flavorTags = const Value.absent(),
+    this.grind = const Value.absent(),
     this.retired = const Value.absent(),
     required int seedVersion,
     this.rowid = const Value.absent(),
@@ -1689,6 +1730,7 @@ class DrinksCompanion extends UpdateCompanion<Drink> {
     Expression<String>? imageAsset,
     Expression<String>? tips,
     Expression<String>? flavorTags,
+    Expression<String>? grind,
     Expression<int>? retired,
     Expression<int>? seedVersion,
     Expression<int>? rowid,
@@ -1706,6 +1748,7 @@ class DrinksCompanion extends UpdateCompanion<Drink> {
       if (imageAsset != null) 'image_asset': imageAsset,
       if (tips != null) 'tips': tips,
       if (flavorTags != null) 'flavor_tags': flavorTags,
+      if (grind != null) 'grind': grind,
       if (retired != null) 'retired': retired,
       if (seedVersion != null) 'seed_version': seedVersion,
       if (rowid != null) 'rowid': rowid,
@@ -1725,6 +1768,7 @@ class DrinksCompanion extends UpdateCompanion<Drink> {
     Value<String?>? imageAsset,
     Value<String?>? tips,
     Value<String>? flavorTags,
+    Value<String?>? grind,
     Value<int>? retired,
     Value<int>? seedVersion,
     Value<int>? rowid,
@@ -1742,6 +1786,7 @@ class DrinksCompanion extends UpdateCompanion<Drink> {
       imageAsset: imageAsset ?? this.imageAsset,
       tips: tips ?? this.tips,
       flavorTags: flavorTags ?? this.flavorTags,
+      grind: grind ?? this.grind,
       retired: retired ?? this.retired,
       seedVersion: seedVersion ?? this.seedVersion,
       rowid: rowid ?? this.rowid,
@@ -1787,6 +1832,9 @@ class DrinksCompanion extends UpdateCompanion<Drink> {
     if (flavorTags.present) {
       map['flavor_tags'] = Variable<String>(flavorTags.value);
     }
+    if (grind.present) {
+      map['grind'] = Variable<String>(grind.value);
+    }
     if (retired.present) {
       map['retired'] = Variable<int>(retired.value);
     }
@@ -1814,6 +1862,7 @@ class DrinksCompanion extends UpdateCompanion<Drink> {
           ..write('imageAsset: $imageAsset, ')
           ..write('tips: $tips, ')
           ..write('flavorTags: $flavorTags, ')
+          ..write('grind: $grind, ')
           ..write('retired: $retired, ')
           ..write('seedVersion: $seedVersion, ')
           ..write('rowid: $rowid')
@@ -5115,6 +5164,7 @@ typedef $$DrinksTableCreateCompanionBuilder =
       Value<String?> imageAsset,
       Value<String?> tips,
       Value<String> flavorTags,
+      Value<String?> grind,
       Value<int> retired,
       required int seedVersion,
       Value<int> rowid,
@@ -5133,6 +5183,7 @@ typedef $$DrinksTableUpdateCompanionBuilder =
       Value<String?> imageAsset,
       Value<String?> tips,
       Value<String> flavorTags,
+      Value<String?> grind,
       Value<int> retired,
       Value<int> seedVersion,
       Value<int> rowid,
@@ -5204,6 +5255,11 @@ class $$DrinksTableFilterComposer
 
   ColumnFilters<String> get flavorTags => $composableBuilder(
     column: $table.flavorTags,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get grind => $composableBuilder(
+    column: $table.grind,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5287,6 +5343,11 @@ class $$DrinksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get grind => $composableBuilder(
+    column: $table.grind,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<int> get retired => $composableBuilder(
     column: $table.retired,
     builder: (column) => ColumnOrderings(column),
@@ -5351,6 +5412,9 @@ class $$DrinksTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get grind =>
+      $composableBuilder(column: $table.grind, builder: (column) => column);
+
   GeneratedColumn<int> get retired =>
       $composableBuilder(column: $table.retired, builder: (column) => column);
 
@@ -5400,6 +5464,7 @@ class $$DrinksTableTableManager
                 Value<String?> imageAsset = const Value.absent(),
                 Value<String?> tips = const Value.absent(),
                 Value<String> flavorTags = const Value.absent(),
+                Value<String?> grind = const Value.absent(),
                 Value<int> retired = const Value.absent(),
                 Value<int> seedVersion = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
@@ -5416,6 +5481,7 @@ class $$DrinksTableTableManager
                 imageAsset: imageAsset,
                 tips: tips,
                 flavorTags: flavorTags,
+                grind: grind,
                 retired: retired,
                 seedVersion: seedVersion,
                 rowid: rowid,
@@ -5434,6 +5500,7 @@ class $$DrinksTableTableManager
                 Value<String?> imageAsset = const Value.absent(),
                 Value<String?> tips = const Value.absent(),
                 Value<String> flavorTags = const Value.absent(),
+                Value<String?> grind = const Value.absent(),
                 Value<int> retired = const Value.absent(),
                 required int seedVersion,
                 Value<int> rowid = const Value.absent(),
@@ -5450,6 +5517,7 @@ class $$DrinksTableTableManager
                 imageAsset: imageAsset,
                 tips: tips,
                 flavorTags: flavorTags,
+                grind: grind,
                 retired: retired,
                 seedVersion: seedVersion,
                 rowid: rowid,

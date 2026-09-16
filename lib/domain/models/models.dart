@@ -86,6 +86,7 @@ class DrinkSummary {
     this.nameEn,
     this.abvPercent,
     this.imageAsset,
+    this.grind,
     this.isFavorite = false,
     this.onMenu = false,
     this.menuPrice,
@@ -101,6 +102,9 @@ class DrinkSummary {
   final bool featured;
   final String? imageAsset;
   final List<String> flavorTags;
+
+  /// 咖啡研磨度，酒为空。
+  final String? grind;
   final bool isFavorite;
   final bool onMenu;
   final String? menuPrice;
@@ -127,6 +131,7 @@ class DrinkSummary {
       featured: featured,
       imageAsset: imageAsset,
       flavorTags: flavorTags,
+      grind: grind,
       isFavorite: isFavorite ?? this.isFavorite,
       onMenu: onMenu ?? this.onMenu,
       menuPrice: clearMenuPrice ? null : (menuPrice ?? this.menuPrice),

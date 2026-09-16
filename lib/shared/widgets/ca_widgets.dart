@@ -197,6 +197,31 @@ class CaSectionTitle extends StatelessWidget {
   }
 }
 
+// 风味标签：同一底色，靠文字区分。
+class CaTag extends StatelessWidget {
+  const CaTag(this.label, {super.key});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: scheme.primaryContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(
+          context,
+        ).textTheme.labelSmall?.copyWith(color: scheme.onPrimaryContainer),
+      ),
+    );
+  }
+}
+
 // 空态：线稿插画、衬线标题、一句人话。
 class CaEmpty extends StatelessWidget {
   const CaEmpty({
