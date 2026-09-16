@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/constants.dart';
 import '../db/app_database.dart';
 
 /// 首次启动或种子版本升高时 UPSERT 图鉴，不碰收藏/菜单。
@@ -42,6 +43,7 @@ class SeedImporter {
                 sortOrder: Value(item['sortOrder'] as int),
                 coverAsset: Value(item['coverAsset'] as String?),
                 seedVersion: Value(version),
+                source: const Value(CaConstants.sourceSeed),
               ),
             );
       }
@@ -64,6 +66,7 @@ class SeedImporter {
                 ),
                 imageAsset: Value(item['imageAsset'] as String?),
                 seedVersion: Value(version),
+                source: const Value(CaConstants.sourceSeed),
               ),
             );
       }
@@ -90,6 +93,7 @@ class SeedImporter {
                 grind: Value(item['grind'] as String?),
                 retired: const Value(0),
                 seedVersion: Value(version),
+                source: const Value(CaConstants.sourceSeed),
               ),
             );
         await (_db.delete(
@@ -151,6 +155,7 @@ class SeedImporter {
 
       final existingDrinks = await _db.select(_db.drinks).get();
       for (final row in existingDrinks) {
+        if (row.source == CaConstants.sourceUser) continue;
         if (incomingDrinkIds.contains(row.id)) continue;
         final favored = await (_db.select(
           _db.favorites,
@@ -179,6 +184,7 @@ class SeedImporter {
 
       final existingCats = await _db.select(_db.categories).get();
       for (final row in existingCats) {
+        if (row.source == CaConstants.sourceUser) continue;
         if (incomingCatIds.contains(row.id)) continue;
         await (_db.delete(
           _db.categories,
@@ -186,6 +192,7 @@ class SeedImporter {
       }
       final existingIngs = await _db.select(_db.ingredients).get();
       for (final row in existingIngs) {
+        if (row.source == CaConstants.sourceUser) continue;
         if (incomingIngIds.contains(row.id)) continue;
         await (_db.delete(
           _db.ingredients,

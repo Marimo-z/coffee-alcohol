@@ -4,6 +4,7 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../app/theme/ca_colors.dart';
@@ -63,6 +64,13 @@ class DrinkDetailPage extends ConsumerWidget {
                 pinned: true,
                 expandedHeight: 280,
                 actions: [
+                  if (drink.isUser)
+                    IconButton(
+                      tooltip: '编辑',
+                      onPressed: () =>
+                          context.push('/me/custom/${drink.id}/edit'),
+                      icon: const Icon(CaIcons.pencil),
+                    ),
                   IconButton(
                     onPressed: () async {
                       await ref
@@ -111,6 +119,7 @@ class DrinkDetailPage extends ConsumerWidget {
                       runSpacing: 4,
                       children: [
                         if (drink.isIba) const CaTag('IBA'),
+                        if (drink.isUser) const CaTag('特调'),
                         CaTag(detail.categoryName),
                         if (drink.domain == DrinkDomain.alcohol)
                           CaTag(formatAbv(drink.abvPercent)),

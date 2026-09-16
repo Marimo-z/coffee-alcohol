@@ -69,6 +69,16 @@ class $CategoriesTable extends Categories
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('seed'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -77,6 +87,7 @@ class $CategoriesTable extends Categories
     sortOrder,
     coverAsset,
     seedVersion,
+    source,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -136,6 +147,12 @@ class $CategoriesTable extends Categories
     } else if (isInserting) {
       context.missing(_seedVersionMeta);
     }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
     return context;
   }
 
@@ -169,6 +186,10 @@ class $CategoriesTable extends Categories
         DriftSqlType.int,
         data['${effectivePrefix}seed_version'],
       )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
     );
   }
 
@@ -185,6 +206,9 @@ class Category extends DataClass implements Insertable<Category> {
   final int sortOrder;
   final String? coverAsset;
   final int seedVersion;
+
+  /// 数据来源：seed 种子，user 用户自建。
+  final String source;
   const Category({
     required this.id,
     required this.domain,
@@ -192,6 +216,7 @@ class Category extends DataClass implements Insertable<Category> {
     required this.sortOrder,
     this.coverAsset,
     required this.seedVersion,
+    required this.source,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -204,6 +229,7 @@ class Category extends DataClass implements Insertable<Category> {
       map['cover_asset'] = Variable<String>(coverAsset);
     }
     map['seed_version'] = Variable<int>(seedVersion);
+    map['source'] = Variable<String>(source);
     return map;
   }
 
@@ -217,6 +243,7 @@ class Category extends DataClass implements Insertable<Category> {
           ? const Value.absent()
           : Value(coverAsset),
       seedVersion: Value(seedVersion),
+      source: Value(source),
     );
   }
 
@@ -232,6 +259,7 @@ class Category extends DataClass implements Insertable<Category> {
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       coverAsset: serializer.fromJson<String?>(json['coverAsset']),
       seedVersion: serializer.fromJson<int>(json['seedVersion']),
+      source: serializer.fromJson<String>(json['source']),
     );
   }
   @override
@@ -244,6 +272,7 @@ class Category extends DataClass implements Insertable<Category> {
       'sortOrder': serializer.toJson<int>(sortOrder),
       'coverAsset': serializer.toJson<String?>(coverAsset),
       'seedVersion': serializer.toJson<int>(seedVersion),
+      'source': serializer.toJson<String>(source),
     };
   }
 
@@ -254,6 +283,7 @@ class Category extends DataClass implements Insertable<Category> {
     int? sortOrder,
     Value<String?> coverAsset = const Value.absent(),
     int? seedVersion,
+    String? source,
   }) => Category(
     id: id ?? this.id,
     domain: domain ?? this.domain,
@@ -261,6 +291,7 @@ class Category extends DataClass implements Insertable<Category> {
     sortOrder: sortOrder ?? this.sortOrder,
     coverAsset: coverAsset.present ? coverAsset.value : this.coverAsset,
     seedVersion: seedVersion ?? this.seedVersion,
+    source: source ?? this.source,
   );
   Category copyWithCompanion(CategoriesCompanion data) {
     return Category(
@@ -274,6 +305,7 @@ class Category extends DataClass implements Insertable<Category> {
       seedVersion: data.seedVersion.present
           ? data.seedVersion.value
           : this.seedVersion,
+      source: data.source.present ? data.source.value : this.source,
     );
   }
 
@@ -285,14 +317,15 @@ class Category extends DataClass implements Insertable<Category> {
           ..write('name: $name, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('coverAsset: $coverAsset, ')
-          ..write('seedVersion: $seedVersion')
+          ..write('seedVersion: $seedVersion, ')
+          ..write('source: $source')
           ..write(')'))
         .toString();
   }
 
   @override
   int get hashCode =>
-      Object.hash(id, domain, name, sortOrder, coverAsset, seedVersion);
+      Object.hash(id, domain, name, sortOrder, coverAsset, seedVersion, source);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -302,7 +335,8 @@ class Category extends DataClass implements Insertable<Category> {
           other.name == this.name &&
           other.sortOrder == this.sortOrder &&
           other.coverAsset == this.coverAsset &&
-          other.seedVersion == this.seedVersion);
+          other.seedVersion == this.seedVersion &&
+          other.source == this.source);
 }
 
 class CategoriesCompanion extends UpdateCompanion<Category> {
@@ -312,6 +346,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
   final Value<int> sortOrder;
   final Value<String?> coverAsset;
   final Value<int> seedVersion;
+  final Value<String> source;
   final Value<int> rowid;
   const CategoriesCompanion({
     this.id = const Value.absent(),
@@ -320,6 +355,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     this.sortOrder = const Value.absent(),
     this.coverAsset = const Value.absent(),
     this.seedVersion = const Value.absent(),
+    this.source = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   CategoriesCompanion.insert({
@@ -329,6 +365,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     required int sortOrder,
     this.coverAsset = const Value.absent(),
     required int seedVersion,
+    this.source = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        domain = Value(domain),
@@ -342,6 +379,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     Expression<int>? sortOrder,
     Expression<String>? coverAsset,
     Expression<int>? seedVersion,
+    Expression<String>? source,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -351,6 +389,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
       if (sortOrder != null) 'sort_order': sortOrder,
       if (coverAsset != null) 'cover_asset': coverAsset,
       if (seedVersion != null) 'seed_version': seedVersion,
+      if (source != null) 'source': source,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -362,6 +401,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     Value<int>? sortOrder,
     Value<String?>? coverAsset,
     Value<int>? seedVersion,
+    Value<String>? source,
     Value<int>? rowid,
   }) {
     return CategoriesCompanion(
@@ -371,6 +411,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
       sortOrder: sortOrder ?? this.sortOrder,
       coverAsset: coverAsset ?? this.coverAsset,
       seedVersion: seedVersion ?? this.seedVersion,
+      source: source ?? this.source,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -396,6 +437,9 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
     if (seedVersion.present) {
       map['seed_version'] = Variable<int>(seedVersion.value);
     }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -411,6 +455,7 @@ class CategoriesCompanion extends UpdateCompanion<Category> {
           ..write('sortOrder: $sortOrder, ')
           ..write('coverAsset: $coverAsset, ')
           ..write('seedVersion: $seedVersion, ')
+          ..write('source: $source, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -525,6 +570,16 @@ class $IngredientsTable extends Ingredients
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('seed'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -537,6 +592,7 @@ class $IngredientsTable extends Ingredients
     methods,
     imageAsset,
     seedVersion,
+    source,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -622,6 +678,12 @@ class $IngredientsTable extends Ingredients
     } else if (isInserting) {
       context.missing(_seedVersionMeta);
     }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
     return context;
   }
 
@@ -671,6 +733,10 @@ class $IngredientsTable extends Ingredients
         DriftSqlType.int,
         data['${effectivePrefix}seed_version'],
       )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
     );
   }
 
@@ -691,6 +757,9 @@ class Ingredient extends DataClass implements Insertable<Ingredient> {
   final String methods;
   final String? imageAsset;
   final int seedVersion;
+
+  /// 数据来源：seed 种子，user 用户自建。
+  final String source;
   const Ingredient({
     required this.id,
     required this.kind,
@@ -702,6 +771,7 @@ class Ingredient extends DataClass implements Insertable<Ingredient> {
     required this.methods,
     this.imageAsset,
     required this.seedVersion,
+    required this.source,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -720,6 +790,7 @@ class Ingredient extends DataClass implements Insertable<Ingredient> {
       map['image_asset'] = Variable<String>(imageAsset);
     }
     map['seed_version'] = Variable<int>(seedVersion);
+    map['source'] = Variable<String>(source);
     return map;
   }
 
@@ -739,6 +810,7 @@ class Ingredient extends DataClass implements Insertable<Ingredient> {
           ? const Value.absent()
           : Value(imageAsset),
       seedVersion: Value(seedVersion),
+      source: Value(source),
     );
   }
 
@@ -758,6 +830,7 @@ class Ingredient extends DataClass implements Insertable<Ingredient> {
       methods: serializer.fromJson<String>(json['methods']),
       imageAsset: serializer.fromJson<String?>(json['imageAsset']),
       seedVersion: serializer.fromJson<int>(json['seedVersion']),
+      source: serializer.fromJson<String>(json['source']),
     );
   }
   @override
@@ -774,6 +847,7 @@ class Ingredient extends DataClass implements Insertable<Ingredient> {
       'methods': serializer.toJson<String>(methods),
       'imageAsset': serializer.toJson<String?>(imageAsset),
       'seedVersion': serializer.toJson<int>(seedVersion),
+      'source': serializer.toJson<String>(source),
     };
   }
 
@@ -788,6 +862,7 @@ class Ingredient extends DataClass implements Insertable<Ingredient> {
     String? methods,
     Value<String?> imageAsset = const Value.absent(),
     int? seedVersion,
+    String? source,
   }) => Ingredient(
     id: id ?? this.id,
     kind: kind ?? this.kind,
@@ -799,6 +874,7 @@ class Ingredient extends DataClass implements Insertable<Ingredient> {
     methods: methods ?? this.methods,
     imageAsset: imageAsset.present ? imageAsset.value : this.imageAsset,
     seedVersion: seedVersion ?? this.seedVersion,
+    source: source ?? this.source,
   );
   Ingredient copyWithCompanion(IngredientsCompanion data) {
     return Ingredient(
@@ -818,6 +894,7 @@ class Ingredient extends DataClass implements Insertable<Ingredient> {
       seedVersion: data.seedVersion.present
           ? data.seedVersion.value
           : this.seedVersion,
+      source: data.source.present ? data.source.value : this.source,
     );
   }
 
@@ -833,7 +910,8 @@ class Ingredient extends DataClass implements Insertable<Ingredient> {
           ..write('flavorTags: $flavorTags, ')
           ..write('methods: $methods, ')
           ..write('imageAsset: $imageAsset, ')
-          ..write('seedVersion: $seedVersion')
+          ..write('seedVersion: $seedVersion, ')
+          ..write('source: $source')
           ..write(')'))
         .toString();
   }
@@ -850,6 +928,7 @@ class Ingredient extends DataClass implements Insertable<Ingredient> {
     methods,
     imageAsset,
     seedVersion,
+    source,
   );
   @override
   bool operator ==(Object other) =>
@@ -864,7 +943,8 @@ class Ingredient extends DataClass implements Insertable<Ingredient> {
           other.flavorTags == this.flavorTags &&
           other.methods == this.methods &&
           other.imageAsset == this.imageAsset &&
-          other.seedVersion == this.seedVersion);
+          other.seedVersion == this.seedVersion &&
+          other.source == this.source);
 }
 
 class IngredientsCompanion extends UpdateCompanion<Ingredient> {
@@ -878,6 +958,7 @@ class IngredientsCompanion extends UpdateCompanion<Ingredient> {
   final Value<String> methods;
   final Value<String?> imageAsset;
   final Value<int> seedVersion;
+  final Value<String> source;
   final Value<int> rowid;
   const IngredientsCompanion({
     this.id = const Value.absent(),
@@ -890,6 +971,7 @@ class IngredientsCompanion extends UpdateCompanion<Ingredient> {
     this.methods = const Value.absent(),
     this.imageAsset = const Value.absent(),
     this.seedVersion = const Value.absent(),
+    this.source = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   IngredientsCompanion.insert({
@@ -903,6 +985,7 @@ class IngredientsCompanion extends UpdateCompanion<Ingredient> {
     this.methods = const Value.absent(),
     this.imageAsset = const Value.absent(),
     required int seedVersion,
+    this.source = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        kind = Value(kind),
@@ -921,6 +1004,7 @@ class IngredientsCompanion extends UpdateCompanion<Ingredient> {
     Expression<String>? methods,
     Expression<String>? imageAsset,
     Expression<int>? seedVersion,
+    Expression<String>? source,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -934,6 +1018,7 @@ class IngredientsCompanion extends UpdateCompanion<Ingredient> {
       if (methods != null) 'methods': methods,
       if (imageAsset != null) 'image_asset': imageAsset,
       if (seedVersion != null) 'seed_version': seedVersion,
+      if (source != null) 'source': source,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -949,6 +1034,7 @@ class IngredientsCompanion extends UpdateCompanion<Ingredient> {
     Value<String>? methods,
     Value<String?>? imageAsset,
     Value<int>? seedVersion,
+    Value<String>? source,
     Value<int>? rowid,
   }) {
     return IngredientsCompanion(
@@ -962,6 +1048,7 @@ class IngredientsCompanion extends UpdateCompanion<Ingredient> {
       methods: methods ?? this.methods,
       imageAsset: imageAsset ?? this.imageAsset,
       seedVersion: seedVersion ?? this.seedVersion,
+      source: source ?? this.source,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -999,6 +1086,9 @@ class IngredientsCompanion extends UpdateCompanion<Ingredient> {
     if (seedVersion.present) {
       map['seed_version'] = Variable<int>(seedVersion.value);
     }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1018,6 +1108,7 @@ class IngredientsCompanion extends UpdateCompanion<Ingredient> {
           ..write('methods: $methods, ')
           ..write('imageAsset: $imageAsset, ')
           ..write('seedVersion: $seedVersion, ')
+          ..write('source: $source, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1183,6 +1274,16 @@ class $DrinksTable extends Drinks with TableInfo<$DrinksTable, Drink> {
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('seed'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -1200,6 +1301,7 @@ class $DrinksTable extends Drinks with TableInfo<$DrinksTable, Drink> {
     grind,
     retired,
     seedVersion,
+    source,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1317,6 +1419,12 @@ class $DrinksTable extends Drinks with TableInfo<$DrinksTable, Drink> {
     } else if (isInserting) {
       context.missing(_seedVersionMeta);
     }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    }
     return context;
   }
 
@@ -1386,6 +1494,10 @@ class $DrinksTable extends Drinks with TableInfo<$DrinksTable, Drink> {
         DriftSqlType.int,
         data['${effectivePrefix}seed_version'],
       )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
     );
   }
 
@@ -1413,6 +1525,9 @@ class Drink extends DataClass implements Insertable<Drink> {
   final String? grind;
   final int retired;
   final int seedVersion;
+
+  /// 数据来源：seed 种子，user 用户自建。
+  final String source;
   const Drink({
     required this.id,
     required this.domain,
@@ -1429,6 +1544,7 @@ class Drink extends DataClass implements Insertable<Drink> {
     this.grind,
     required this.retired,
     required this.seedVersion,
+    required this.source,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1458,6 +1574,7 @@ class Drink extends DataClass implements Insertable<Drink> {
     }
     map['retired'] = Variable<int>(retired);
     map['seed_version'] = Variable<int>(seedVersion);
+    map['source'] = Variable<String>(source);
     return map;
   }
 
@@ -1486,6 +1603,7 @@ class Drink extends DataClass implements Insertable<Drink> {
           : Value(grind),
       retired: Value(retired),
       seedVersion: Value(seedVersion),
+      source: Value(source),
     );
   }
 
@@ -1510,6 +1628,7 @@ class Drink extends DataClass implements Insertable<Drink> {
       grind: serializer.fromJson<String?>(json['grind']),
       retired: serializer.fromJson<int>(json['retired']),
       seedVersion: serializer.fromJson<int>(json['seedVersion']),
+      source: serializer.fromJson<String>(json['source']),
     );
   }
   @override
@@ -1531,6 +1650,7 @@ class Drink extends DataClass implements Insertable<Drink> {
       'grind': serializer.toJson<String?>(grind),
       'retired': serializer.toJson<int>(retired),
       'seedVersion': serializer.toJson<int>(seedVersion),
+      'source': serializer.toJson<String>(source),
     };
   }
 
@@ -1550,6 +1670,7 @@ class Drink extends DataClass implements Insertable<Drink> {
     Value<String?> grind = const Value.absent(),
     int? retired,
     int? seedVersion,
+    String? source,
   }) => Drink(
     id: id ?? this.id,
     domain: domain ?? this.domain,
@@ -1566,6 +1687,7 @@ class Drink extends DataClass implements Insertable<Drink> {
     grind: grind.present ? grind.value : this.grind,
     retired: retired ?? this.retired,
     seedVersion: seedVersion ?? this.seedVersion,
+    source: source ?? this.source,
   );
   Drink copyWithCompanion(DrinksCompanion data) {
     return Drink(
@@ -1594,6 +1716,7 @@ class Drink extends DataClass implements Insertable<Drink> {
       seedVersion: data.seedVersion.present
           ? data.seedVersion.value
           : this.seedVersion,
+      source: data.source.present ? data.source.value : this.source,
     );
   }
 
@@ -1614,7 +1737,8 @@ class Drink extends DataClass implements Insertable<Drink> {
           ..write('flavorTags: $flavorTags, ')
           ..write('grind: $grind, ')
           ..write('retired: $retired, ')
-          ..write('seedVersion: $seedVersion')
+          ..write('seedVersion: $seedVersion, ')
+          ..write('source: $source')
           ..write(')'))
         .toString();
   }
@@ -1636,6 +1760,7 @@ class Drink extends DataClass implements Insertable<Drink> {
     grind,
     retired,
     seedVersion,
+    source,
   );
   @override
   bool operator ==(Object other) =>
@@ -1655,7 +1780,8 @@ class Drink extends DataClass implements Insertable<Drink> {
           other.flavorTags == this.flavorTags &&
           other.grind == this.grind &&
           other.retired == this.retired &&
-          other.seedVersion == this.seedVersion);
+          other.seedVersion == this.seedVersion &&
+          other.source == this.source);
 }
 
 class DrinksCompanion extends UpdateCompanion<Drink> {
@@ -1674,6 +1800,7 @@ class DrinksCompanion extends UpdateCompanion<Drink> {
   final Value<String?> grind;
   final Value<int> retired;
   final Value<int> seedVersion;
+  final Value<String> source;
   final Value<int> rowid;
   const DrinksCompanion({
     this.id = const Value.absent(),
@@ -1691,6 +1818,7 @@ class DrinksCompanion extends UpdateCompanion<Drink> {
     this.grind = const Value.absent(),
     this.retired = const Value.absent(),
     this.seedVersion = const Value.absent(),
+    this.source = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   DrinksCompanion.insert({
@@ -1709,6 +1837,7 @@ class DrinksCompanion extends UpdateCompanion<Drink> {
     this.grind = const Value.absent(),
     this.retired = const Value.absent(),
     required int seedVersion,
+    this.source = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        domain = Value(domain),
@@ -1733,6 +1862,7 @@ class DrinksCompanion extends UpdateCompanion<Drink> {
     Expression<String>? grind,
     Expression<int>? retired,
     Expression<int>? seedVersion,
+    Expression<String>? source,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1751,6 +1881,7 @@ class DrinksCompanion extends UpdateCompanion<Drink> {
       if (grind != null) 'grind': grind,
       if (retired != null) 'retired': retired,
       if (seedVersion != null) 'seed_version': seedVersion,
+      if (source != null) 'source': source,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1771,6 +1902,7 @@ class DrinksCompanion extends UpdateCompanion<Drink> {
     Value<String?>? grind,
     Value<int>? retired,
     Value<int>? seedVersion,
+    Value<String>? source,
     Value<int>? rowid,
   }) {
     return DrinksCompanion(
@@ -1789,6 +1921,7 @@ class DrinksCompanion extends UpdateCompanion<Drink> {
       grind: grind ?? this.grind,
       retired: retired ?? this.retired,
       seedVersion: seedVersion ?? this.seedVersion,
+      source: source ?? this.source,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1841,6 +1974,9 @@ class DrinksCompanion extends UpdateCompanion<Drink> {
     if (seedVersion.present) {
       map['seed_version'] = Variable<int>(seedVersion.value);
     }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1865,6 +2001,7 @@ class DrinksCompanion extends UpdateCompanion<Drink> {
           ..write('grind: $grind, ')
           ..write('retired: $retired, ')
           ..write('seedVersion: $seedVersion, ')
+          ..write('source: $source, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -4640,6 +4777,7 @@ typedef $$CategoriesTableCreateCompanionBuilder =
       required int sortOrder,
       Value<String?> coverAsset,
       required int seedVersion,
+      Value<String> source,
       Value<int> rowid,
     });
 typedef $$CategoriesTableUpdateCompanionBuilder =
@@ -4650,6 +4788,7 @@ typedef $$CategoriesTableUpdateCompanionBuilder =
       Value<int> sortOrder,
       Value<String?> coverAsset,
       Value<int> seedVersion,
+      Value<String> source,
       Value<int> rowid,
     });
 
@@ -4689,6 +4828,11 @@ class $$CategoriesTableFilterComposer
 
   ColumnFilters<int> get seedVersion => $composableBuilder(
     column: $table.seedVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -4731,6 +4875,11 @@ class $$CategoriesTableOrderingComposer
     column: $table.seedVersion,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CategoriesTableAnnotationComposer
@@ -4763,6 +4912,9 @@ class $$CategoriesTableAnnotationComposer
     column: $table.seedVersion,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
 }
 
 class $$CategoriesTableTableManager
@@ -4799,6 +4951,7 @@ class $$CategoriesTableTableManager
                 Value<int> sortOrder = const Value.absent(),
                 Value<String?> coverAsset = const Value.absent(),
                 Value<int> seedVersion = const Value.absent(),
+                Value<String> source = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CategoriesCompanion(
                 id: id,
@@ -4807,6 +4960,7 @@ class $$CategoriesTableTableManager
                 sortOrder: sortOrder,
                 coverAsset: coverAsset,
                 seedVersion: seedVersion,
+                source: source,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -4817,6 +4971,7 @@ class $$CategoriesTableTableManager
                 required int sortOrder,
                 Value<String?> coverAsset = const Value.absent(),
                 required int seedVersion,
+                Value<String> source = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => CategoriesCompanion.insert(
                 id: id,
@@ -4825,6 +4980,7 @@ class $$CategoriesTableTableManager
                 sortOrder: sortOrder,
                 coverAsset: coverAsset,
                 seedVersion: seedVersion,
+                source: source,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -4861,6 +5017,7 @@ typedef $$IngredientsTableCreateCompanionBuilder =
       Value<String> methods,
       Value<String?> imageAsset,
       required int seedVersion,
+      Value<String> source,
       Value<int> rowid,
     });
 typedef $$IngredientsTableUpdateCompanionBuilder =
@@ -4875,6 +5032,7 @@ typedef $$IngredientsTableUpdateCompanionBuilder =
       Value<String> methods,
       Value<String?> imageAsset,
       Value<int> seedVersion,
+      Value<String> source,
       Value<int> rowid,
     });
 
@@ -4934,6 +5092,11 @@ class $$IngredientsTableFilterComposer
 
   ColumnFilters<int> get seedVersion => $composableBuilder(
     column: $table.seedVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -4996,6 +5159,11 @@ class $$IngredientsTableOrderingComposer
     column: $table.seedVersion,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$IngredientsTableAnnotationComposer
@@ -5042,6 +5210,9 @@ class $$IngredientsTableAnnotationComposer
     column: $table.seedVersion,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
 }
 
 class $$IngredientsTableTableManager
@@ -5085,6 +5256,7 @@ class $$IngredientsTableTableManager
                 Value<String> methods = const Value.absent(),
                 Value<String?> imageAsset = const Value.absent(),
                 Value<int> seedVersion = const Value.absent(),
+                Value<String> source = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => IngredientsCompanion(
                 id: id,
@@ -5097,6 +5269,7 @@ class $$IngredientsTableTableManager
                 methods: methods,
                 imageAsset: imageAsset,
                 seedVersion: seedVersion,
+                source: source,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5111,6 +5284,7 @@ class $$IngredientsTableTableManager
                 Value<String> methods = const Value.absent(),
                 Value<String?> imageAsset = const Value.absent(),
                 required int seedVersion,
+                Value<String> source = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => IngredientsCompanion.insert(
                 id: id,
@@ -5123,6 +5297,7 @@ class $$IngredientsTableTableManager
                 methods: methods,
                 imageAsset: imageAsset,
                 seedVersion: seedVersion,
+                source: source,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -5167,6 +5342,7 @@ typedef $$DrinksTableCreateCompanionBuilder =
       Value<String?> grind,
       Value<int> retired,
       required int seedVersion,
+      Value<String> source,
       Value<int> rowid,
     });
 typedef $$DrinksTableUpdateCompanionBuilder =
@@ -5186,6 +5362,7 @@ typedef $$DrinksTableUpdateCompanionBuilder =
       Value<String?> grind,
       Value<int> retired,
       Value<int> seedVersion,
+      Value<String> source,
       Value<int> rowid,
     });
 
@@ -5270,6 +5447,11 @@ class $$DrinksTableFilterComposer
 
   ColumnFilters<int> get seedVersion => $composableBuilder(
     column: $table.seedVersion,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5357,6 +5539,11 @@ class $$DrinksTableOrderingComposer
     column: $table.seedVersion,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$DrinksTableAnnotationComposer
@@ -5422,6 +5609,9 @@ class $$DrinksTableAnnotationComposer
     column: $table.seedVersion,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
 }
 
 class $$DrinksTableTableManager
@@ -5467,6 +5657,7 @@ class $$DrinksTableTableManager
                 Value<String?> grind = const Value.absent(),
                 Value<int> retired = const Value.absent(),
                 Value<int> seedVersion = const Value.absent(),
+                Value<String> source = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DrinksCompanion(
                 id: id,
@@ -5484,6 +5675,7 @@ class $$DrinksTableTableManager
                 grind: grind,
                 retired: retired,
                 seedVersion: seedVersion,
+                source: source,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5503,6 +5695,7 @@ class $$DrinksTableTableManager
                 Value<String?> grind = const Value.absent(),
                 Value<int> retired = const Value.absent(),
                 required int seedVersion,
+                Value<String> source = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => DrinksCompanion.insert(
                 id: id,
@@ -5520,6 +5713,7 @@ class $$DrinksTableTableManager
                 grind: grind,
                 retired: retired,
                 seedVersion: seedVersion,
+                source: source,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

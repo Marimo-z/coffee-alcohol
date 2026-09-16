@@ -87,6 +87,7 @@ class DrinkSummary {
     this.abvPercent,
     this.imageAsset,
     this.grind,
+    this.isUser = false,
     this.isFavorite = false,
     this.onMenu = false,
     this.menuPrice,
@@ -105,6 +106,9 @@ class DrinkSummary {
 
   /// 咖啡研磨度，酒为空。
   final String? grind;
+
+  /// 用户自建特调。
+  final bool isUser;
   final bool isFavorite;
   final bool onMenu;
   final String? menuPrice;
@@ -132,6 +136,7 @@ class DrinkSummary {
       imageAsset: imageAsset,
       flavorTags: flavorTags,
       grind: grind,
+      isUser: isUser,
       isFavorite: isFavorite ?? this.isFavorite,
       onMenu: onMenu ?? this.onMenu,
       menuPrice: clearMenuPrice ? null : (menuPrice ?? this.menuPrice),
@@ -154,6 +159,41 @@ class DrinkSummary {
     if (en != null && en.isNotEmpty) return nameZh;
     return summary;
   }
+}
+
+/// 用户自建特调的完整配方草稿。
+class UserDrinkDraft {
+  const UserDrinkDraft({
+    this.id,
+    required this.domain,
+    required this.categoryId,
+    required this.nameZh,
+    required this.summary,
+    required this.intro,
+    this.nameEn,
+    this.imageAsset,
+    this.pendingImagePath,
+    this.flavorTags = const [],
+    this.recipe = const [],
+    this.steps = const [],
+    this.grind,
+    this.abvPercent,
+  });
+
+  final String? id;
+  final DrinkDomain domain;
+  final String categoryId;
+  final String nameZh;
+  final String? nameEn;
+  final String summary;
+  final String intro;
+  final String? imageAsset;
+  final String? pendingImagePath;
+  final List<String> flavorTags;
+  final List<RecipeLine> recipe;
+  final List<String> steps;
+  final String? grind;
+  final double? abvPercent;
 }
 
 class DrinkDetail {

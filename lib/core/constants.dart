@@ -9,4 +9,9 @@ abstract final class CaConstants {
   static const maxRecentViews = 10;
   static const mlPerOz = 29.5735;
   static const notificationChannelId = 'ca_day_night';
+  static const sourceSeed = 'seed';
+  static const sourceUser = 'user';
+  static const userDrinkIdPrefix = 'drink_user_';
+  static const userCategoryIdPrefix = 'cat_user_';
+  static const userIngredientIdPrefix = 'ing_user_';
 }

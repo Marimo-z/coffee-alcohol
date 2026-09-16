@@ -7,6 +7,8 @@ class Categories extends Table {
   IntColumn get sortOrder => integer()();
   TextColumn get coverAsset => text().nullable()();
   IntColumn get seedVersion => integer()();
+  /// 数据来源：seed 种子，user 用户自建。
+  TextColumn get source => text().withDefault(const Constant('seed'))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -23,6 +25,8 @@ class Ingredients extends Table {
   TextColumn get methods => text().withDefault(const Constant('[]'))();
   TextColumn get imageAsset => text().nullable()();
   IntColumn get seedVersion => integer()();
+  /// 数据来源：seed 种子，user 用户自建。
+  TextColumn get source => text().withDefault(const Constant('seed'))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -46,6 +50,8 @@ class Drinks extends Table {
   TextColumn get grind => text().nullable()();
   IntColumn get retired => integer().withDefault(const Constant(0))();
   IntColumn get seedVersion => integer()();
+  /// 数据来源：seed 种子，user 用户自建。
+  TextColumn get source => text().withDefault(const Constant('seed'))();
 
   @override
   Set<Column<Object>> get primaryKey => {id};

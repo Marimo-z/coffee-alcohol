@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/clock.dart';
 import '../data/backup/backup_service.dart';
 import '../data/catalog_repository.dart';
+import '../data/user_catalog_repository.dart';
 import '../data/db/app_database.dart';
 import '../data/notifications/android_notifications.dart';
 import '../domain/models/models.dart';
@@ -19,6 +20,10 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
 
 final catalogRepositoryProvider = Provider<CatalogRepository>((ref) {
   return DriftCatalogRepository(ref.watch(appDatabaseProvider));
+});
+
+final userCatalogRepositoryProvider = Provider<UserCatalogRepository>((ref) {
+  return DriftUserCatalogRepository(ref.watch(appDatabaseProvider));
 });
 
 final userListRepositoryProvider = Provider<UserListRepository>((ref) {

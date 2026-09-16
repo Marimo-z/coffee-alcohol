@@ -12,6 +12,8 @@ import '../features/menu/menu_page.dart';
 import '../features/search/search_page.dart';
 import '../features/settings/appearance_page.dart';
 import '../features/settings/backup_page.dart';
+import '../features/custom/custom_drink_form_page.dart';
+import '../features/custom/custom_drinks_page.dart';
 
 final _rootKey = GlobalKey<NavigatorState>();
 
@@ -87,6 +89,22 @@ final caRouter = GoRouter(
       parentNavigatorKey: _rootKey,
       builder: (context, state) =>
           DrinkDetailPage(id: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/me/custom',
+      parentNavigatorKey: _rootKey,
+      builder: (context, state) => const CustomDrinksPage(),
+    ),
+    GoRoute(
+      path: '/me/custom/new',
+      parentNavigatorKey: _rootKey,
+      builder: (context, state) => const CustomDrinkFormPage(),
+    ),
+    GoRoute(
+      path: '/me/custom/:id/edit',
+      parentNavigatorKey: _rootKey,
+      builder: (context, state) =>
+          CustomDrinkFormPage(drinkId: state.pathParameters['id']),
     ),
     GoRoute(
       path: '/me/appearance',

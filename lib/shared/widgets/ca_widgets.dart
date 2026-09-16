@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme/ca_icons.dart';
+import '../../core/media/ca_media_store.dart';
 import '../../domain/models/models.dart';
 
 /// 图鉴卡片宽高比：正方形图 + 名称区；一列再加一行风味标签。
@@ -110,21 +111,52 @@ class CaDrinkHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final asset = drink.imageAsset;
-    final Widget child;
+    final child = CaMediaHero(
+      path: drink.imageAsset,
+      fallbackName: drink.listTitle,
+    );
+    if (aspect == null) return child;
+    return AspectRatio(aspectRatio: aspect!, child: child);
+  }
+}
+
+/// 种子走 Asset，用户图走本地文件。
+class CaMediaHero extends StatelessWidget {
+  const CaMediaHero({super.key, required this.fallbackName, this.path});
+
+  final String? path;
+  final String fallbackName;
+
+  @override
+  Widget build(BuildContext context) {
+    final asset = path;
     if (asset == null || asset.isEmpty) {
-      child = CaInitialHero(name: drink.listTitle);
-    } else {
-      child = Image.asset(
+      return CaInitialHero(name: fallbackName);
+    }
+    if (CaMediaStore.isAssetPath(asset)) {
+      return Image.asset(
         asset,
         fit: BoxFit.cover,
         width: double.infinity,
         height: double.infinity,
-        errorBuilder: (_, _, _) => CaInitialHero(name: drink.listTitle),
+        errorBuilder: (_, _, _) => CaInitialHero(name: fallbackName),
       );
     }
-    if (aspect == null) return child;
-    return AspectRatio(aspectRatio: aspect!, child: child);
+    try {
+      final file = CaMediaStore.fileOf(asset);
+      if (!file.existsSync()) {
+        return CaInitialHero(name: fallbackName);
+      }
+      return Image.file(
+        file,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (_, _, _) => CaInitialHero(name: fallbackName),
+      );
+    } on StateError {
+      return CaInitialHero(name: fallbackName);
+    }
   }
 }
 

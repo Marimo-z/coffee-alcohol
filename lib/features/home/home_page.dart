@@ -18,6 +18,12 @@ class HomePage extends StatelessWidget {
               child: Column(
                 children: [
                   ListTile(
+                    leading: const Icon(CaIcons.cocktail),
+                    title: const Text('特调'),
+                    trailing: const Icon(CaIcons.caretRight),
+                    onTap: () => context.push('/me/custom'),
+                  ),
+                  ListTile(
                     leading: const Icon(CaIcons.palette),
                     title: const Text('外观与格式'),
                     trailing: const Icon(CaIcons.caretRight),

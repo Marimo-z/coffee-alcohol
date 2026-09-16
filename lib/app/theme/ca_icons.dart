@@ -33,4 +33,9 @@ abstract final class CaIcons {
   static const IconData wineFill = PhosphorIconsFill.wine;
   static const IconData heart = PhosphorIconsRegular.heart;
   static const IconData heartFill = PhosphorIconsFill.heart;
+  static const IconData plus = PhosphorIconsRegular.plus;
+  static const IconData pencil = PhosphorIconsRegular.pencilSimple;
+  static const IconData trash = PhosphorIconsRegular.trash;
+  static const IconData cocktail = PhosphorIconsRegular.flask;
+  static const IconData image = PhosphorIconsRegular.image;
 }

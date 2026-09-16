@@ -8,9 +8,11 @@ import '../data/catalog_repository.dart';
 import '../data/db/app_database.dart';
 import '../data/notifications/android_notifications.dart';
 import '../data/seed/seed_importer.dart';
+import '../core/media/ca_media_store.dart';
 
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await CaMediaStore.ensureReady();
   final db = AppDatabase();
   await SeedImporter(db).importIfNeeded();
   final settings = await DriftSettingsRepository(db).load();

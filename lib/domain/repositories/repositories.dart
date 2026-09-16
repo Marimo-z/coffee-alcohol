@@ -45,6 +45,15 @@ abstract class CatalogRepository {
   Future<void> recordView(String drinkId);
 }
 
+/// 用户自建特调。
+abstract class UserCatalogRepository {
+  Stream<List<DrinkSummary>> watchUserDrinks(DrinkDomain domain);
+
+  Future<String> saveUserDrink(UserDrinkDraft draft);
+
+  Future<void> deleteUserDrink(String id);
+}
+
 /// 收藏与菜单（咖单 / 酒单）。
 abstract class UserListRepository {
   Future<List<DrinkSummary>> favorites({DrinkDomain? domain});
