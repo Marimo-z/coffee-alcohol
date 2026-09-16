@@ -317,6 +317,9 @@ class BackupPayload {
     required this.favorites,
     required this.menuItems,
     required this.drinkViews,
+    this.categories = const [],
+    this.ingredients = const [],
+    this.drinks = const [],
   });
 
   final DateTime exportedAt;
@@ -325,6 +328,81 @@ class BackupPayload {
   final List<({String drinkId, int sortOrder, int createdAt, String? price})>
   menuItems;
   final List<({String drinkId, int viewedAt})> drinkViews;
+  final List<BackupUserCategory> categories;
+  final List<BackupUserIngredient> ingredients;
+  final List<BackupUserDrink> drinks;
+}
+
+class BackupUserCategory {
+  const BackupUserCategory({
+    required this.id,
+    required this.domain,
+    required this.name,
+    required this.sortOrder,
+    this.coverAsset,
+  });
+
+  final String id;
+  final String domain;
+  final String name;
+  final int sortOrder;
+  final String? coverAsset;
+}
+
+class BackupUserIngredient {
+  const BackupUserIngredient({
+    required this.id,
+    required this.kind,
+    required this.name,
+    required this.summary,
+    required this.body,
+    required this.flavorTags,
+    required this.methods,
+    this.origin,
+    this.imageAsset,
+  });
+
+  final String id;
+  final String kind;
+  final String name;
+  final String? origin;
+  final String summary;
+  final String body;
+  final List<String> flavorTags;
+  final List<String> methods;
+  final String? imageAsset;
+}
+
+class BackupUserDrink {
+  const BackupUserDrink({
+    required this.id,
+    required this.domain,
+    required this.categoryId,
+    required this.nameZh,
+    required this.summary,
+    required this.intro,
+    required this.flavorTags,
+    required this.recipe,
+    required this.steps,
+    this.nameEn,
+    this.abvPercent,
+    this.imageAsset,
+    this.grind,
+  });
+
+  final String id;
+  final String domain;
+  final String categoryId;
+  final String nameZh;
+  final String? nameEn;
+  final String summary;
+  final String intro;
+  final double? abvPercent;
+  final String? imageAsset;
+  final List<String> flavorTags;
+  final String? grind;
+  final List<RecipeLine> recipe;
+  final List<String> steps;
 }
 
 class BackupImportResult {

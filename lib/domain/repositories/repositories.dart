@@ -94,9 +94,15 @@ abstract class SettingsRepository {
   Future<void> save(AppSettings settings);
 }
 
-/// 本地 JSON 备份。
+/// 本地 zip 备份：用户档案 + 自制图鉴与图片。
 abstract class BackupRepository {
   Future<BackupPayload> export();
 
+  Future<List<int>> exportZipBytes();
+
   Future<BackupImportResult> importPayload(BackupPayload payload);
+
+  Future<BackupImportResult> importZipBytes(List<int> bytes);
+
+  Future<int> clearCache();
 }

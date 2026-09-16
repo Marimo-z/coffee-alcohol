@@ -3,7 +3,7 @@ abstract final class CaConstants {
   static const appName = '日咖夜酒';
   static const appShort = 'C&A';
   static const backupFormat = 'ca-backup';
-  static const backupFormatVersion = 1;
+  static const backupFormatVersion = 2;
   static const defaultDayStartMinutes = 7 * 60;
   static const defaultNightStartMinutes = 18 * 60;
   static const maxRecentViews = 10;

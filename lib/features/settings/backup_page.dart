@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
@@ -6,33 +5,54 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../app/theme/ca_icons.dart';
-import '../../data/backup/backup_service.dart';
 
 class BackupPage extends ConsumerWidget {
   const BackupPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('档案与备份')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
           Text(
-            '备份含设置、收藏、菜单、最近看过；图鉴正文在 App 内，不必导出。',
+            'zip 含设置、收藏、菜单、最近看过，以及自制分类、原料、特调和图片。种子图鉴仍在 App 内。',
             style: Theme.of(context).textTheme.bodyLarge,
           ),
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            onPressed: () => _export(context, ref),
-            icon: const Icon(CaIcons.export),
-            label: const Text('导出备份'),
+          const SizedBox(height: 16),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              children: [
+                ListTile(
+                  leading: const Icon(CaIcons.export),
+                  title: const Text('导出备份'),
+                  subtitle: const Text('打包 zip，一次带走'),
+                  onTap: () => _export(context, ref),
+                ),
+                ListTile(
+                  leading: const Icon(CaIcons.download),
+                  title: const Text('导入备份'),
+                  subtitle: const Text('选择 zip，覆盖本机用户档案'),
+                  onTap: () => _import(context, ref),
+                ),
+                ListTile(
+                  leading: const Icon(CaIcons.broom),
+                  title: const Text('清除缓存'),
+                  subtitle: const Text('临时 zip 与图片缓存，不动自制图和数据库'),
+                  onTap: () => _clearCache(context, ref),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: () => _import(context, ref),
-            icon: const Icon(CaIcons.download),
-            label: const Text('导入备份'),
+          Text(
+            '旧的 .json 备份不再作为导入入口。',
+            style: Theme.of(
+              context,
+            ).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -40,45 +60,76 @@ class BackupPage extends ConsumerWidget {
   }
 
   Future<void> _export(BuildContext context, WidgetRef ref) async {
-    final payload = await ref.read(backupRepositoryProvider).export();
-    final name = 'ca-backup-${DateTime.now().toIso8601String().substring(0, 10).replaceAll('-', '')}.json';
-    await FilePicker.saveFile(
-      dialogTitle: '导出日咖夜酒备份',
-      fileName: name,
-      bytes: Uint8List.fromList(utf8.encode(prettyBackup(payload))),
-    );
-  }
-
-  Future<void> _import(BuildContext context, WidgetRef ref) async {
-    final file = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: const ['json']);
-    if (file == null) return;
-    final bytes = await file.readAsBytes();
     try {
-      final json = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
-      final payload = backupFromJson(json);
-      if (!context.mounted) return;
-      final ok = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('覆盖本机档案？'),
-          content: const Text('导入会替换当前设置、收藏、菜单和最近看过。图鉴不会被改掉。'),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('取消')),
-            FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('覆盖导入')),
-          ],
-        ),
-      );
-      if (ok != true) return;
-      final imported = await ref.read(backupRepositoryProvider).importPayload(payload);
-      await ref.read(settingsControllerProvider.notifier).saveSettings(payload.settings);
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(imported.ignoredCount == 0 ? '已导入' : '已导入，忽略了 ${imported.ignoredCount} 条失效条目')),
+      final bytes = await ref.read(backupRepositoryProvider).exportZipBytes();
+      final stamp = DateTime.now().toIso8601String().substring(0, 10).replaceAll('-', '');
+      await FilePicker.saveFile(
+        dialogTitle: '导出日咖夜酒备份',
+        fileName: 'ca-backup-$stamp.zip',
+        bytes: Uint8List.fromList(bytes),
       );
     } catch (error) {
       if (!context.mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$error')));
     }
+  }
+
+  Future<void> _import(BuildContext context, WidgetRef ref) async {
+    final file = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: const ['zip'],
+    );
+    if (file == null) return;
+    final bytes = await file.readAsBytes();
+    if (!context.mounted) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('覆盖本机档案？'),
+        content: const Text(
+          '导入会替换设置、收藏、菜单和最近看过，并写入备份里的自制图鉴与图片。种子图鉴不会被改掉。',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('取消'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('覆盖导入'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      final imported = await ref
+          .read(backupRepositoryProvider)
+          .importZipBytes(bytes);
+      final settings = await ref.read(settingsRepositoryProvider).load();
+      await ref.read(settingsControllerProvider.notifier).saveSettings(settings);
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            imported.ignoredCount == 0
+                ? '已导入'
+                : '已导入，忽略了 ${imported.ignoredCount} 条失效条目',
+          ),
+        ),
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$error')));
+    }
+  }
+
+  Future<void> _clearCache(BuildContext context, WidgetRef ref) async {
+    final count = await ref.read(backupRepositoryProvider).clearCache();
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(count == 0 ? '没有可清的缓存' : '已清掉 $count 个临时文件')),
+    );
   }
 }
 

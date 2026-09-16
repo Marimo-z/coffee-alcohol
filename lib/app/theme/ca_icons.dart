@@ -24,6 +24,7 @@ abstract final class CaIcons {
   static const IconData palette = PhosphorIconsRegular.palette;
   static const IconData export = PhosphorIconsRegular.export;
   static const IconData download = PhosphorIconsRegular.downloadSimple;
+  static const IconData broom = PhosphorIconsRegular.broom;
   static const IconData info = PhosphorIconsRegular.info;
   static const IconData coffee = PhosphorIconsRegular.coffee;
   static const IconData coffeeFill = PhosphorIconsFill.coffee;
