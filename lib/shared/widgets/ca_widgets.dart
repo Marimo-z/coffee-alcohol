@@ -7,7 +7,12 @@ import '../../app/theme/ca_icons.dart';
 import '../../domain/models/models.dart';
 
 class CaDrinkCard extends StatelessWidget {
-  const CaDrinkCard({super.key, required this.drink, this.compact = false, this.wide = false});
+  const CaDrinkCard({
+    super.key,
+    required this.drink,
+    this.compact = false,
+    this.wide = false,
+  });
 
   final DrinkSummary drink;
   final bool compact;
@@ -44,7 +49,8 @@ class CaDrinkCard extends StatelessWidget {
                           drink.listSubtitle,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: scheme.onSurfaceVariant),
                         ),
                       ],
                     ),
@@ -80,7 +86,9 @@ class CaDrinkCard extends StatelessWidget {
                     drink.listSubtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
                 ],
               ),
@@ -106,7 +114,10 @@ class CaDrinkTile extends StatelessWidget {
       leading: SizedBox(
         width: 56,
         height: 56,
-        child: ClipRRect(borderRadius: BorderRadius.circular(8), child: CaDrinkHero(drink: drink)),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(8),
+          child: CaDrinkHero(drink: drink),
+        ),
       ),
       title: Text(drink.listTitle),
       subtitle: Text(
@@ -161,7 +172,9 @@ class CaInitialHero extends StatelessWidget {
       child: Center(
         child: Text(
           name.characters.first,
-          style: Theme.of(context).textTheme.displaySmall?.copyWith(color: scheme.primary),
+          style: Theme.of(
+            context,
+          ).textTheme.displaySmall?.copyWith(color: scheme.primary),
         ),
       ),
     );
@@ -184,10 +197,12 @@ class CaSectionTitle extends StatelessWidget {
   }
 }
 
+// 空态：线稿插画、衬线标题、一句人话。
 class CaEmpty extends StatelessWidget {
   const CaEmpty({
     super.key,
     required this.message,
+    this.title,
     this.actionLabel,
     this.onAction,
     this.icon,
@@ -196,6 +211,7 @@ class CaEmpty extends StatelessWidget {
 
   final IconData? icon;
   final String? illustrationAsset;
+  final String? title;
   final String message;
   final String? actionLabel;
   final VoidCallback? onAction;
@@ -203,33 +219,58 @@ class CaEmpty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     final asset = illustrationAsset;
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (asset != null)
-              SvgPicture.asset(
-                asset,
-                width: 96,
-                height: 96,
-                colorFilter: ColorFilter.mode(scheme.primary, BlendMode.srcIn),
-              )
-            else if (icon != null)
-              Icon(icon, size: 72, color: scheme.primary),
-            const SizedBox(height: 16),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.5),
-            ),
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(height: 16),
-              FilledButton(onPressed: onAction, child: Text(actionLabel!)),
+        padding: const EdgeInsets.fromLTRB(32, 24, 32, 48),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 280),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (asset != null)
+                SvgPicture.asset(
+                  asset,
+                  width: 168,
+                  height: 168,
+                  theme: SvgTheme(currentColor: scheme.primary),
+                )
+              else if (icon != null)
+                Icon(icon, size: 64, color: scheme.primary),
+              const SizedBox(height: 20),
+              Container(width: 28, height: 1, color: scheme.outline),
+              const SizedBox(height: 20),
+              if (title != null) ...[
+                Text(
+                  title!,
+                  textAlign: TextAlign.center,
+                  style: text.headlineSmall,
+                ),
+                const SizedBox(height: 10),
+              ],
+              Text(
+                message,
+                textAlign: TextAlign.center,
+                style: text.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  height: 1.65,
+                ),
+              ),
+              if (actionLabel != null && onAction != null) ...[
+                const SizedBox(height: 28),
+                Align(
+                  child: FilledButton.tonal(
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(160, 48),
+                    ),
+                    onPressed: onAction,
+                    child: Text(actionLabel!),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -302,7 +343,12 @@ class CaSkeletonList extends StatelessWidget {
 }
 
 class CaStatusScaffold extends StatelessWidget {
-  const CaStatusScaffold({super.key, required this.asyncValue, required this.builder, this.title});
+  const CaStatusScaffold({
+    super.key,
+    required this.asyncValue,
+    required this.builder,
+    this.title,
+  });
 
   final AsyncValue<dynamic> asyncValue;
   final Widget Function(BuildContext context) builder;
@@ -312,7 +358,8 @@ class CaStatusScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return asyncValue.when(
       loading: () => const CaSkeletonList(),
-      error: (error, _) => const CaEmpty(icon: CaIcons.warning, message: '读库失败，请重试'),
+      error: (error, _) =>
+          const CaEmpty(icon: CaIcons.warning, title: '读库失败', message: '请重试。'),
       data: (_) => builder(context),
     );
   }

@@ -31,7 +31,9 @@ class SearchQuery {
   }) {
     return SearchQuery(
       text: text ?? this.text,
-      ingredientId: clearIngredient ? null : (ingredientId ?? this.ingredientId),
+      ingredientId: clearIngredient
+          ? null
+          : (ingredientId ?? this.ingredientId),
       tags: tags ?? this.tags,
       minAbv: clearAbv ? null : (minAbv ?? this.minAbv),
       maxAbv: clearAbv ? null : (maxAbv ?? this.maxAbv),
@@ -39,27 +41,36 @@ class SearchQuery {
   }
 }
 
-final searchQueryProvider = StateProvider.autoDispose<SearchQuery>((ref) => const SearchQuery());
+final searchQueryProvider = StateProvider.autoDispose<SearchQuery>(
+  (ref) => const SearchQuery(),
+);
 
-final searchResultProvider = FutureProvider.autoDispose<List<DrinkSummary>>((ref) {
+final searchResultProvider = FutureProvider.autoDispose<List<DrinkSummary>>((
+  ref,
+) {
   ref.watch(userListsChangedProvider);
   final domain = ref.watch(resolvedDomainProvider);
   final q = ref.watch(searchQueryProvider);
-  return ref.watch(catalogRepositoryProvider).search(
-    domain: domain,
-    query: q.text,
-    ingredientId: q.ingredientId,
-    flavorTags: q.tags,
-    minAbv: q.minAbv,
-    maxAbv: q.maxAbv,
-  );
+  return ref
+      .watch(catalogRepositoryProvider)
+      .search(
+        domain: domain,
+        query: q.text,
+        ingredientId: q.ingredientId,
+        flavorTags: q.tags,
+        minAbv: q.minAbv,
+        maxAbv: q.maxAbv,
+      );
 });
 
-final searchIngredientsProvider = FutureProvider.autoDispose<List<IngredientItem>>((ref) {
-  final domain = ref.watch(resolvedDomainProvider);
-  final kind = domain == DrinkDomain.coffee ? IngredientKind.bean : IngredientKind.spirit;
-  return ref.watch(catalogRepositoryProvider).listIngredients(kind);
-});
+final searchIngredientsProvider =
+    FutureProvider.autoDispose<List<IngredientItem>>((ref) {
+      final domain = ref.watch(resolvedDomainProvider);
+      final kind = domain == DrinkDomain.coffee
+          ? IngredientKind.bean
+          : IngredientKind.spirit;
+      return ref.watch(catalogRepositoryProvider).listIngredients(kind);
+    });
 
 final searchTagsProvider = FutureProvider.autoDispose<List<String>>((ref) {
   final domain = ref.watch(resolvedDomainProvider);
@@ -111,7 +122,9 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                 hintText: '搜名字、简介、风味',
               ),
               onChanged: (value) {
-                ref.read(searchQueryProvider.notifier).state = query.copyWith(text: value);
+                ref.read(searchQueryProvider.notifier).state = query.copyWith(
+                  text: value,
+                );
               },
             ),
           ),
@@ -128,10 +141,11 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                       label: Text(item.name),
                       selected: query.ingredientId == item.id,
                       onSelected: (selected) {
-                        ref.read(searchQueryProvider.notifier).state = query.copyWith(
-                          ingredientId: item.id,
-                          clearIngredient: !selected,
-                        );
+                        ref.read(searchQueryProvider.notifier).state = query
+                            .copyWith(
+                              ingredientId: item.id,
+                              clearIngredient: !selected,
+                            );
                       },
                     ),
                   ),
@@ -148,7 +162,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                         } else {
                           next.remove(tag);
                         }
-                        ref.read(searchQueryProvider.notifier).state = query.copyWith(tags: next);
+                        ref.read(searchQueryProvider.notifier).state = query
+                            .copyWith(tags: next);
                       },
                     ),
                   ),
@@ -159,10 +174,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                       label: const Text('ABV ≤ 30'),
                       selected: query.maxAbv == 30,
                       onSelected: (selected) {
-                        ref.read(searchQueryProvider.notifier).state = query.copyWith(
-                          maxAbv: 30,
-                          clearAbv: !selected,
-                        );
+                        ref.read(searchQueryProvider.notifier).state = query
+                            .copyWith(maxAbv: 30, clearAbv: !selected);
                       },
                     ),
                   ),
@@ -172,22 +185,29 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           Expanded(
             child: results.when(
               loading: () => const CaSkeletonList(),
-              error: (_, _) => const CaEmpty(icon: CaIcons.warning, message: '检索失败'),
+              error: (_, _) => const CaEmpty(
+                icon: CaIcons.warning,
+                title: '检索失败',
+                message: '试试再搜一次。',
+              ),
               data: (items) {
                 if (items.isEmpty) {
                   return CaEmpty(
-                    icon: CaIcons.emptySearch,
-                    message: '没有找到，试试少选一个风味',
+                    illustrationAsset: 'assets/illustrations/empty_search.svg',
+                    title: '没有对上',
+                    message: '试试少选一个风味，或换个名字。',
                     actionLabel: '清除筛选',
                     onAction: () {
                       _controller.clear();
-                      ref.read(searchQueryProvider.notifier).state = const SearchQuery();
+                      ref.read(searchQueryProvider.notifier).state =
+                          const SearchQuery();
                     },
                   );
                 }
                 return ListView.builder(
                   itemCount: items.length,
-                  itemBuilder: (context, index) => CaDrinkTile(drink: items[index]),
+                  itemBuilder: (context, index) =>
+                      CaDrinkTile(drink: items[index]),
                 );
               },
             ),

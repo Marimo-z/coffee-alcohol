@@ -53,22 +53,40 @@ class BarPage extends ConsumerWidget {
           Expanded(
             child: items.when(
               loading: () => const CaSkeletonList(),
-              error: (_, _) => const CaEmpty(icon: CaIcons.warning, message: '吧台加载失败'),
-              data: (list) => ListView.separated(
-                padding: const EdgeInsets.all(16),
-                itemCount: list.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 12),
-                itemBuilder: (context, index) {
-                  final item = list[index];
-                  return Card(
-                    child: ListTile(
-                      title: Text(item.name),
-                      subtitle: Text([item.origin, item.summary].whereType<String>().where((e) => e.isNotEmpty).join(' · ')),
-                      onTap: () => context.push('/ingredients/${item.id}'),
-                    ),
-                  );
-                },
+              error: (_, _) => const CaEmpty(
+                icon: CaIcons.warning,
+                title: '吧台加载失败',
+                message: '试试再进一次。',
               ),
+              data: (list) {
+                if (list.isEmpty) {
+                  return const CaEmpty(
+                    illustrationAsset: 'assets/illustrations/empty_atlas.svg',
+                    title: '吧台还空着',
+                    message: '换基酒或咖啡豆再看看。',
+                  );
+                }
+                return ListView.separated(
+                  padding: const EdgeInsets.all(16),
+                  itemCount: list.length,
+                  separatorBuilder: (_, _) => const SizedBox(height: 12),
+                  itemBuilder: (context, index) {
+                    final item = list[index];
+                    return Card(
+                      child: ListTile(
+                        title: Text(item.name),
+                        subtitle: Text(
+                          [
+                            item.origin,
+                            item.summary,
+                          ].whereType<String>().where((e) => e.isNotEmpty).join(' · '),
+                        ),
+                        onTap: () => context.push('/ingredients/${item.id}'),
+                      ),
+                    );
+                  },
+                );
+              },
             ),
           ),
         ],
@@ -90,10 +108,18 @@ class IngredientPage extends ConsumerWidget {
       appBar: AppBar(title: item.maybeWhen(data: (v) => Text(v?.name ?? '原料'), orElse: () => const Text('原料'))),
       body: item.when(
         loading: () => const CaSkeletonList(),
-        error: (_, _) => const CaEmpty(icon: CaIcons.warning, message: '找不到这支原料'),
+        error: (_, _) => const CaEmpty(
+          icon: CaIcons.warning,
+          title: '找不到这支原料',
+          message: '也许它已经从吧台撤下了。',
+        ),
         data: (ingredient) {
           if (ingredient == null) {
-            return const CaEmpty(icon: CaIcons.coffee, message: '原料不存在');
+            return const CaEmpty(
+              icon: CaIcons.coffee,
+              title: '原料不存在',
+              message: '换一支再看看。',
+            );
           }
           return ListView(
             padding: const EdgeInsets.all(16),
@@ -119,7 +145,19 @@ class IngredientPage extends ConsumerWidget {
               drinks.when(
                 loading: () => const LinearProgressIndicator(),
                 error: (_, _) => const SizedBox.shrink(),
-                data: (list) => Column(children: [for (final drink in list) CaDrinkTile(drink: drink)]),
+                data: (list) {
+                  if (list.isEmpty) {
+                    return Text(
+                      '还没有用它做的饮品。',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    );
+                  }
+                  return Column(
+                    children: [for (final drink in list) CaDrinkTile(drink: drink)],
+                  );
+                },
               ),
             ],
           );

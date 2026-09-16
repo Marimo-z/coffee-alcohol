@@ -38,13 +38,21 @@ class DrinkDetailPage extends ConsumerWidget {
       loading: () => const Scaffold(body: CaSkeletonList()),
       error: (_, _) => Scaffold(
         appBar: AppBar(),
-        body: const CaEmpty(icon: CaIcons.warning, message: '打不开这杯'),
+        body: const CaEmpty(
+          icon: CaIcons.warning,
+          title: '打不开这杯',
+          message: '试试再进一次。',
+        ),
       ),
       data: (detail) {
         if (detail == null) {
           return Scaffold(
             appBar: AppBar(),
-            body: const CaEmpty(icon: CaIcons.coffee, message: '图鉴里没有这杯'),
+            body: const CaEmpty(
+              icon: CaIcons.coffee,
+              title: '图鉴里没有这杯',
+              message: '也许它已经撤下了。',
+            ),
           );
         }
         final drink = detail.summary;

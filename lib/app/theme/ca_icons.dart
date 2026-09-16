@@ -17,6 +17,9 @@ abstract final class CaIcons {
   static const IconData bar = PhosphorIconsRegular.coffee;
   static const IconData warning = PhosphorIconsRegular.warningCircle;
   static const IconData caretRight = PhosphorIconsRegular.caretRight;
+  static const IconData caretDown = PhosphorIconsRegular.caretDown;
+  static const IconData close = PhosphorIconsRegular.x;
+  static const IconData check = PhosphorIconsRegular.check;
   static const IconData dragHandle = PhosphorIconsRegular.dotsSixVertical;
   static const IconData palette = PhosphorIconsRegular.palette;
   static const IconData export = PhosphorIconsRegular.export;
@@ -25,10 +28,4 @@ abstract final class CaIcons {
   static const IconData coffee = PhosphorIconsRegular.coffee;
   static const IconData heart = PhosphorIconsRegular.heart;
   static const IconData heartFill = PhosphorIconsFill.heart;
-
-  static const IconData emptyAtlas = PhosphorIconsRegular.bookOpen;
-  static const IconData emptyMenu = PhosphorIconsRegular.notebook;
-  static const IconData emptyFavorites = PhosphorIconsRegular.heart;
-  static const IconData emptySearch = PhosphorIconsRegular.magnifyingGlass;
-  static const IconData emptyRecent = PhosphorIconsRegular.clockCounterClockwise;
 }

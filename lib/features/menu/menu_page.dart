@@ -1,4 +1,3 @@
-import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -35,7 +34,11 @@ class MenuPage extends ConsumerWidget {
     if (coffee.hasError || alcohol.hasError) {
       return const Scaffold(
         body: SafeArea(
-          child: CaEmpty(icon: CaIcons.warning, message: '菜单读不出来'),
+          child: CaEmpty(
+            icon: CaIcons.warning,
+            title: '菜单读不出来',
+            message: '试试再进一次。',
+          ),
         ),
       );
     }
@@ -49,8 +52,8 @@ class MenuPage extends ConsumerWidget {
         body: SafeArea(
           child: CaEmpty(
             illustrationAsset: 'assets/illustrations/empty_menu.svg',
-            icon: CaIcons.emptyMenu,
-            message: '菜单还是空白。去图鉴上架一杯。',
+            title: '今晚还没有单子',
+            message: '去图鉴上架一杯，排成今晚的咖单或酒单。',
             actionLabel: '去图鉴',
             onAction: () => GoRouter.of(context).go('/atlas'),
           ),
@@ -93,8 +96,6 @@ class MenuPage extends ConsumerWidget {
                   child: CaSectionTitle('酒单'),
                 ),
               ),
-              if (alcoholItems.length >= 3)
-                SliverToBoxAdapter(child: _AbvStrip(items: alcoholItems)),
               _menuSliver(
                 context,
                 ref,
@@ -301,75 +302,4 @@ class _DotsPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _DotsPainter oldDelegate) =>
       oldDelegate.color != color;
-}
-
-class _AbvStrip extends StatelessWidget {
-  const _AbvStrip({required this.items});
-
-  final List<DrinkSummary> items;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final abvItems = items.where((e) => e.abvPercent != null).toList();
-    if (abvItems.length < 3) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
-      child: SizedBox(
-        height: 120,
-        child: BarChart(
-          BarChartData(
-            titlesData: FlTitlesData(
-              topTitles: const AxisTitles(
-                sideTitles: SideTitles(showTitles: false),
-              ),
-              rightTitles: const AxisTitles(
-                sideTitles: SideTitles(showTitles: false),
-              ),
-              leftTitles: const AxisTitles(
-                sideTitles: SideTitles(showTitles: false),
-              ),
-              bottomTitles: AxisTitles(
-                sideTitles: SideTitles(
-                  showTitles: true,
-                  reservedSize: 28,
-                  getTitlesWidget: (value, meta) {
-                    final i = value.toInt();
-                    if (i < 0 || i >= abvItems.length)
-                      return const SizedBox.shrink();
-                    return SizedBox(
-                      width: 48,
-                      child: Text(
-                        abvItems[i].listTitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.labelSmall,
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ),
-            borderData: FlBorderData(show: false),
-            gridData: const FlGridData(show: false),
-            barGroups: [
-              for (var i = 0; i < abvItems.length; i++)
-                BarChartGroupData(
-                  x: i,
-                  barRods: [
-                    BarChartRodData(
-                      toY: abvItems[i].abvPercent!,
-                      color: scheme.primary,
-                      width: 12,
-                      borderRadius: BorderRadius.circular(4),
-                    ),
-                  ],
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

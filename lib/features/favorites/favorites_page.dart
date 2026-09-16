@@ -7,6 +7,7 @@ import '../../app/theme/ca_icons.dart';
 import '../../core/format.dart';
 import '../../domain/models/models.dart';
 import '../../domain/time_of_day_policy.dart';
+import '../../shared/widgets/ca_select_sheet.dart';
 import '../../shared/widgets/ca_widgets.dart';
 
 final favoritesFilterProvider = StateProvider.autoDispose<DrinkDomain?>(
@@ -16,8 +17,7 @@ final favoritesFilterProvider = StateProvider.autoDispose<DrinkDomain?>(
 final favoritesListProvider = StreamProvider.autoDispose<List<DrinkSummary>>((
   ref,
 ) {
-  final filter = ref.watch(favoritesFilterProvider);
-  return ref.watch(userListRepositoryProvider).watchFavorites(domain: filter);
+  return ref.watch(userListRepositoryProvider).watchFavorites();
 });
 
 class FavoritesPage extends ConsumerWidget {
@@ -55,24 +55,34 @@ class FavoritesPage extends ConsumerWidget {
             ),
             Expanded(
               child: list.when(
+                skipLoadingOnReload: true,
+                skipLoadingOnRefresh: true,
                 loading: () => const CaSkeletonList(),
-                error: (_, _) =>
-                    const CaEmpty(icon: CaIcons.warning, message: '收藏加载失败'),
+                error: (_, _) => const CaEmpty(
+                  icon: CaIcons.warning,
+                  title: '收藏加载失败',
+                  message: '试试再进一次。',
+                ),
                 data: (items) {
-                  if (items.isEmpty) {
+                  final shown = filter == null
+                      ? items
+                      : items.where((e) => e.domain == filter).toList();
+                  if (shown.isEmpty) {
                     return CaEmpty(
                       illustrationAsset:
                           'assets/illustrations/empty_favorites.svg',
-                      icon: CaIcons.emptyFavorites,
-                      message: '还没有收藏。去图鉴里点一颗心。',
+                      title: filter == null ? '还没有心头好' : '这一类还空着',
+                      message: filter == null
+                          ? '去图鉴里点一颗心，它们会出现在这里。'
+                          : '换个筛选，或去图鉴收藏一杯。',
                       actionLabel: '去图鉴',
                       onAction: () => GoRouter.of(context).go('/atlas'),
                     );
                   }
                   return ListView.builder(
-                    itemCount: items.length,
+                    itemCount: shown.length,
                     itemBuilder: (context, index) =>
-                        CaDrinkTile(drink: items[index]),
+                        CaDrinkTile(drink: shown[index]),
                   );
                 },
               ),
@@ -97,8 +107,11 @@ class AppearancePage extends ConsumerWidget {
       appBar: AppBar(title: const Text('外观与格式')),
       body: async.when(
         loading: () => const CaSkeletonList(),
-        error: (_, _) =>
-            const CaEmpty(icon: CaIcons.warning, message: '设置读不出来'),
+        error: (_, _) => const CaEmpty(
+          icon: CaIcons.warning,
+          title: '设置读不出来',
+          message: '试试再进一次。',
+        ),
         data: (settings) {
           final banner =
               '现在是${night ? '夜晚' : '白天'} · ${domain.label}板块 · ${themeMode == ThemeMode.dark ? '暗色' : '明亮'}外观';
@@ -199,9 +212,22 @@ class AppearancePage extends ConsumerWidget {
                       );
                 },
               ),
-              Text(
-                '从夜晚开始到白天开始算夜晚，其余为白天。',
-                style: Theme.of(context).textTheme.bodyMedium,
+              const SizedBox(height: 24),
+              const CaSectionTitle('图鉴'),
+              SegmentedButton<int>(
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(value: 1, label: Text('一列')),
+                  ButtonSegment(value: 2, label: Text('两列')),
+                ],
+                selected: {settings.atlasColumns},
+                onSelectionChanged: (value) {
+                  ref
+                      .read(settingsControllerProvider.notifier)
+                      .saveSettings(
+                        settings.copyWith(atlasColumns: value.first),
+                      );
+                },
               ),
               const SizedBox(height: 24),
               const CaSectionTitle('格式'),
@@ -218,27 +244,19 @@ class AppearancePage extends ConsumerWidget {
                 },
               ),
               const SizedBox(height: 16),
-              ListTile(
+              CaSelectTile<PriceCurrency>(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('价格单位'),
-                trailing: DropdownButton<PriceCurrency>(
-                  value: settings.priceCurrency,
-                  isDense: true,
-                  underline: const SizedBox.shrink(),
-                  items: [
-                    for (final item in PriceCurrency.values)
-                      DropdownMenuItem(
-                        value: item,
-                        child: Text(item.menuLabel),
-                      ),
-                  ],
-                  onChanged: (value) {
-                    if (value == null) return;
-                    ref
-                        .read(settingsControllerProvider.notifier)
-                        .saveSettings(settings.copyWith(priceCurrency: value));
-                  },
-                ),
+                title: '价格单位',
+                value: settings.priceCurrency,
+                options: [
+                  for (final item in PriceCurrency.values)
+                    CaSelectOption(value: item, label: item.menuLabel),
+                ],
+                onSelected: (value) {
+                  ref
+                      .read(settingsControllerProvider.notifier)
+                      .saveSettings(settings.copyWith(priceCurrency: value));
+                },
               ),
               const SizedBox(height: 24),
               const CaSectionTitle('提醒'),
