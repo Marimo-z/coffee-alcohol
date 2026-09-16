@@ -3188,8 +3188,23 @@ class $MenuItemsTable extends MenuItems
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _priceMeta = const VerificationMeta('price');
   @override
-  List<GeneratedColumn> get $columns => [drinkId, domain, sortOrder, createdAt];
+  late final GeneratedColumn<String> price = GeneratedColumn<String>(
+    'price',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    drinkId,
+    domain,
+    sortOrder,
+    createdAt,
+    price,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -3234,6 +3249,12 @@ class $MenuItemsTable extends MenuItems
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('price')) {
+      context.handle(
+        _priceMeta,
+        price.isAcceptableOrUnknown(data['price']!, _priceMeta),
+      );
+    }
     return context;
   }
 
@@ -3259,6 +3280,10 @@ class $MenuItemsTable extends MenuItems
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
       )!,
+      price: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}price'],
+      ),
     );
   }
 
@@ -3273,11 +3298,13 @@ class MenuItem extends DataClass implements Insertable<MenuItem> {
   final String domain;
   final int sortOrder;
   final int createdAt;
+  final String? price;
   const MenuItem({
     required this.drinkId,
     required this.domain,
     required this.sortOrder,
     required this.createdAt,
+    this.price,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3286,6 +3313,9 @@ class MenuItem extends DataClass implements Insertable<MenuItem> {
     map['domain'] = Variable<String>(domain);
     map['sort_order'] = Variable<int>(sortOrder);
     map['created_at'] = Variable<int>(createdAt);
+    if (!nullToAbsent || price != null) {
+      map['price'] = Variable<String>(price);
+    }
     return map;
   }
 
@@ -3295,6 +3325,9 @@ class MenuItem extends DataClass implements Insertable<MenuItem> {
       domain: Value(domain),
       sortOrder: Value(sortOrder),
       createdAt: Value(createdAt),
+      price: price == null && nullToAbsent
+          ? const Value.absent()
+          : Value(price),
     );
   }
 
@@ -3308,6 +3341,7 @@ class MenuItem extends DataClass implements Insertable<MenuItem> {
       domain: serializer.fromJson<String>(json['domain']),
       sortOrder: serializer.fromJson<int>(json['sortOrder']),
       createdAt: serializer.fromJson<int>(json['createdAt']),
+      price: serializer.fromJson<String?>(json['price']),
     );
   }
   @override
@@ -3318,6 +3352,7 @@ class MenuItem extends DataClass implements Insertable<MenuItem> {
       'domain': serializer.toJson<String>(domain),
       'sortOrder': serializer.toJson<int>(sortOrder),
       'createdAt': serializer.toJson<int>(createdAt),
+      'price': serializer.toJson<String?>(price),
     };
   }
 
@@ -3326,11 +3361,13 @@ class MenuItem extends DataClass implements Insertable<MenuItem> {
     String? domain,
     int? sortOrder,
     int? createdAt,
+    Value<String?> price = const Value.absent(),
   }) => MenuItem(
     drinkId: drinkId ?? this.drinkId,
     domain: domain ?? this.domain,
     sortOrder: sortOrder ?? this.sortOrder,
     createdAt: createdAt ?? this.createdAt,
+    price: price.present ? price.value : this.price,
   );
   MenuItem copyWithCompanion(MenuItemsCompanion data) {
     return MenuItem(
@@ -3338,6 +3375,7 @@ class MenuItem extends DataClass implements Insertable<MenuItem> {
       domain: data.domain.present ? data.domain.value : this.domain,
       sortOrder: data.sortOrder.present ? data.sortOrder.value : this.sortOrder,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      price: data.price.present ? data.price.value : this.price,
     );
   }
 
@@ -3347,13 +3385,14 @@ class MenuItem extends DataClass implements Insertable<MenuItem> {
           ..write('drinkId: $drinkId, ')
           ..write('domain: $domain, ')
           ..write('sortOrder: $sortOrder, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('price: $price')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(drinkId, domain, sortOrder, createdAt);
+  int get hashCode => Object.hash(drinkId, domain, sortOrder, createdAt, price);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3361,7 +3400,8 @@ class MenuItem extends DataClass implements Insertable<MenuItem> {
           other.drinkId == this.drinkId &&
           other.domain == this.domain &&
           other.sortOrder == this.sortOrder &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.price == this.price);
 }
 
 class MenuItemsCompanion extends UpdateCompanion<MenuItem> {
@@ -3369,12 +3409,14 @@ class MenuItemsCompanion extends UpdateCompanion<MenuItem> {
   final Value<String> domain;
   final Value<int> sortOrder;
   final Value<int> createdAt;
+  final Value<String?> price;
   final Value<int> rowid;
   const MenuItemsCompanion({
     this.drinkId = const Value.absent(),
     this.domain = const Value.absent(),
     this.sortOrder = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.price = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   MenuItemsCompanion.insert({
@@ -3382,6 +3424,7 @@ class MenuItemsCompanion extends UpdateCompanion<MenuItem> {
     required String domain,
     required int sortOrder,
     required int createdAt,
+    this.price = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : drinkId = Value(drinkId),
        domain = Value(domain),
@@ -3392,6 +3435,7 @@ class MenuItemsCompanion extends UpdateCompanion<MenuItem> {
     Expression<String>? domain,
     Expression<int>? sortOrder,
     Expression<int>? createdAt,
+    Expression<String>? price,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -3399,6 +3443,7 @@ class MenuItemsCompanion extends UpdateCompanion<MenuItem> {
       if (domain != null) 'domain': domain,
       if (sortOrder != null) 'sort_order': sortOrder,
       if (createdAt != null) 'created_at': createdAt,
+      if (price != null) 'price': price,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -3408,6 +3453,7 @@ class MenuItemsCompanion extends UpdateCompanion<MenuItem> {
     Value<String>? domain,
     Value<int>? sortOrder,
     Value<int>? createdAt,
+    Value<String?>? price,
     Value<int>? rowid,
   }) {
     return MenuItemsCompanion(
@@ -3415,6 +3461,7 @@ class MenuItemsCompanion extends UpdateCompanion<MenuItem> {
       domain: domain ?? this.domain,
       sortOrder: sortOrder ?? this.sortOrder,
       createdAt: createdAt ?? this.createdAt,
+      price: price ?? this.price,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -3434,6 +3481,9 @@ class MenuItemsCompanion extends UpdateCompanion<MenuItem> {
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
     }
+    if (price.present) {
+      map['price'] = Variable<String>(price.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3447,6 +3497,7 @@ class MenuItemsCompanion extends UpdateCompanion<MenuItem> {
           ..write('domain: $domain, ')
           ..write('sortOrder: $sortOrder, ')
           ..write('createdAt: $createdAt, ')
+          ..write('price: $price, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -3762,6 +3813,18 @@ class $AppSettingsRowsTable extends AppSettingsRows
     requiredDuringInsert: false,
     defaultValue: const Constant(2),
   );
+  static const VerificationMeta _priceCurrencyMeta = const VerificationMeta(
+    'priceCurrency',
+  );
+  @override
+  late final GeneratedColumn<String> priceCurrency = GeneratedColumn<String>(
+    'price_currency',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('cny'),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3772,6 +3835,7 @@ class $AppSettingsRowsTable extends AppSettingsRows
     volumeUnit,
     notifyDomainSwitch,
     atlasColumns,
+    priceCurrency,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3854,6 +3918,15 @@ class $AppSettingsRowsTable extends AppSettingsRows
         ),
       );
     }
+    if (data.containsKey('price_currency')) {
+      context.handle(
+        _priceCurrencyMeta,
+        priceCurrency.isAcceptableOrUnknown(
+          data['price_currency']!,
+          _priceCurrencyMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -3895,6 +3968,10 @@ class $AppSettingsRowsTable extends AppSettingsRows
         DriftSqlType.int,
         data['${effectivePrefix}atlas_columns'],
       )!,
+      priceCurrency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}price_currency'],
+      )!,
     );
   }
 
@@ -3913,6 +3990,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
   final String volumeUnit;
   final int notifyDomainSwitch;
   final int atlasColumns;
+  final String priceCurrency;
   const AppSettingsRow({
     required this.id,
     required this.themeMode,
@@ -3922,6 +4000,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     required this.volumeUnit,
     required this.notifyDomainSwitch,
     required this.atlasColumns,
+    required this.priceCurrency,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3934,6 +4013,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     map['volume_unit'] = Variable<String>(volumeUnit);
     map['notify_domain_switch'] = Variable<int>(notifyDomainSwitch);
     map['atlas_columns'] = Variable<int>(atlasColumns);
+    map['price_currency'] = Variable<String>(priceCurrency);
     return map;
   }
 
@@ -3947,6 +4027,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       volumeUnit: Value(volumeUnit),
       notifyDomainSwitch: Value(notifyDomainSwitch),
       atlasColumns: Value(atlasColumns),
+      priceCurrency: Value(priceCurrency),
     );
   }
 
@@ -3964,6 +4045,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       volumeUnit: serializer.fromJson<String>(json['volumeUnit']),
       notifyDomainSwitch: serializer.fromJson<int>(json['notifyDomainSwitch']),
       atlasColumns: serializer.fromJson<int>(json['atlasColumns']),
+      priceCurrency: serializer.fromJson<String>(json['priceCurrency']),
     );
   }
   @override
@@ -3978,6 +4060,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       'volumeUnit': serializer.toJson<String>(volumeUnit),
       'notifyDomainSwitch': serializer.toJson<int>(notifyDomainSwitch),
       'atlasColumns': serializer.toJson<int>(atlasColumns),
+      'priceCurrency': serializer.toJson<String>(priceCurrency),
     };
   }
 
@@ -3990,6 +4073,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     String? volumeUnit,
     int? notifyDomainSwitch,
     int? atlasColumns,
+    String? priceCurrency,
   }) => AppSettingsRow(
     id: id ?? this.id,
     themeMode: themeMode ?? this.themeMode,
@@ -3999,6 +4083,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     volumeUnit: volumeUnit ?? this.volumeUnit,
     notifyDomainSwitch: notifyDomainSwitch ?? this.notifyDomainSwitch,
     atlasColumns: atlasColumns ?? this.atlasColumns,
+    priceCurrency: priceCurrency ?? this.priceCurrency,
   );
   AppSettingsRow copyWithCompanion(AppSettingsRowsCompanion data) {
     return AppSettingsRow(
@@ -4022,6 +4107,9 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
       atlasColumns: data.atlasColumns.present
           ? data.atlasColumns.value
           : this.atlasColumns,
+      priceCurrency: data.priceCurrency.present
+          ? data.priceCurrency.value
+          : this.priceCurrency,
     );
   }
 
@@ -4035,7 +4123,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           ..write('nightStartMinutes: $nightStartMinutes, ')
           ..write('volumeUnit: $volumeUnit, ')
           ..write('notifyDomainSwitch: $notifyDomainSwitch, ')
-          ..write('atlasColumns: $atlasColumns')
+          ..write('atlasColumns: $atlasColumns, ')
+          ..write('priceCurrency: $priceCurrency')
           ..write(')'))
         .toString();
   }
@@ -4050,6 +4139,7 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
     volumeUnit,
     notifyDomainSwitch,
     atlasColumns,
+    priceCurrency,
   );
   @override
   bool operator ==(Object other) =>
@@ -4062,7 +4152,8 @@ class AppSettingsRow extends DataClass implements Insertable<AppSettingsRow> {
           other.nightStartMinutes == this.nightStartMinutes &&
           other.volumeUnit == this.volumeUnit &&
           other.notifyDomainSwitch == this.notifyDomainSwitch &&
-          other.atlasColumns == this.atlasColumns);
+          other.atlasColumns == this.atlasColumns &&
+          other.priceCurrency == this.priceCurrency);
 }
 
 class AppSettingsRowsCompanion extends UpdateCompanion<AppSettingsRow> {
@@ -4074,6 +4165,7 @@ class AppSettingsRowsCompanion extends UpdateCompanion<AppSettingsRow> {
   final Value<String> volumeUnit;
   final Value<int> notifyDomainSwitch;
   final Value<int> atlasColumns;
+  final Value<String> priceCurrency;
   const AppSettingsRowsCompanion({
     this.id = const Value.absent(),
     this.themeMode = const Value.absent(),
@@ -4083,6 +4175,7 @@ class AppSettingsRowsCompanion extends UpdateCompanion<AppSettingsRow> {
     this.volumeUnit = const Value.absent(),
     this.notifyDomainSwitch = const Value.absent(),
     this.atlasColumns = const Value.absent(),
+    this.priceCurrency = const Value.absent(),
   });
   AppSettingsRowsCompanion.insert({
     this.id = const Value.absent(),
@@ -4093,6 +4186,7 @@ class AppSettingsRowsCompanion extends UpdateCompanion<AppSettingsRow> {
     required String volumeUnit,
     required int notifyDomainSwitch,
     this.atlasColumns = const Value.absent(),
+    this.priceCurrency = const Value.absent(),
   }) : themeMode = Value(themeMode),
        domainMode = Value(domainMode),
        dayStartMinutes = Value(dayStartMinutes),
@@ -4108,6 +4202,7 @@ class AppSettingsRowsCompanion extends UpdateCompanion<AppSettingsRow> {
     Expression<String>? volumeUnit,
     Expression<int>? notifyDomainSwitch,
     Expression<int>? atlasColumns,
+    Expression<String>? priceCurrency,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4119,6 +4214,7 @@ class AppSettingsRowsCompanion extends UpdateCompanion<AppSettingsRow> {
       if (notifyDomainSwitch != null)
         'notify_domain_switch': notifyDomainSwitch,
       if (atlasColumns != null) 'atlas_columns': atlasColumns,
+      if (priceCurrency != null) 'price_currency': priceCurrency,
     });
   }
 
@@ -4131,6 +4227,7 @@ class AppSettingsRowsCompanion extends UpdateCompanion<AppSettingsRow> {
     Value<String>? volumeUnit,
     Value<int>? notifyDomainSwitch,
     Value<int>? atlasColumns,
+    Value<String>? priceCurrency,
   }) {
     return AppSettingsRowsCompanion(
       id: id ?? this.id,
@@ -4141,6 +4238,7 @@ class AppSettingsRowsCompanion extends UpdateCompanion<AppSettingsRow> {
       volumeUnit: volumeUnit ?? this.volumeUnit,
       notifyDomainSwitch: notifyDomainSwitch ?? this.notifyDomainSwitch,
       atlasColumns: atlasColumns ?? this.atlasColumns,
+      priceCurrency: priceCurrency ?? this.priceCurrency,
     );
   }
 
@@ -4171,6 +4269,9 @@ class AppSettingsRowsCompanion extends UpdateCompanion<AppSettingsRow> {
     if (atlasColumns.present) {
       map['atlas_columns'] = Variable<int>(atlasColumns.value);
     }
+    if (priceCurrency.present) {
+      map['price_currency'] = Variable<String>(priceCurrency.value);
+    }
     return map;
   }
 
@@ -4184,7 +4285,8 @@ class AppSettingsRowsCompanion extends UpdateCompanion<AppSettingsRow> {
           ..write('nightStartMinutes: $nightStartMinutes, ')
           ..write('volumeUnit: $volumeUnit, ')
           ..write('notifyDomainSwitch: $notifyDomainSwitch, ')
-          ..write('atlasColumns: $atlasColumns')
+          ..write('atlasColumns: $atlasColumns, ')
+          ..write('priceCurrency: $priceCurrency')
           ..write(')'))
         .toString();
   }
@@ -6124,6 +6226,7 @@ typedef $$MenuItemsTableCreateCompanionBuilder =
       required String domain,
       required int sortOrder,
       required int createdAt,
+      Value<String?> price,
       Value<int> rowid,
     });
 typedef $$MenuItemsTableUpdateCompanionBuilder =
@@ -6132,6 +6235,7 @@ typedef $$MenuItemsTableUpdateCompanionBuilder =
       Value<String> domain,
       Value<int> sortOrder,
       Value<int> createdAt,
+      Value<String?> price,
       Value<int> rowid,
     });
 
@@ -6161,6 +6265,11 @@ class $$MenuItemsTableFilterComposer
 
   ColumnFilters<int> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get price => $composableBuilder(
+    column: $table.price,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6193,6 +6302,11 @@ class $$MenuItemsTableOrderingComposer
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get price => $composableBuilder(
+    column: $table.price,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$MenuItemsTableAnnotationComposer
@@ -6215,6 +6329,9 @@ class $$MenuItemsTableAnnotationComposer
 
   GeneratedColumn<int> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get price =>
+      $composableBuilder(column: $table.price, builder: (column) => column);
 }
 
 class $$MenuItemsTableTableManager
@@ -6249,12 +6366,14 @@ class $$MenuItemsTableTableManager
                 Value<String> domain = const Value.absent(),
                 Value<int> sortOrder = const Value.absent(),
                 Value<int> createdAt = const Value.absent(),
+                Value<String?> price = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MenuItemsCompanion(
                 drinkId: drinkId,
                 domain: domain,
                 sortOrder: sortOrder,
                 createdAt: createdAt,
+                price: price,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -6263,12 +6382,14 @@ class $$MenuItemsTableTableManager
                 required String domain,
                 required int sortOrder,
                 required int createdAt,
+                Value<String?> price = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => MenuItemsCompanion.insert(
                 drinkId: drinkId,
                 domain: domain,
                 sortOrder: sortOrder,
                 createdAt: createdAt,
+                price: price,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -6443,6 +6564,7 @@ typedef $$AppSettingsRowsTableCreateCompanionBuilder =
       required String volumeUnit,
       required int notifyDomainSwitch,
       Value<int> atlasColumns,
+      Value<String> priceCurrency,
     });
 typedef $$AppSettingsRowsTableUpdateCompanionBuilder =
     AppSettingsRowsCompanion Function({
@@ -6454,6 +6576,7 @@ typedef $$AppSettingsRowsTableUpdateCompanionBuilder =
       Value<String> volumeUnit,
       Value<int> notifyDomainSwitch,
       Value<int> atlasColumns,
+      Value<String> priceCurrency,
     });
 
 class $$AppSettingsRowsTableFilterComposer
@@ -6502,6 +6625,11 @@ class $$AppSettingsRowsTableFilterComposer
 
   ColumnFilters<int> get atlasColumns => $composableBuilder(
     column: $table.atlasColumns,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get priceCurrency => $composableBuilder(
+    column: $table.priceCurrency,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -6554,6 +6682,11 @@ class $$AppSettingsRowsTableOrderingComposer
     column: $table.atlasColumns,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get priceCurrency => $composableBuilder(
+    column: $table.priceCurrency,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$AppSettingsRowsTableAnnotationComposer
@@ -6598,6 +6731,11 @@ class $$AppSettingsRowsTableAnnotationComposer
 
   GeneratedColumn<int> get atlasColumns => $composableBuilder(
     column: $table.atlasColumns,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get priceCurrency => $composableBuilder(
+    column: $table.priceCurrency,
     builder: (column) => column,
   );
 }
@@ -6647,6 +6785,7 @@ class $$AppSettingsRowsTableTableManager
                 Value<String> volumeUnit = const Value.absent(),
                 Value<int> notifyDomainSwitch = const Value.absent(),
                 Value<int> atlasColumns = const Value.absent(),
+                Value<String> priceCurrency = const Value.absent(),
               }) => AppSettingsRowsCompanion(
                 id: id,
                 themeMode: themeMode,
@@ -6656,6 +6795,7 @@ class $$AppSettingsRowsTableTableManager
                 volumeUnit: volumeUnit,
                 notifyDomainSwitch: notifyDomainSwitch,
                 atlasColumns: atlasColumns,
+                priceCurrency: priceCurrency,
               ),
           createCompanionCallback:
               ({
@@ -6667,6 +6807,7 @@ class $$AppSettingsRowsTableTableManager
                 required String volumeUnit,
                 required int notifyDomainSwitch,
                 Value<int> atlasColumns = const Value.absent(),
+                Value<String> priceCurrency = const Value.absent(),
               }) => AppSettingsRowsCompanion.insert(
                 id: id,
                 themeMode: themeMode,
@@ -6676,6 +6817,7 @@ class $$AppSettingsRowsTableTableManager
                 volumeUnit: volumeUnit,
                 notifyDomainSwitch: notifyDomainSwitch,
                 atlasColumns: atlasColumns,
+                priceCurrency: priceCurrency,
               ),
           withReferenceMapper: (p0) => p0
               .map((e) => (e.readTable(table), BaseReferences(db, table, e)))

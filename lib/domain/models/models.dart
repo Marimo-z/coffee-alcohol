@@ -88,6 +88,7 @@ class DrinkSummary {
     this.imageAsset,
     this.isFavorite = false,
     this.onMenu = false,
+    this.menuPrice,
   });
 
   final String id;
@@ -102,8 +103,19 @@ class DrinkSummary {
   final List<String> flavorTags;
   final bool isFavorite;
   final bool onMenu;
+  final String? menuPrice;
 
-  DrinkSummary copyWith({bool? isFavorite, bool? onMenu}) {
+  bool get hasEnglishName {
+    final en = nameEn;
+    return en != null && en.isNotEmpty;
+  }
+
+  DrinkSummary copyWith({
+    bool? isFavorite,
+    bool? onMenu,
+    String? menuPrice,
+    bool clearMenuPrice = false,
+  }) {
     return DrinkSummary(
       id: id,
       domain: domain,
@@ -117,27 +129,24 @@ class DrinkSummary {
       flavorTags: flavorTags,
       isFavorite: isFavorite ?? this.isFavorite,
       onMenu: onMenu ?? this.onMenu,
+      menuPrice: clearMenuPrice ? null : (menuPrice ?? this.menuPrice),
     );
   }
 
-  /// 酒单条目：用英文名作主标题。
+  /// 有英文名时用英文作主标题，咖啡与酒同一套。
   String get listTitle {
     final en = nameEn;
-    if (domain == DrinkDomain.alcohol && en != null && en.isNotEmpty) {
-      return en;
-    }
+    if (en != null && en.isNotEmpty) return en;
     return nameZh;
   }
 
   /// 鸡尾酒是否来自 IBA 名册。
   bool get isIba => id.startsWith('drink_iba_');
 
-  /// 酒类副标题用中文名。
+  /// 有英文名时副标题用中文名。
   String get listSubtitle {
     final en = nameEn;
-    if (domain == DrinkDomain.alcohol && en != null && en.isNotEmpty) {
-      return nameZh;
-    }
+    if (en != null && en.isNotEmpty) return nameZh;
     return summary;
   }
 }
@@ -173,6 +182,7 @@ class AppSettings {
     required this.volumeUnit,
     required this.notifyDomainSwitch,
     this.atlasColumns = 2,
+    this.priceCurrency = PriceCurrency.cny,
   });
 
   final ThemePref themeMode;
@@ -182,6 +192,7 @@ class AppSettings {
   final VolumeUnit volumeUnit;
   final bool notifyDomainSwitch;
   final int atlasColumns;
+  final PriceCurrency priceCurrency;
 
   static int normalizeColumns(int? value) => value == 1 ? 1 : 2;
 
@@ -193,6 +204,7 @@ class AppSettings {
     VolumeUnit? volumeUnit,
     bool? notifyDomainSwitch,
     int? atlasColumns,
+    PriceCurrency? priceCurrency,
   }) {
     return AppSettings(
       themeMode: themeMode ?? this.themeMode,
@@ -202,6 +214,7 @@ class AppSettings {
       volumeUnit: volumeUnit ?? this.volumeUnit,
       notifyDomainSwitch: notifyDomainSwitch ?? this.notifyDomainSwitch,
       atlasColumns: atlasColumns ?? this.atlasColumns,
+      priceCurrency: priceCurrency ?? this.priceCurrency,
     );
   }
 }
@@ -218,7 +231,8 @@ class BackupPayload {
   final DateTime exportedAt;
   final AppSettings settings;
   final List<({String drinkId, int createdAt})> favorites;
-  final List<({String drinkId, int sortOrder, int createdAt})> menuItems;
+  final List<({String drinkId, int sortOrder, int createdAt, String? price})>
+  menuItems;
   final List<({String drinkId, int viewedAt})> drinkViews;
 }
 

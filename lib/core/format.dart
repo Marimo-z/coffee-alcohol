@@ -17,7 +17,10 @@ String formatAbv(double? abv) {
   return '${isInt ? abv.toInt() : abv}% vol';
 }
 
-({String title, String subtitle}) greeting({required bool isNight, required DrinkDomain domain}) {
+({String title, String subtitle}) greeting({
+  required bool isNight,
+  required DrinkDomain domain,
+}) {
   if (!isNight && domain == DrinkDomain.coffee) {
     return (title: '早安，来杯手冲。', subtitle: '今日咖');
   }
@@ -31,3 +34,19 @@ String formatAbv(double? abv) {
 }
 
 String twoDigits(int value) => value.toString().padLeft(2, '0');
+
+final _menuPricePattern = RegExp(r'^\d{1,8}(\.\d{0,2})?$');
+
+/// 上架价格输入：空、整数，或最多两位小数。
+bool isMenuPriceInput(String text) =>
+    text.isEmpty || _menuPricePattern.hasMatch(text);
+
+String? normalizeMenuPrice(String? raw) {
+  final text = raw?.trim() ?? '';
+  if (text.isEmpty || !_menuPricePattern.hasMatch(text)) return null;
+  if (text.endsWith('.')) return text.substring(0, text.length - 1);
+  return text;
+}
+
+String formatMenuPrice(String amount, PriceCurrency currency) =>
+    '${currency.symbol}$amount';

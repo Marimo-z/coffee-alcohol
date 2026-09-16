@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
@@ -11,11 +12,12 @@ import '../../core/format.dart';
 import '../../domain/models/models.dart';
 import '../../shared/widgets/ca_widgets.dart';
 
-final drinkDetailProvider = StreamProvider.autoDispose.family<DrinkDetail?, String>((ref, id) {
-  final repo = ref.watch(catalogRepositoryProvider);
-  unawaited(repo.recordView(id));
-  return repo.watchDrinkDetail(id);
-});
+final drinkDetailProvider = StreamProvider.autoDispose
+    .family<DrinkDetail?, String>((ref, id) {
+      final repo = ref.watch(catalogRepositoryProvider);
+      unawaited(repo.recordView(id));
+      return repo.watchDrinkDetail(id);
+    });
 
 // 饮品详情：介绍、风味、配方、步骤。
 class DrinkDetailPage extends ConsumerWidget {
@@ -26,7 +28,9 @@ class DrinkDetailPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(drinkDetailProvider(id));
-    final unit = ref.watch(settingsControllerProvider).value?.volumeUnit ?? VolumeUnit.ml;
+    final unit =
+        ref.watch(settingsControllerProvider).value?.volumeUnit ??
+        VolumeUnit.ml;
     final scheme = Theme.of(context).colorScheme;
     final extras = context.caColors;
 
@@ -53,7 +57,9 @@ class DrinkDetailPage extends ConsumerWidget {
                 actions: [
                   IconButton(
                     onPressed: () async {
-                      await ref.read(userListRepositoryProvider).toggleFavorite(drink.id);
+                      await ref
+                          .read(userListRepositoryProvider)
+                          .toggleFavorite(drink.id);
                     },
                     icon: Icon(
                       drink.isFavorite ? CaIcons.heartFill : CaIcons.heart,
@@ -66,7 +72,9 @@ class DrinkDetailPage extends ConsumerWidget {
                     fit: StackFit.expand,
                     children: [
                       CaDrinkHero(drink: drink),
-                      DecoratedBox(decoration: BoxDecoration(color: extras.heroScrim)),
+                      DecoratedBox(
+                        decoration: BoxDecoration(color: extras.heroScrim),
+                      ),
                     ],
                   ),
                 ),
@@ -75,14 +83,20 @@ class DrinkDetailPage extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(16, 24, 16, 120),
                 sliver: SliverList.list(
                   children: [
-                    if (drink.domain == DrinkDomain.alcohol && drink.nameEn != null) ...[
-                      Text(drink.nameZh, style: Theme.of(context).textTheme.labelSmall),
-                      Text(drink.nameEn!, style: Theme.of(context).textTheme.displaySmall),
-                    ] else ...[
-                      if (drink.nameEn != null)
-                        Text(drink.nameEn!, style: Theme.of(context).textTheme.labelSmall),
-                      Text(drink.nameZh, style: Theme.of(context).textTheme.displaySmall),
-                    ],
+                    if (drink.hasEnglishName) ...[
+                      Text(
+                        drink.nameZh,
+                        style: Theme.of(context).textTheme.labelSmall,
+                      ),
+                      Text(
+                        drink.nameEn!,
+                        style: Theme.of(context).textTheme.displaySmall,
+                      ),
+                    ] else
+                      Text(
+                        drink.nameZh,
+                        style: Theme.of(context).textTheme.displaySmall,
+                      ),
                     const SizedBox(height: 12),
                     Wrap(
                       spacing: 8,
@@ -91,17 +105,24 @@ class DrinkDetailPage extends ConsumerWidget {
                         if (drink.isIba) const Chip(label: Text('IBA')),
                         Chip(label: Text(detail.categoryName)),
                         Chip(label: Text(formatAbv(drink.abvPercent))),
-                        if (detail.baseIngredientName != null) Chip(label: Text(detail.baseIngredientName!)),
+                        if (detail.baseIngredientName != null)
+                          Chip(label: Text(detail.baseIngredientName!)),
                       ],
                     ),
                     const SizedBox(height: 32),
                     const CaSectionTitle('介绍'),
-                    Text(detail.intro, style: Theme.of(context).textTheme.bodyLarge),
+                    Text(
+                      detail.intro,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
                     const SizedBox(height: 32),
                     const CaSectionTitle('风味'),
                     Wrap(
                       spacing: 8,
-                      children: [for (final tag in drink.flavorTags) Chip(label: Text(tag))],
+                      children: [
+                        for (final tag in drink.flavorTags)
+                          Chip(label: Text(tag)),
+                      ],
                     ),
                     if (detail.flavorRadar.isNotEmpty) ...[
                       const SizedBox(height: 16),
@@ -112,7 +133,8 @@ class DrinkDetailPage extends ConsumerWidget {
                             dataSets: [
                               RadarDataSet(
                                 dataEntries: [
-                                  for (final note in detail.flavorRadar) RadarEntry(value: note.value.toDouble()),
+                                  for (final note in detail.flavorRadar)
+                                    RadarEntry(value: note.value.toDouble()),
                                 ],
                                 fillColor: extras.radarFill,
                                 borderColor: scheme.primary,
@@ -120,14 +142,29 @@ class DrinkDetailPage extends ConsumerWidget {
                                 entryRadius: 2,
                               ),
                             ],
-                            radarBackgroundColor: scheme.surface.withValues(alpha: 0),
-                            radarBorderData: BorderSide(color: scheme.outline.withValues(alpha: 0.15)),
-                            tickBorderData: BorderSide(color: scheme.outline.withValues(alpha: 0.15)),
-                            gridBorderData: BorderSide(color: scheme.outline.withValues(alpha: 0.15)),
-                            ticksTextStyle: TextStyle(color: scheme.surface.withValues(alpha: 0), fontSize: 0),
+                            radarBackgroundColor: scheme.surface.withValues(
+                              alpha: 0,
+                            ),
+                            radarBorderData: BorderSide(
+                              color: scheme.outline.withValues(alpha: 0.15),
+                            ),
+                            tickBorderData: BorderSide(
+                              color: scheme.outline.withValues(alpha: 0.15),
+                            ),
+                            gridBorderData: BorderSide(
+                              color: scheme.outline.withValues(alpha: 0.15),
+                            ),
+                            ticksTextStyle: TextStyle(
+                              color: scheme.surface.withValues(alpha: 0),
+                              fontSize: 0,
+                            ),
                             tickCount: 5,
-                            titleTextStyle: Theme.of(context).textTheme.labelSmall,
-                            getTitle: (index, _) => RadarChartTitle(text: detail.flavorRadar[index].label),
+                            titleTextStyle: Theme.of(
+                              context,
+                            ).textTheme.labelSmall,
+                            getTitle: (index, _) => RadarChartTitle(
+                              text: detail.flavorRadar[index].label,
+                            ),
                           ),
                           duration: const Duration(milliseconds: 300),
                         ),
@@ -140,12 +177,24 @@ class DrinkDetailPage extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Row(
                           children: [
-                            Expanded(child: Text(line.name, style: Theme.of(context).textTheme.bodyMedium)),
-                            Text(
-                              formatAmount(line.amountMl, line.amountLabel, unit),
-                              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                fontFeatures: const [FontFeature.tabularFigures()],
+                            Expanded(
+                              child: Text(
+                                line.name,
+                                style: Theme.of(context).textTheme.bodyMedium,
                               ),
+                            ),
+                            Text(
+                              formatAmount(
+                                line.amountMl,
+                                line.amountLabel,
+                                unit,
+                              ),
+                              style: Theme.of(context).textTheme.bodyMedium
+                                  ?.copyWith(
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
                             ),
                           ],
                         ),
@@ -155,18 +204,29 @@ class DrinkDetailPage extends ConsumerWidget {
                     for (var i = 0; i < detail.steps.length; i++) ...[
                       Text(
                         twoDigits(i + 1),
-                        style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          color: scheme.primary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
+                        style: Theme.of(context).textTheme.headlineSmall
+                            ?.copyWith(
+                              color: scheme.primary,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
+                            ),
                       ),
                       const SizedBox(height: 8),
-                      Text(detail.steps[i], style: Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.6)),
+                      Text(
+                        detail.steps[i],
+                        style: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.copyWith(height: 1.6),
+                      ),
                       const SizedBox(height: 24),
                     ],
                     if (detail.tips != null) ...[
                       const CaSectionTitle('技巧'),
-                      Text(detail.tips!, style: Theme.of(context).textTheme.bodyMedium),
+                      Text(
+                        detail.tips!,
+                        style: Theme.of(context).textTheme.bodyMedium,
+                      ),
                     ],
                   ],
                 ),
@@ -181,9 +241,13 @@ class DrinkDetailPage extends ConsumerWidget {
                   Expanded(
                     child: OutlinedButton.icon(
                       onPressed: () async {
-                        await ref.read(userListRepositoryProvider).toggleFavorite(drink.id);
+                        await ref
+                            .read(userListRepositoryProvider)
+                            .toggleFavorite(drink.id);
                       },
-                      icon: Icon(drink.isFavorite ? CaIcons.heartFill : CaIcons.heart),
+                      icon: Icon(
+                        drink.isFavorite ? CaIcons.heartFill : CaIcons.heart,
+                      ),
                       label: Text(drink.isFavorite ? '已收藏' : '收藏'),
                     ),
                   ),
@@ -191,14 +255,48 @@ class DrinkDetailPage extends ConsumerWidget {
                   Expanded(
                     child: FilledButton(
                       onPressed: () async {
-                        await ref.read(userListRepositoryProvider).toggleMenu(drink.id);
+                        if (drink.onMenu) {
+                          await ref
+                              .read(userListRepositoryProvider)
+                              .toggleMenu(drink.id);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text('已从${drink.domain.sheetName}下架'),
+                              ),
+                            );
+                          }
+                          return;
+                        }
+                        final price = await showDialog<String>(
+                          context: context,
+                          builder: (context) => _MenuPriceDialog(
+                            sheetName: drink.domain.sheetName,
+                            currency:
+                                ref
+                                    .read(settingsControllerProvider)
+                                    .value
+                                    ?.priceCurrency ??
+                                PriceCurrency.cny,
+                          ),
+                        );
+                        if (price == null) return;
+                        await ref
+                            .read(userListRepositoryProvider)
+                            .toggleMenu(drink.id, price: price);
                         if (context.mounted) {
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text(drink.onMenu ? '已从${drink.domain.sheetName}下架' : '已加入${drink.domain.sheetName}')),
+                            SnackBar(
+                              content: Text('已加入${drink.domain.sheetName}'),
+                            ),
                           );
                         }
                       },
-                      child: Text(drink.onMenu ? '从${drink.domain.sheetName}下架' : '上架${drink.domain.sheetName}'),
+                      child: Text(
+                        drink.onMenu
+                            ? '从${drink.domain.sheetName}下架'
+                            : '上架${drink.domain.sheetName}',
+                      ),
                     ),
                   ),
                 ],
@@ -207,6 +305,63 @@ class DrinkDetailPage extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _MenuPriceDialog extends StatefulWidget {
+  const _MenuPriceDialog({required this.sheetName, required this.currency});
+
+  final String sheetName;
+  final PriceCurrency currency;
+
+  @override
+  State<_MenuPriceDialog> createState() => _MenuPriceDialogState();
+}
+
+class _MenuPriceDialogState extends State<_MenuPriceDialog> {
+  final _controller = TextEditingController();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: Text('上架${widget.sheetName}'),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [
+          TextInputFormatter.withFunction((oldValue, newValue) {
+            return isMenuPriceInput(newValue.text) ? newValue : oldValue;
+          }),
+        ],
+        decoration: InputDecoration(
+          labelText: '价格（选填）',
+          hintText: '最多两位小数',
+          prefixText: '${widget.currency.symbol} ',
+          counterText: '',
+        ),
+        onSubmitted: (value) =>
+            Navigator.of(context).pop(normalizeMenuPrice(value) ?? ''),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('取消'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(
+            context,
+          ).pop(normalizeMenuPrice(_controller.text) ?? ''),
+          child: const Text('上架'),
+        ),
+      ],
     );
   }
 }

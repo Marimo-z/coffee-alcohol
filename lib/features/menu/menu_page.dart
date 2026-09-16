@@ -9,15 +9,19 @@ import '../../core/format.dart';
 import '../../domain/models/models.dart';
 import '../../shared/widgets/ca_widgets.dart';
 
-final coffeeMenuProvider = StreamProvider.autoDispose<List<DrinkSummary>>((ref) {
+final coffeeMenuProvider = StreamProvider.autoDispose<List<DrinkSummary>>((
+  ref,
+) {
   return ref.watch(userListRepositoryProvider).watchMenu(DrinkDomain.coffee);
 });
 
-final alcoholMenuProvider = StreamProvider.autoDispose<List<DrinkSummary>>((ref) {
+final alcoholMenuProvider = StreamProvider.autoDispose<List<DrinkSummary>>((
+  ref,
+) {
   return ref.watch(userListRepositoryProvider).watchMenu(DrinkDomain.alcohol);
 });
 
-// 菜单：同一页纸质排版，上段咖单、下段酒单，左侧把手拖拽。
+// 菜单：同一页纸质排版，上段咖单、下段酒单，空分组不出现。
 class MenuPage extends ConsumerWidget {
   const MenuPage({super.key});
 
@@ -30,72 +34,77 @@ class MenuPage extends ConsumerWidget {
     }
     if (coffee.hasError || alcohol.hasError) {
       return const Scaffold(
-        body: SafeArea(child: CaEmpty(icon: CaIcons.warning, message: '菜单读不出来')),
+        body: SafeArea(
+          child: CaEmpty(icon: CaIcons.warning, message: '菜单读不出来'),
+        ),
       );
     }
     final coffeeItems = coffee.value ?? const <DrinkSummary>[];
     final alcoholItems = alcohol.value ?? const <DrinkSummary>[];
+    final currency =
+        ref.watch(settingsControllerProvider).value?.priceCurrency ??
+        PriceCurrency.cny;
     if (coffeeItems.isEmpty && alcoholItems.isEmpty) {
       return Scaffold(
         body: SafeArea(
           child: CaEmpty(
-          illustrationAsset: 'assets/illustrations/empty_menu.svg',
-          icon: CaIcons.emptyMenu,
-          message: '菜单还是空白。去图鉴上架一杯。',
-          actionLabel: '去图鉴',
-          onAction: () => GoRouter.of(context).go('/atlas'),
-        ),
+            illustrationAsset: 'assets/illustrations/empty_menu.svg',
+            icon: CaIcons.emptyMenu,
+            message: '菜单还是空白。去图鉴上架一杯。',
+            actionLabel: '去图鉴',
+            onAction: () => GoRouter.of(context).go('/atlas'),
+          ),
         ),
       );
     }
     return Scaffold(
       body: SafeArea(
         child: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 32, 24, 8),
-              child: Text(
-                '日咖夜酒',
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.displaySmall,
-              ),
-            ),
-          ),
-          const SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(24, 24, 24, 8),
-              child: CaSectionTitle('咖单'),
-            ),
-          ),
-          if (coffeeItems.isEmpty)
+          slivers: [
             SliverToBoxAdapter(
-              child: _SectionEmpty(
-                message: DrinkDomain.coffee.emptySheetMessage,
-                onAction: () => GoRouter.of(context).go('/atlas'),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 32, 24, 8),
+                child: Text(
+                  '日咖夜酒',
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.displaySmall,
+                ),
               ),
-            )
-          else
-            _menuSliver(context, ref, DrinkDomain.coffee, coffeeItems),
-          const SliverToBoxAdapter(
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(24, 24, 24, 8),
-              child: CaSectionTitle('酒单'),
             ),
-          ),
-          if (alcoholItems.length >= 3)
-            SliverToBoxAdapter(child: _AbvStrip(items: alcoholItems)),
-          if (alcoholItems.isEmpty)
-            SliverToBoxAdapter(
-              child: _SectionEmpty(
-                message: DrinkDomain.alcohol.emptySheetMessage,
-                onAction: () => GoRouter.of(context).go('/atlas'),
+            if (coffeeItems.isNotEmpty) ...[
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(24, 24, 24, 8),
+                  child: CaSectionTitle('咖单'),
+                ),
               ),
-            )
-          else
-            _menuSliver(context, ref, DrinkDomain.alcohol, alcoholItems),
-          const SliverToBoxAdapter(child: SizedBox(height: 32)),
-        ],
+              _menuSliver(
+                context,
+                ref,
+                DrinkDomain.coffee,
+                coffeeItems,
+                currency,
+              ),
+            ],
+            if (alcoholItems.isNotEmpty) ...[
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(24, 24, 24, 8),
+                  child: CaSectionTitle('酒单'),
+                ),
+              ),
+              if (alcoholItems.length >= 3)
+                SliverToBoxAdapter(child: _AbvStrip(items: alcoholItems)),
+              _menuSliver(
+                context,
+                ref,
+                DrinkDomain.alcohol,
+                alcoholItems,
+                currency,
+              ),
+            ],
+            const SliverToBoxAdapter(child: SizedBox(height: 32)),
+          ],
         ),
       ),
     );
@@ -106,6 +115,7 @@ class MenuPage extends ConsumerWidget {
     WidgetRef ref,
     DrinkDomain domain,
     List<DrinkSummary> items,
+    PriceCurrency currency,
   ) {
     return SliverReorderableList(
       itemCount: items.length,
@@ -113,7 +123,9 @@ class MenuPage extends ConsumerWidget {
         final next = [...items];
         final item = next.removeAt(oldIndex);
         next.insert(newIndex, item);
-        await ref.read(userListRepositoryProvider).reorderMenu(domain, next.map((e) => e.id).toList());
+        await ref
+            .read(userListRepositoryProvider)
+            .reorderMenu(domain, next.map((e) => e.id).toList());
       },
       itemBuilder: (context, index) {
         final drink = items[index];
@@ -121,44 +133,28 @@ class MenuPage extends ConsumerWidget {
           key: ValueKey(drink.id),
           index: index,
           enabled: false,
-          child: _MenuLine(index: index, drink: drink),
+          child: _MenuLine(index: index, drink: drink, currency: currency),
         );
       },
     );
   }
 }
 
-class _SectionEmpty extends StatelessWidget {
-  const _SectionEmpty({required this.message, required this.onAction});
-
-  final String message;
-  final VoidCallback onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(message, style: Theme.of(context).textTheme.bodyMedium),
-          TextButton(onPressed: onAction, child: const Text('去图鉴')),
-        ],
-      ),
-    );
-  }
-}
-
 class _MenuLine extends StatelessWidget {
-  const _MenuLine({required this.index, required this.drink});
+  const _MenuLine({
+    required this.index,
+    required this.drink,
+    required this.currency,
+  });
 
   final int index;
   final DrinkSummary drink;
+  final PriceCurrency currency;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final right = drink.domain == DrinkDomain.alcohol ? formatAbv(drink.abvPercent) : '';
+    final price = drink.menuPrice?.trim();
     return Material(
       type: MaterialType.transparency,
       child: Padding(
@@ -178,24 +174,22 @@ class _MenuLine extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(0, 14, 16, 14),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Flexible(
-                        child: Text(
-                          drink.listTitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleMedium,
+                      Expanded(
+                        child: _NameAndLeaders(
+                          title: drink.listTitle,
+                          subtitle: drink.hasEnglishName
+                              ? drink.listSubtitle
+                              : null,
+                          color: scheme.outline,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: _LeaderDots(color: scheme.outline),
-                      ),
-                      if (right.isNotEmpty) ...[
+                      if (price != null && price.isNotEmpty) ...[
                         const SizedBox(width: 8),
                         Text(
-                          right,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+                          formatMenuPrice(price, currency),
+                          style: Theme.of(context).textTheme.titleMedium,
                         ),
                       ],
                     ],
@@ -206,6 +200,61 @@ class _MenuLine extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _NameAndLeaders extends StatelessWidget {
+  const _NameAndLeaders({
+    required this.title,
+    required this.color,
+    this.subtitle,
+  });
+
+  final String title;
+  final String? subtitle;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return Row(
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: (constraints.maxWidth - 32).clamp(
+                  0,
+                  constraints.maxWidth,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.labelSmall,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(child: _LeaderDots(color: color)),
+          ],
+        );
+      },
     );
   }
 }
@@ -235,6 +284,7 @@ class _DotsPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (size.width <= 0) return;
     final paint = Paint()
       ..color = color
       ..strokeWidth = 1.2
@@ -249,7 +299,8 @@ class _DotsPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _DotsPainter oldDelegate) => oldDelegate.color != color;
+  bool shouldRepaint(covariant _DotsPainter oldDelegate) =>
+      oldDelegate.color != color;
 }
 
 class _AbvStrip extends StatelessWidget {
@@ -269,16 +320,23 @@ class _AbvStrip extends StatelessWidget {
         child: BarChart(
           BarChartData(
             titlesData: FlTitlesData(
-              topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-              leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+              topTitles: const AxisTitles(
+                sideTitles: SideTitles(showTitles: false),
+              ),
+              rightTitles: const AxisTitles(
+                sideTitles: SideTitles(showTitles: false),
+              ),
+              leftTitles: const AxisTitles(
+                sideTitles: SideTitles(showTitles: false),
+              ),
               bottomTitles: AxisTitles(
                 sideTitles: SideTitles(
                   showTitles: true,
                   reservedSize: 28,
                   getTitlesWidget: (value, meta) {
                     final i = value.toInt();
-                    if (i < 0 || i >= abvItems.length) return const SizedBox.shrink();
+                    if (i < 0 || i >= abvItems.length)
+                      return const SizedBox.shrink();
                     return SizedBox(
                       width: 48,
                       child: Text(

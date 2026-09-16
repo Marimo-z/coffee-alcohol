@@ -9,6 +9,23 @@ enum VolumeUnit { ml, oz }
 
 enum IngredientKind { spirit, bean }
 
+/// 菜单价格货币，存储 ISO 代码。
+enum PriceCurrency {
+  cny,
+  usd,
+  eur,
+  gbp,
+  jpy,
+  hkd,
+  twd,
+  krw,
+  sgd,
+  aud,
+  cad,
+  chf,
+  thb,
+}
+
 extension DrinkDomainX on DrinkDomain {
   String get storage => name;
 
@@ -57,4 +74,49 @@ extension VolumeUnitX on VolumeUnit {
 
   static VolumeUnit fromStorage(String value) =>
       value == 'oz' ? VolumeUnit.oz : VolumeUnit.ml;
+}
+
+extension PriceCurrencyX on PriceCurrency {
+  String get storage => name;
+
+  String get symbol => switch (this) {
+    PriceCurrency.cny => '¥',
+    PriceCurrency.usd => '\$',
+    PriceCurrency.eur => '€',
+    PriceCurrency.gbp => '£',
+    PriceCurrency.jpy => '¥',
+    PriceCurrency.hkd => 'HK\$',
+    PriceCurrency.twd => 'NT\$',
+    PriceCurrency.krw => '₩',
+    PriceCurrency.sgd => 'S\$',
+    PriceCurrency.aud => 'A\$',
+    PriceCurrency.cad => 'C\$',
+    PriceCurrency.chf => 'CHF',
+    PriceCurrency.thb => '฿',
+  };
+
+  String get label => switch (this) {
+    PriceCurrency.cny => '人民币',
+    PriceCurrency.usd => '美元',
+    PriceCurrency.eur => '欧元',
+    PriceCurrency.gbp => '英镑',
+    PriceCurrency.jpy => '日元',
+    PriceCurrency.hkd => '港元',
+    PriceCurrency.twd => '新台币',
+    PriceCurrency.krw => '韩元',
+    PriceCurrency.sgd => '新加坡元',
+    PriceCurrency.aud => '澳元',
+    PriceCurrency.cad => '加元',
+    PriceCurrency.chf => '瑞士法郎',
+    PriceCurrency.thb => '泰铢',
+  };
+
+  String get menuLabel => '$symbol  $label';
+
+  static PriceCurrency fromStorage(String? value) {
+    for (final item in PriceCurrency.values) {
+      if (item.storage == value) return item;
+    }
+    return PriceCurrency.cny;
+  }
 }

@@ -9,9 +9,13 @@ import '../../domain/models/models.dart';
 import '../../domain/time_of_day_policy.dart';
 import '../../shared/widgets/ca_widgets.dart';
 
-final favoritesFilterProvider = StateProvider.autoDispose<DrinkDomain?>((ref) => null);
+final favoritesFilterProvider = StateProvider.autoDispose<DrinkDomain?>(
+  (ref) => null,
+);
 
-final favoritesListProvider = StreamProvider.autoDispose<List<DrinkSummary>>((ref) {
+final favoritesListProvider = StreamProvider.autoDispose<List<DrinkSummary>>((
+  ref,
+) {
   final filter = ref.watch(favoritesFilterProvider);
   return ref.watch(userListRepositoryProvider).watchFavorites(domain: filter);
 });
@@ -24,44 +28,57 @@ class FavoritesPage extends ConsumerWidget {
     final filter = ref.watch(favoritesFilterProvider);
     final list = ref.watch(favoritesListProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('收藏')),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-            child: SegmentedButton<DrinkDomain?>(
-              segments: const [
-                ButtonSegment(value: null, label: Text('全部')),
-                ButtonSegment(value: DrinkDomain.coffee, label: Text('咖啡')),
-                ButtonSegment(value: DrinkDomain.alcohol, label: Text('酒')),
-              ],
-              selected: {filter},
-              onSelectionChanged: (value) => ref.read(favoritesFilterProvider.notifier).state = value.first,
-              emptySelectionAllowed: false,
+      body: SafeArea(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+              child: SegmentedButton<DrinkDomain?>(
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(value: null, label: Text('All')),
+                  ButtonSegment(
+                    value: DrinkDomain.coffee,
+                    label: Text('Coffee'),
+                  ),
+                  ButtonSegment(
+                    value: DrinkDomain.alcohol,
+                    label: Text('Alcohol'),
+                  ),
+                ],
+                selected: {filter},
+                onSelectionChanged: (value) =>
+                    ref.read(favoritesFilterProvider.notifier).state =
+                        value.first,
+                emptySelectionAllowed: false,
+              ),
             ),
-          ),
-          Expanded(
-            child: list.when(
-              loading: () => const CaSkeletonList(),
-              error: (_, _) => const CaEmpty(icon: CaIcons.warning, message: '收藏加载失败'),
-              data: (items) {
-                if (items.isEmpty) {
-                  return CaEmpty(
-                    illustrationAsset: 'assets/illustrations/empty_favorites.svg',
-                    icon: CaIcons.emptyFavorites,
-                    message: '还没有收藏。去图鉴里点一颗心。',
-                    actionLabel: '去图鉴',
-                    onAction: () => GoRouter.of(context).go('/atlas'),
+            Expanded(
+              child: list.when(
+                loading: () => const CaSkeletonList(),
+                error: (_, _) =>
+                    const CaEmpty(icon: CaIcons.warning, message: '收藏加载失败'),
+                data: (items) {
+                  if (items.isEmpty) {
+                    return CaEmpty(
+                      illustrationAsset:
+                          'assets/illustrations/empty_favorites.svg',
+                      icon: CaIcons.emptyFavorites,
+                      message: '还没有收藏。去图鉴里点一颗心。',
+                      actionLabel: '去图鉴',
+                      onAction: () => GoRouter.of(context).go('/atlas'),
+                    );
+                  }
+                  return ListView.builder(
+                    itemCount: items.length,
+                    itemBuilder: (context, index) =>
+                        CaDrinkTile(drink: items[index]),
                   );
-                }
-                return ListView.builder(
-                  itemCount: items.length,
-                  itemBuilder: (context, index) => CaDrinkTile(drink: items[index]),
-                );
-              },
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -80,7 +97,8 @@ class AppearancePage extends ConsumerWidget {
       appBar: AppBar(title: const Text('外观与格式')),
       body: async.when(
         loading: () => const CaSkeletonList(),
-        error: (_, _) => const CaEmpty(icon: CaIcons.warning, message: '设置读不出来'),
+        error: (_, _) =>
+            const CaEmpty(icon: CaIcons.warning, message: '设置读不出来'),
         data: (settings) {
           final banner =
               '现在是${night ? '夜晚' : '白天'} · ${domain.label}板块 · ${themeMode == ThemeMode.dark ? '暗色' : '明亮'}外观';
@@ -99,11 +117,16 @@ class AppearancePage extends ConsumerWidget {
                 segments: const [
                   ButtonSegment(value: ThemePref.light, label: Text('明亮')),
                   ButtonSegment(value: ThemePref.dark, label: Text('暗色')),
-                  ButtonSegment(value: ThemePref.followTime, label: Text('跟随时间')),
+                  ButtonSegment(
+                    value: ThemePref.followTime,
+                    label: Text('跟随时间'),
+                  ),
                 ],
                 selected: {settings.themeMode},
                 onSelectionChanged: (value) {
-                  ref.read(settingsControllerProvider.notifier).saveSettings(settings.copyWith(themeMode: value.first));
+                  ref
+                      .read(settingsControllerProvider.notifier)
+                      .saveSettings(settings.copyWith(themeMode: value.first));
                 },
               ),
               const SizedBox(height: 24),
@@ -112,11 +135,16 @@ class AppearancePage extends ConsumerWidget {
                 segments: const [
                   ButtonSegment(value: DomainPref.coffee, label: Text('咖啡')),
                   ButtonSegment(value: DomainPref.alcohol, label: Text('酒')),
-                  ButtonSegment(value: DomainPref.followTime, label: Text('跟随时间')),
+                  ButtonSegment(
+                    value: DomainPref.followTime,
+                    label: Text('跟随时间'),
+                  ),
                 ],
                 selected: {settings.domainMode},
                 onSelectionChanged: (value) {
-                  ref.read(settingsControllerProvider.notifier).saveSettings(settings.copyWith(domainMode: value.first));
+                  ref
+                      .read(settingsControllerProvider.notifier)
+                      .saveSettings(settings.copyWith(domainMode: value.first));
                 },
               ),
               const SizedBox(height: 24),
@@ -139,9 +167,11 @@ class AppearancePage extends ConsumerWidget {
                     }
                     return;
                   }
-                  await ref.read(settingsControllerProvider.notifier).saveSettings(
-                    settings.copyWith(dayStartMinutes: minutes),
-                  );
+                  await ref
+                      .read(settingsControllerProvider.notifier)
+                      .saveSettings(
+                        settings.copyWith(dayStartMinutes: minutes),
+                      );
                 },
               ),
               ListTile(
@@ -162,9 +192,11 @@ class AppearancePage extends ConsumerWidget {
                     }
                     return;
                   }
-                  await ref.read(settingsControllerProvider.notifier).saveSettings(
-                    settings.copyWith(nightStartMinutes: minutes),
-                  );
+                  await ref
+                      .read(settingsControllerProvider.notifier)
+                      .saveSettings(
+                        settings.copyWith(nightStartMinutes: minutes),
+                      );
                 },
               ),
               Text(
@@ -180,8 +212,33 @@ class AppearancePage extends ConsumerWidget {
                 ],
                 selected: {settings.volumeUnit},
                 onSelectionChanged: (value) {
-                  ref.read(settingsControllerProvider.notifier).saveSettings(settings.copyWith(volumeUnit: value.first));
+                  ref
+                      .read(settingsControllerProvider.notifier)
+                      .saveSettings(settings.copyWith(volumeUnit: value.first));
                 },
+              ),
+              const SizedBox(height: 16),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('价格单位'),
+                trailing: DropdownButton<PriceCurrency>(
+                  value: settings.priceCurrency,
+                  isDense: true,
+                  underline: const SizedBox.shrink(),
+                  items: [
+                    for (final item in PriceCurrency.values)
+                      DropdownMenuItem(
+                        value: item,
+                        child: Text(item.menuLabel),
+                      ),
+                  ],
+                  onChanged: (value) {
+                    if (value == null) return;
+                    ref
+                        .read(settingsControllerProvider.notifier)
+                        .saveSettings(settings.copyWith(priceCurrency: value));
+                  },
+                ),
               ),
               const SizedBox(height: 24),
               const CaSectionTitle('提醒'),
@@ -190,9 +247,11 @@ class AppearancePage extends ConsumerWidget {
                 subtitle: const Text('默认关闭，仅本机提醒'),
                 value: settings.notifyDomainSwitch,
                 onChanged: (value) {
-                  ref.read(settingsControllerProvider.notifier).saveSettings(
-                    settings.copyWith(notifyDomainSwitch: value),
-                  );
+                  ref
+                      .read(settingsControllerProvider.notifier)
+                      .saveSettings(
+                        settings.copyWith(notifyDomainSwitch: value),
+                      );
                 },
               ),
             ],

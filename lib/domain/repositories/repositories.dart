@@ -52,7 +52,7 @@ abstract class UserListRepository {
 
   Future<void> toggleFavorite(String drinkId);
 
-  Future<void> toggleMenu(String drinkId);
+  Future<void> toggleMenu(String drinkId, {String? price});
 
   Future<void> reorderMenu(DrinkDomain domain, List<String> drinkIds);
 }

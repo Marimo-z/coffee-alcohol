@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:drift/drift.dart';
+
 import '../../core/constants.dart';
 import '../../domain/models/models.dart';
 import '../../domain/repositories/repositories.dart';
@@ -21,11 +23,17 @@ class DriftBackupRepository implements BackupRepository {
       exportedAt: DateTime.now(),
       settings: settings,
       favorites: [
-        for (final row in favorites) (drinkId: row.drinkId, createdAt: row.createdAt),
+        for (final row in favorites)
+          (drinkId: row.drinkId, createdAt: row.createdAt),
       ],
       menuItems: [
         for (final row in menu)
-          (drinkId: row.drinkId, sortOrder: row.sortOrder, createdAt: row.createdAt),
+          (
+            drinkId: row.drinkId,
+            sortOrder: row.sortOrder,
+            createdAt: row.createdAt,
+            price: row.price,
+          ),
       ],
       drinkViews: [
         for (final row in views) (drinkId: row.drinkId, viewedAt: row.viewedAt),
@@ -42,7 +50,9 @@ class DriftBackupRepository implements BackupRepository {
       await _db.delete(_db.menuItems).go();
       await _db.delete(_db.drinkViews).go();
       for (final item in payload.favorites) {
-        final exists = await (_db.select(_db.drinks)..where((t) => t.id.equals(item.drinkId))).getSingleOrNull();
+        final exists = await (_db.select(
+          _db.drinks,
+        )..where((t) => t.id.equals(item.drinkId))).getSingleOrNull();
         if (exists == null) {
           ignored++;
           continue;
@@ -50,11 +60,16 @@ class DriftBackupRepository implements BackupRepository {
         await _db
             .into(_db.favorites)
             .insert(
-              FavoritesCompanion.insert(drinkId: item.drinkId, createdAt: item.createdAt),
+              FavoritesCompanion.insert(
+                drinkId: item.drinkId,
+                createdAt: item.createdAt,
+              ),
             );
       }
       for (final item in payload.menuItems) {
-        final exists = await (_db.select(_db.drinks)..where((t) => t.id.equals(item.drinkId))).getSingleOrNull();
+        final exists = await (_db.select(
+          _db.drinks,
+        )..where((t) => t.id.equals(item.drinkId))).getSingleOrNull();
         if (exists == null) {
           ignored++;
           continue;
@@ -67,11 +82,14 @@ class DriftBackupRepository implements BackupRepository {
                 domain: exists.domain,
                 sortOrder: item.sortOrder,
                 createdAt: item.createdAt,
+                price: Value(item.price),
               ),
             );
       }
       for (final item in payload.drinkViews) {
-        final exists = await (_db.select(_db.drinks)..where((t) => t.id.equals(item.drinkId))).getSingleOrNull();
+        final exists = await (_db.select(
+          _db.drinks,
+        )..where((t) => t.id.equals(item.drinkId))).getSingleOrNull();
         if (exists == null) {
           ignored++;
           continue;
@@ -79,7 +97,10 @@ class DriftBackupRepository implements BackupRepository {
         await _db
             .into(_db.drinkViews)
             .insert(
-              DrinkViewsCompanion.insert(drinkId: item.drinkId, viewedAt: item.viewedAt),
+              DrinkViewsCompanion.insert(
+                drinkId: item.drinkId,
+                viewedAt: item.viewedAt,
+              ),
             );
       }
     });
@@ -99,7 +120,10 @@ Map<String, dynamic> backupToJson(BackupPayload payload) {
       'nightStartMinutes': payload.settings.nightStartMinutes,
       'volumeUnit': payload.settings.volumeUnit.storage,
       'notifyDomainSwitch': payload.settings.notifyDomainSwitch,
-      'atlasColumns': AppSettings.normalizeColumns(payload.settings.atlasColumns),
+      'atlasColumns': AppSettings.normalizeColumns(
+        payload.settings.atlasColumns,
+      ),
+      'priceCurrency': payload.settings.priceCurrency.storage,
     },
     'favorites': [
       for (final item in payload.favorites)
@@ -111,6 +135,7 @@ Map<String, dynamic> backupToJson(BackupPayload payload) {
           'drinkId': item.drinkId,
           'sortOrder': item.sortOrder,
           'createdAt': item.createdAt,
+          if (item.price != null) 'price': item.price,
         },
     ],
     'drinkViews': [
@@ -138,22 +163,37 @@ BackupPayload backupFromJson(Map<String, dynamic> json) {
       nightStartMinutes: settings['nightStartMinutes'] as int,
       volumeUnit: VolumeUnitX.fromStorage(settings['volumeUnit'] as String),
       notifyDomainSwitch: settings['notifyDomainSwitch'] as bool? ?? false,
-      atlasColumns: AppSettings.normalizeColumns(settings['atlasColumns'] as int?),
+      atlasColumns: AppSettings.normalizeColumns(
+        settings['atlasColumns'] as int?,
+      ),
+      priceCurrency: PriceCurrencyX.fromStorage(
+        settings['priceCurrency'] as String?,
+      ),
     ),
     favorites: [
-      for (final item in (json['favorites'] as List? ?? const []).cast<Map<String, dynamic>>())
-        (drinkId: item['drinkId'] as String, createdAt: item['createdAt'] as int),
+      for (final item
+          in (json['favorites'] as List? ?? const [])
+              .cast<Map<String, dynamic>>())
+        (
+          drinkId: item['drinkId'] as String,
+          createdAt: item['createdAt'] as int,
+        ),
     ],
     menuItems: [
-      for (final item in (json['menuItems'] as List? ?? const []).cast<Map<String, dynamic>>())
+      for (final item
+          in (json['menuItems'] as List? ?? const [])
+              .cast<Map<String, dynamic>>())
         (
           drinkId: item['drinkId'] as String,
           sortOrder: item['sortOrder'] as int,
           createdAt: item['createdAt'] as int,
+          price: item['price'] as String?,
         ),
     ],
     drinkViews: [
-      for (final item in (json['drinkViews'] as List? ?? const []).cast<Map<String, dynamic>>())
+      for (final item
+          in (json['drinkViews'] as List? ?? const [])
+              .cast<Map<String, dynamic>>())
         (drinkId: item['drinkId'] as String, viewedAt: item['viewedAt'] as int),
     ],
   );

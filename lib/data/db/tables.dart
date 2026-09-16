@@ -94,6 +94,7 @@ class MenuItems extends Table {
   TextColumn get domain => text()();
   IntColumn get sortOrder => integer()();
   IntColumn get createdAt => integer()();
+  TextColumn get price => text().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {drinkId};
@@ -116,6 +117,7 @@ class AppSettingsRows extends Table {
   TextColumn get volumeUnit => text()();
   IntColumn get notifyDomainSwitch => integer()();
   IntColumn get atlasColumns => integer().withDefault(const Constant(2))();
+  TextColumn get priceCurrency => text().withDefault(const Constant('cny'))();
 
   @override
   String get tableName => 'app_settings';

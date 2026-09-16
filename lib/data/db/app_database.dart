@@ -31,7 +31,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'ca_app'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -55,11 +55,21 @@ CREATE VIRTUAL TABLE IF NOT EXISTS drinks_fts USING fts5(
           'ALTER TABLE app_settings ADD COLUMN atlas_columns INTEGER NOT NULL DEFAULT 2',
         );
       }
+      if (from < 3) {
+        await customStatement('ALTER TABLE menu_items ADD COLUMN price TEXT');
+      }
+      if (from < 4) {
+        await customStatement(
+          "ALTER TABLE app_settings ADD COLUMN price_currency TEXT NOT NULL DEFAULT 'cny'",
+        );
+      }
     },
   );
 
   Future<void> ensureDefaults() async {
-    final settings = await (select(appSettingsRows)..where((t) => t.id.equals(1))).getSingleOrNull();
+    final settings = await (select(
+      appSettingsRows,
+    )..where((t) => t.id.equals(1))).getSingleOrNull();
     if (settings == null) {
       await into(appSettingsRows).insert(
         AppSettingsRowsCompanion.insert(
@@ -71,19 +81,24 @@ CREATE VIRTUAL TABLE IF NOT EXISTS drinks_fts USING fts5(
           volumeUnit: VolumeUnit.ml.storage,
           notifyDomainSwitch: 0,
           atlasColumns: const Value(2),
+          priceCurrency: const Value('cny'),
         ),
       );
     }
   }
 
   Future<int> currentCatalogVersion() async {
-    final row = await (select(seedMeta)..where((t) => t.id.equals(1))).getSingleOrNull();
+    final row = await (select(
+      seedMeta,
+    )..where((t) => t.id.equals(1))).getSingleOrNull();
     return row?.catalogVersion ?? 0;
   }
 
   Future<void> rebuildFts() async {
     await customStatement('DELETE FROM drinks_fts');
-    final rows = await (select(drinks)..where((t) => t.retired.equals(0))).get();
+    final rows = await (select(
+      drinks,
+    )..where((t) => t.retired.equals(0))).get();
     for (final row in rows) {
       await customStatement(
         'INSERT INTO drinks_fts(drink_id, name_zh, name_en, summary, intro, flavor_tags) VALUES (?, ?, ?, ?, ?, ?)',
@@ -172,6 +187,7 @@ DrinkSummary drinkToSummary(
   Drink row, {
   bool isFavorite = false,
   bool onMenu = false,
+  String? menuPrice,
 }) {
   return DrinkSummary(
     id: row.id,
@@ -186,5 +202,6 @@ DrinkSummary drinkToSummary(
     flavorTags: decodeStringList(row.flavorTags),
     isFavorite: isFavorite,
     onMenu: onMenu,
+    menuPrice: menuPrice,
   );
 }

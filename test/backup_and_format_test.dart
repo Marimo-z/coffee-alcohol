@@ -21,16 +21,21 @@ void main() {
         volumeUnit: VolumeUnit.oz,
         notifyDomainSwitch: false,
         atlasColumns: 1,
+        priceCurrency: PriceCurrency.usd,
       ),
       favorites: [(drinkId: 'drink_negroni', createdAt: 1)],
-      menuItems: [(drinkId: 'drink_americano', sortOrder: 0, createdAt: 2)],
+      menuItems: [
+        (drinkId: 'drink_americano', sortOrder: 0, createdAt: 2, price: '28'),
+      ],
       drinkViews: [(drinkId: 'drink_americano', viewedAt: 3)],
     );
     final parsed = backupFromJson(backupToJson(payload));
     expect(parsed.settings.themeMode, ThemePref.dark);
     expect(parsed.settings.atlasColumns, 1);
+    expect(parsed.settings.priceCurrency, PriceCurrency.usd);
     expect(parsed.favorites.single.drinkId, 'drink_negroni');
     expect(parsed.menuItems.single.drinkId, 'drink_americano');
+    expect(parsed.menuItems.single.price, '28');
   });
 
   test('过高备份版本被拒绝', () {
@@ -61,5 +66,50 @@ void main() {
   test('白天锁定酒板块时副句不叫菜单总称', () {
     final greet = greeting(isNight: false, domain: DrinkDomain.alcohol);
     expect(greet.subtitle, '白日酒');
+  });
+
+  test('咖啡与酒都用英文主标题、中文副标题', () {
+    const coffee = DrinkSummary(
+      id: 'drink_espresso',
+      domain: DrinkDomain.coffee,
+      categoryId: 'cat_espresso',
+      nameZh: '浓缩咖啡',
+      nameEn: 'Espresso',
+      summary: '短而浓',
+      featured: false,
+      flavorTags: [],
+    );
+    const cocktail = DrinkSummary(
+      id: 'drink_iba_negroni',
+      domain: DrinkDomain.alcohol,
+      categoryId: 'cat_unforgettables',
+      nameZh: '内格罗尼',
+      nameEn: 'Negroni',
+      summary: '苦而均衡',
+      featured: false,
+      flavorTags: [],
+    );
+    expect(coffee.listTitle, 'Espresso');
+    expect(coffee.listSubtitle, '浓缩咖啡');
+    expect(cocktail.listTitle, 'Negroni');
+    expect(cocktail.listSubtitle, '内格罗尼');
+  });
+
+  test('上架价格只允许数字且最多两位小数', () {
+    expect(isMenuPriceInput(''), isTrue);
+    expect(isMenuPriceInput('28'), isTrue);
+    expect(isMenuPriceInput('28.'), isTrue);
+    expect(isMenuPriceInput('28.5'), isTrue);
+    expect(isMenuPriceInput('28.50'), isTrue);
+    expect(isMenuPriceInput('28.501'), isFalse);
+    expect(isMenuPriceInput('12.3.4'), isFalse);
+    expect(isMenuPriceInput('-1'), isFalse);
+    expect(isMenuPriceInput('abc'), isFalse);
+    expect(normalizeMenuPrice('28.'), '28');
+    expect(normalizeMenuPrice(' 28.50 '), '28.50');
+    expect(normalizeMenuPrice(''), isNull);
+    expect(normalizeMenuPrice('abc'), isNull);
+    expect(formatMenuPrice('28', PriceCurrency.cny), '¥28');
+    expect(formatMenuPrice('28', PriceCurrency.usd), r'$28');
   });
 }
