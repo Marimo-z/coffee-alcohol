@@ -12,11 +12,11 @@ import '../features/favorites/favorites_page.dart';
 import '../features/home/home_page.dart';
 import '../features/menu/menu_page.dart';
 import '../features/search/search_page.dart';
-import '../features/settings/about_page.dart';
 import '../features/settings/appearance_page.dart';
 import '../features/settings/backup_page.dart';
 import '../features/settings/changelog_page.dart';
 import '../features/settings/privacy_policy_page.dart';
+import '../features/settings/tip_support_page.dart';
 import '../features/custom/custom_drink_form_page.dart';
 import '../features/custom/custom_drinks_page.dart';
 
@@ -39,6 +39,14 @@ final caRouter = GoRouter(
             GoRoute(
               path: '/atlas',
               builder: (context, state) => const AtlasPage(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/bar',
+              builder: (context, state) => const BarPage(),
             ),
           ],
         ),
@@ -88,11 +96,6 @@ final caRouter = GoRouter(
       parentNavigatorKey: _rootKey,
       builder: (context, state) =>
           CategoryFormPage(categoryId: state.pathParameters['id']),
-    ),
-    GoRoute(
-      path: '/bar',
-      parentNavigatorKey: _rootKey,
-      builder: (context, state) => const BarPage(),
     ),
     GoRoute(
       path: '/bar/new',
@@ -154,9 +157,9 @@ final caRouter = GoRouter(
       builder: (context, state) => const PrivacyPolicyPage(),
     ),
     GoRoute(
-      path: '/me/about',
+      path: '/me/tip',
       parentNavigatorKey: _rootKey,
-      builder: (context, state) => const AboutPage(),
+      builder: (context, state) => const TipSupportPage(),
     ),
   ],
 );

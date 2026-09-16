@@ -2,9 +2,10 @@
 abstract final class CaConstants {
   static const appName = '日咖夜酒';
   static const appShort = 'C&A';
-  static const appVersion = '0.1.0';
-  static const githubOwner = '';
-  static const githubRepo = '';
+  static const appVersion = '1.0.0';
+  static const githubOwner = 'Marimo-z';
+  static const githubRepo = 'coffee-alcohol-releases';
+  static const siteUrl = 'https://ca.marimo.top/';
   static const backupFormat = 'ca-backup';
   static const backupFormatVersion = 2;
   static const defaultDayStartMinutes = 7 * 60;
@@ -17,6 +18,6 @@ abstract final class CaConstants {
   static const userDrinkIdPrefix = 'drink_user_';
   static const userCategoryIdPrefix = 'cat_user_';
   static const userIngredientIdPrefix = 'ing_user_';
-  static const alipayPayeeUid = '';
+  static const alipayPayeeUid = '2088032318835205';
   static const alipayTipMemo = '日咖夜酒';
 }

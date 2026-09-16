@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../app/theme/ca_icons.dart';
 
-/// 四 Tab 壳，切换时保留各栈。
+/// 五 Tab：图鉴 / 吧台 / 菜单 / 收藏 / 主页。
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell});
 
@@ -26,6 +26,11 @@ class AppShell extends StatelessWidget {
             icon: Icon(CaIcons.atlas),
             selectedIcon: Icon(CaIcons.atlasFill),
             label: '图鉴',
+          ),
+          NavigationDestination(
+            icon: Icon(CaIcons.bar),
+            selectedIcon: Icon(CaIcons.barFill),
+            label: '吧台',
           ),
           NavigationDestination(
             icon: Icon(CaIcons.menu),

@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import '../../app/theme/ca_icons.dart';
 import '../../core/tip/alipay_tip.dart';
 
-/// 关于页打赏；未配置支付宝 UID 时只留文案。
+/// 打赏卡片；未配置支付宝 UID 时只留文案。
 class TipSupportCard extends StatefulWidget {
   const TipSupportCard({super.key});
 
@@ -83,7 +83,7 @@ class _TipSupportCardState extends State<TipSupportCard> {
             const SizedBox(height: 8),
             Text(
               AlipayTip.isConfigured
-                  ? '如果愿意支持开发，可跳转支付宝。不经过自有服务器。'
+                  ? '如果愿意支持开发，可跳转支付宝。'
                   : '感谢你使用日咖夜酒。支付宝打赏稍后开通。',
               style: text.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
             ),

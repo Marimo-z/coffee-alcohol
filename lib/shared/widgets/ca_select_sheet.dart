@@ -17,8 +17,26 @@ class CaSelectOption<T> {
 
 /// 点选结果；滑掉取消时整次调用返回 null。
 class CaSelectPick<T> {
-  const CaSelectPick(this.value);
-  final T value;
+  const CaSelectPick(this.value) : actionId = null;
+  const CaSelectPick.action(this.actionId) : value = null;
+
+  final T? value;
+  final String? actionId;
+
+  bool get isAction => actionId != null;
+}
+
+/// 选择器底部动作，例如「新增分类」。
+class CaSelectSheetAction {
+  const CaSelectSheetAction({
+    required this.id,
+    required this.label,
+    this.icon,
+  });
+
+  final String id;
+  final String label;
+  final IconData? icon;
 }
 
 /// 从底部弹出选项列表，选项再多也不撑高当前页。
@@ -27,6 +45,7 @@ Future<CaSelectPick<T>?> showCaSelectSheet<T>({
   required String title,
   required List<CaSelectOption<T>> options,
   T? value,
+  List<CaSelectSheetAction> actions = const [],
 }) {
   return showModalBottomSheet<CaSelectPick<T>>(
     context: context,
@@ -83,7 +102,10 @@ Future<CaSelectPick<T>?> showCaSelectSheet<T>({
                     child: options.isEmpty
                         ? Padding(
                             padding: const EdgeInsets.all(24),
-                            child: Text('暂无可选项', style: text.bodyMedium),
+                            child: Text(
+                              actions.isEmpty ? '暂无可选项' : '还没有选项，可在下方新增。',
+                              style: text.bodyMedium,
+                            ),
                           )
                         : ListView.separated(
                             shrinkWrap: true,
@@ -126,6 +148,22 @@ Future<CaSelectPick<T>?> showCaSelectSheet<T>({
                             },
                           ),
                   ),
+                  if (actions.isNotEmpty) ...[
+                    Divider(height: 1, color: scheme.outline),
+                    for (final action in actions)
+                      ListTile(
+                        leading: Icon(
+                          action.icon ?? CaIcons.plus,
+                          color: scheme.primary,
+                        ),
+                        title: Text(action.label),
+                        onTap: () => Navigator.pop(
+                          ctx,
+                          CaSelectPick<T>.action(action.id),
+                        ),
+                      ),
+                    const SizedBox(height: 8),
+                  ],
                 ],
               ),
             ),
@@ -306,8 +344,9 @@ class CaSelectTile<T> extends StatelessWidget {
       options: options,
       value: value,
     );
-    if (pick == null) return;
-    onSelected(pick.value);
+    if (pick == null || pick.isAction) return;
+    final selected = pick.value;
+    if (selected is T) onSelected(selected);
   }
 
   @override

@@ -15,6 +15,9 @@ abstract final class CaIcons {
   static const IconData search = PhosphorIconsRegular.magnifyingGlass;
   static const IconData category = PhosphorIconsRegular.squaresFour;
   static const IconData bar = PhosphorIconsRegular.martini;
+  static const IconData barFill = PhosphorIconsFill.martini;
+  static const IconData bean = PhosphorIconsRegular.coffeeBean;
+  static const IconData bottle = PhosphorIconsRegular.beerBottle;
   static const IconData warning = PhosphorIconsRegular.warningCircle;
   static const IconData caretRight = PhosphorIconsRegular.caretRight;
   static const IconData caretDown = PhosphorIconsRegular.caretDown;
@@ -28,7 +31,9 @@ abstract final class CaIcons {
   static const IconData arrowClockwise = PhosphorIconsRegular.arrowClockwise;
   static const IconData megaphone = PhosphorIconsRegular.megaphoneSimple;
   static const IconData shield = PhosphorIconsRegular.shieldCheck;
-  static const IconData info = PhosphorIconsRegular.info;
+  static const IconData tip = PhosphorIconsRegular.handHeart;
+  static const IconData globe = PhosphorIconsRegular.globeSimple;
+  static const IconData camera = PhosphorIconsRegular.camera;
   static const IconData coffee = PhosphorIconsRegular.coffee;
   static const IconData coffeeFill = PhosphorIconsFill.coffee;
   static const IconData clock = PhosphorIconsRegular.clock;
@@ -41,5 +46,4 @@ abstract final class CaIcons {
   static const IconData pencil = PhosphorIconsRegular.pencilSimple;
   static const IconData trash = PhosphorIconsRegular.trash;
   static const IconData cocktail = PhosphorIconsRegular.flask;
-  static const IconData image = PhosphorIconsRegular.image;
 }

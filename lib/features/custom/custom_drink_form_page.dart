@@ -62,6 +62,8 @@ class _CustomDrinkFormPageState extends ConsumerState<CustomDrinkFormPage> {
   final _abv = TextEditingController();
   DrinkDomain _domain = DrinkDomain.coffee;
   String? _categoryId;
+  String? _categoryName;
+  var _categoryIsUser = false;
   String? _imageAsset;
   String? _pendingImagePath;
   String? _grind;
@@ -123,7 +125,35 @@ class _CustomDrinkFormPageState extends ConsumerState<CustomDrinkFormPage> {
     for (final step in detail.steps) {
       _steps.add(_StepRow(step));
     }
-    setState(() => _loading = false);
+    await _syncCategoryMeta();
+    if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _syncCategoryMeta() async {
+    final id = _categoryId;
+    if (id == null) {
+      _categoryName = null;
+      _categoryIsUser = false;
+      return;
+    }
+    final cats = await ref
+        .read(catalogRepositoryProvider)
+        .listCategories(_domain);
+    CategoryItem? found;
+    for (final cat in cats) {
+      if (cat.id == id) {
+        found = cat;
+        break;
+      }
+    }
+    if (found == null) {
+      _categoryId = null;
+      _categoryName = null;
+      _categoryIsUser = false;
+      return;
+    }
+    _categoryName = found.name;
+    _categoryIsUser = found.isUser;
   }
 
   @override
@@ -162,11 +192,48 @@ class _CustomDrinkFormPageState extends ConsumerState<CustomDrinkFormPage> {
       value: _categoryId,
       options: [
         for (final cat in cats)
-          CaSelectOption(value: cat.id, label: cat.name),
+          CaSelectOption(
+            value: cat.id,
+            label: cat.name,
+            subtitle: cat.isUser ? '自制' : null,
+          ),
+      ],
+      actions: const [
+        CaSelectSheetAction(
+          id: 'manage',
+          label: '管理分类',
+          icon: CaIcons.category,
+        ),
       ],
     );
-    if (picked == null) return;
-    setState(() => _categoryId = picked.value);
+    if (!mounted || picked == null) return;
+    if (picked.isAction) {
+      if (picked.actionId == 'manage') {
+        await _manageCategories();
+      }
+      return;
+    }
+    final id = picked.value;
+    if (id == null) return;
+    CategoryItem? match;
+    for (final cat in cats) {
+      if (cat.id == id) {
+        match = cat;
+        break;
+      }
+    }
+    setState(() {
+      _categoryId = id;
+      _categoryName = match?.name;
+      _categoryIsUser = match?.isUser ?? false;
+    });
+  }
+
+  Future<void> _manageCategories() async {
+    await context.push('/categories');
+    if (!mounted) return;
+    await _syncCategoryMeta();
+    if (mounted) setState(() {});
   }
 
   Future<void> _pickGrind() async {
@@ -174,9 +241,11 @@ class _CustomDrinkFormPageState extends ConsumerState<CustomDrinkFormPage> {
       context: context,
       title: '研磨度',
       value: _grind,
-      options: [for (final item in _grinds) CaSelectOption(value: item, label: item)],
+      options: [
+        for (final item in _grinds) CaSelectOption(value: item, label: item),
+      ],
     );
-    if (picked == null) return;
+    if (picked == null || picked.isAction) return;
     setState(() => _grind = picked.value);
   }
 
@@ -198,7 +267,7 @@ class _CustomDrinkFormPageState extends ConsumerState<CustomDrinkFormPage> {
           CaSelectOption(value: item.id, label: item.name),
       ],
     );
-    if (picked == null) return;
+    if (picked == null || picked.isAction) return;
     setState(() {
       row.ingredientId = picked.value;
       if (picked.value != null) {
@@ -338,75 +407,141 @@ class _CustomDrinkFormPageState extends ConsumerState<CustomDrinkFormPage> {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 48),
         children: [
-          const CaSectionTitle('板块'),
-          SegmentedButton<DrinkDomain>(
-            showSelectedIcon: false,
-            segments: const [
-              ButtonSegment(value: DrinkDomain.coffee, label: Text('咖啡')),
-              ButtonSegment(value: DrinkDomain.alcohol, label: Text('酒')),
-            ],
-            selected: {_domain},
-            onSelectionChanged: (value) {
-              setState(() {
-                _domain = value.first;
-                _categoryId = null;
-                _grind = _domain == DrinkDomain.coffee ? _grind : null;
-              });
-            },
-          ),
-          const SizedBox(height: 24),
-          const CaSectionTitle('分类'),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: Text(_categoryId == null ? '选择分类' : '已选分类'),
-            subtitle: _CategoryName(id: _categoryId, domain: _domain),
-            trailing: const Icon(CaIcons.caretRight),
-            onTap: _pickCategory,
-          ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _nameZh,
-            decoration: const InputDecoration(labelText: '中文名'),
-            textInputAction: TextInputAction.next,
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _nameEn,
-            decoration: const InputDecoration(labelText: '英文名（选填）'),
-            textInputAction: TextInputAction.next,
-          ),
-          const SizedBox(height: 24),
-          const CaSectionTitle('图片'),
-          AspectRatio(
-            aspectRatio: 1,
-            child: Material(
-              color: scheme.surfaceContainerHighest,
-              child: InkWell(
-                onTap: _pickImage,
-                child: _pendingImagePath != null
-                    ? Image.file(
-                        File(_pendingImagePath!),
-                        fit: BoxFit.cover,
-                        width: double.infinity,
-                        height: double.infinity,
-                      )
-                    : CaMediaHero(
-                        path: _imageAsset,
-                        fallbackName: _nameZh.text.trim().isEmpty
-                            ? '图'
-                            : _nameZh.text.trim(),
+          const CaSectionTitle('这杯是'),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SegmentedButton<DrinkDomain>(
+                    showSelectedIcon: false,
+                    segments: const [
+                      ButtonSegment(
+                        value: DrinkDomain.coffee,
+                        label: Text('咖啡'),
                       ),
+                      ButtonSegment(
+                        value: DrinkDomain.alcohol,
+                        label: Text('酒'),
+                      ),
+                    ],
+                    selected: {_domain},
+                    onSelectionChanged: (value) {
+                      setState(() {
+                        _domain = value.first;
+                        _categoryId = null;
+                        _categoryName = null;
+                        _categoryIsUser = false;
+                        _grind = _domain == DrinkDomain.coffee ? _grind : null;
+                      });
+                    },
+                  ),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(_categoryName ?? '选择分类'),
+                    subtitle: _categoryId == null
+                        ? null
+                        : Text(_categoryIsUser ? '自制' : '图鉴'),
+                    leading: const Icon(CaIcons.category),
+                    trailing: const Icon(CaIcons.caretRight),
+                    onTap: _pickCategory,
+                  ),
+                ],
               ),
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            '从相册或文件选一张。',
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
+          const SizedBox(height: 20),
+          const CaSectionTitle('样子'),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AspectRatio(
+                  aspectRatio: 4 / 3,
+                  child: Material(
+                    color: scheme.surfaceContainerHighest,
+                    child: InkWell(
+                      onTap: _pickImage,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          if (_pendingImagePath != null)
+                            Image.file(
+                              File(_pendingImagePath!),
+                              fit: BoxFit.cover,
+                            )
+                          else
+                            CaMediaHero(
+                              path: _imageAsset,
+                              fallbackName: _nameZh.text.trim().isEmpty
+                                  ? '图'
+                                  : _nameZh.text.trim(),
+                            ),
+                          Positioned(
+                            right: 12,
+                            bottom: 12,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: scheme.surface.withValues(alpha: 0.88),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 6,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      CaIcons.camera,
+                                      size: 16,
+                                      color: scheme.onSurface,
+                                    ),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      '换图',
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.labelSmall,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 12, 12, 16),
+                  child: Column(
+                    children: [
+                      TextField(
+                        controller: _nameZh,
+                        decoration: const InputDecoration(labelText: '中文名'),
+                        textInputAction: TextInputAction.next,
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _nameEn,
+                        decoration: const InputDecoration(
+                          labelText: '英文名（选填）',
+                        ),
+                        textInputAction: TextInputAction.next,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
+          const CaSectionTitle('介绍'),
           TextField(
             controller: _summary,
             decoration: const InputDecoration(labelText: '一句话'),
@@ -419,19 +554,22 @@ class _CustomDrinkFormPageState extends ConsumerState<CustomDrinkFormPage> {
             minLines: 3,
             maxLines: 8,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 20),
           const CaSectionTitle('风味标签'),
-          Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            children: [
-              for (final tag in _tags)
-                InputChip(
-                  label: Text(tag),
-                  onDeleted: () => setState(() => _tags.remove(tag)),
-                ),
-            ],
-          ),
+          if (_tags.isNotEmpty) ...[
+            Wrap(
+              spacing: 4,
+              runSpacing: 4,
+              children: [
+                for (final tag in _tags)
+                  InputChip(
+                    label: Text(tag),
+                    onDeleted: () => setState(() => _tags.remove(tag)),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+          ],
           TextField(
             controller: _tagInput,
             decoration: const InputDecoration(
@@ -442,65 +580,39 @@ class _CustomDrinkFormPageState extends ConsumerState<CustomDrinkFormPage> {
             onSubmitted: (_) => _addTag(),
           ),
           const SizedBox(height: 24),
-          Row(
-            children: [
-              const Expanded(child: CaSectionTitle('配方')),
-              TextButton.icon(
-                onPressed: () => setState(() => _recipe.add(_RecipeRow())),
-                icon: const Icon(CaIcons.plus),
-                label: const Text('一行'),
-              ),
-            ],
-          ),
+          const CaSectionTitle('配方'),
           for (var i = 0; i < _recipe.length; i++)
             _recipeCard(context, _recipe[i], i),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              const Expanded(child: CaSectionTitle('步骤')),
-              TextButton.icon(
-                onPressed: () => setState(() => _steps.add(_StepRow())),
-                icon: const Icon(CaIcons.plus),
-                label: const Text('一步'),
-              ),
-            ],
+          _AddBlockButton(
+            label: '添加一行',
+            onTap: () => setState(() => _recipe.add(_RecipeRow())),
           ),
-          for (var i = 0; i < _steps.length; i++) ...[
-            TextField(
-              controller: _steps[i].body,
-              decoration: InputDecoration(
-                labelText: '第 ${i + 1} 步',
-                suffixIcon: IconButton(
-                  onPressed: () {
-                    setState(() {
-                      _steps.removeAt(i).dispose();
-                    });
-                  },
-                  icon: const Icon(CaIcons.trash),
-                ),
-              ),
-              minLines: 1,
-              maxLines: 4,
-            ),
-            const SizedBox(height: 12),
-          ],
+          const SizedBox(height: 24),
+          const CaSectionTitle('步骤'),
+          for (var i = 0; i < _steps.length; i++) _stepCard(context, i),
+          _AddBlockButton(
+            label: '添加一步',
+            onTap: () => setState(() => _steps.add(_StepRow())),
+          ),
           if (_domain == DrinkDomain.coffee) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 24),
             const CaSectionTitle('研磨度'),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(_grind ?? '可选'),
-              trailing: const Icon(CaIcons.caretRight),
-              onTap: _pickGrind,
+            Card(
+              child: ListTile(
+                title: Text(_grind ?? '可选'),
+                trailing: const Icon(CaIcons.caretRight),
+                onTap: _pickGrind,
+              ),
             ),
           ] else ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 24),
+            const CaSectionTitle('酒精度'),
             TextField(
               controller: _abv,
-              decoration: const InputDecoration(
-                labelText: '酒精度 % vol（选填）',
+              decoration: const InputDecoration(labelText: '% vol（选填）'),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
               ),
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
               ],
@@ -512,53 +624,118 @@ class _CustomDrinkFormPageState extends ConsumerState<CustomDrinkFormPage> {
   }
 
   Widget _recipeCard(BuildContext context, _RecipeRow row, int index) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 10),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 8, 4, 12),
+        padding: const EdgeInsets.fromLTRB(12, 12, 4, 10),
         child: Column(
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                _IndexBadge(index + 1),
+                const SizedBox(width: 10),
                 Expanded(
+                  flex: 3,
                   child: TextField(
                     controller: row.name,
-                    decoration: const InputDecoration(labelText: '原料名'),
+                    decoration: const InputDecoration(
+                      labelText: '原料',
+                      isDense: true,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  flex: 2,
+                  child: TextField(
+                    controller: row.amount,
+                    decoration: const InputDecoration(
+                      labelText: '用量',
+                      hintText: '30 ml',
+                      isDense: true,
+                    ),
                   ),
                 ),
                 IconButton(
+                  tooltip: '删除这行',
                   onPressed: () {
                     setState(() {
                       _recipe.removeAt(index).dispose();
                     });
                   },
-                  icon: const Icon(CaIcons.trash),
+                  icon: Icon(CaIcons.trash, color: scheme.onSurfaceVariant),
                 ),
               ],
             ),
-            TextField(
-              controller: row.amount,
-              decoration: const InputDecoration(labelText: '用量（如 30 ml、1 片）'),
+            const SizedBox(height: 4),
+            Row(
+              children: [
+                const SizedBox(width: 38),
+                FilterChip(
+                  showCheckmark: false,
+                  selected: row.isBase,
+                  label: Text(_domain == DrinkDomain.coffee ? '主豆' : '主基酒'),
+                  onSelected: (value) {
+                    setState(() {
+                      for (final item in _recipe) {
+                        item.isBase = false;
+                      }
+                      row.isBase = value;
+                    });
+                  },
+                ),
+                const SizedBox(width: 8),
+                TextButton(
+                  onPressed: () => _pickIngredient(row),
+                  child: Text(
+                    row.ingredientId == null ? '关联吧台' : '已关联吧台',
+                    style: text.labelLarge,
+                  ),
+                ),
+              ],
             ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(_domain == DrinkDomain.coffee ? '主咖啡豆' : '主基酒'),
-              value: row.isBase,
-              onChanged: (value) {
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _stepCard(BuildContext context, int index) {
+    final scheme = Theme.of(context).colorScheme;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 10),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: _IndexBadge(index + 1),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: TextField(
+                controller: _steps[index].body,
+                decoration: const InputDecoration(
+                  hintText: '这一步做什么',
+                  isDense: true,
+                ),
+                minLines: 2,
+                maxLines: 6,
+              ),
+            ),
+            IconButton(
+              tooltip: '删除这步',
+              onPressed: () {
                 setState(() {
-                  for (final item in _recipe) {
-                    item.isBase = false;
-                  }
-                  row.isBase = value;
+                  _steps.removeAt(index).dispose();
                 });
               },
-            ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: () => _pickIngredient(row),
-                child: Text(row.ingredientId == null ? '关联吧台原料（选填）' : '已关联吧台'),
-              ),
+              icon: Icon(CaIcons.trash, color: scheme.onSurfaceVariant),
             ),
           ],
         ),
@@ -567,32 +744,70 @@ class _CustomDrinkFormPageState extends ConsumerState<CustomDrinkFormPage> {
   }
 }
 
-class _CategoryName extends ConsumerWidget {
-  const _CategoryName({required this.domain, this.id});
+class _IndexBadge extends StatelessWidget {
+  const _IndexBadge(this.index);
 
-  final String? id;
-  final DrinkDomain domain;
+  final int index;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    if (id == null) {
-      return const Text('还没选');
-    }
-    return FutureBuilder(
-      future: ref.read(catalogRepositoryProvider).listCategories(domain),
-      builder: (context, snap) {
-        var label = '…';
-        final list = snap.data;
-        if (list != null) {
-          for (final cat in list) {
-            if (cat.id == id) {
-              label = cat.name;
-              break;
-            }
-          }
-        }
-        return Text(label);
-      },
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: 28,
+      height: 28,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: scheme.primaryContainer,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Center(
+          child: Text(
+            '$index',
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(
+              color: scheme.onPrimaryContainer,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AddBlockButton extends StatelessWidget {
+  const _AddBlockButton({required this.label, required this.onTap});
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surfaceContainerHighest,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: scheme.outline.withValues(alpha: 0.7)),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(CaIcons.plus, size: 18, color: scheme.primary),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelLarge?.copyWith(color: scheme.primary),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

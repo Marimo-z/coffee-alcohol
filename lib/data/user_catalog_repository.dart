@@ -241,6 +241,21 @@ class DriftUserCatalogRepository implements UserCatalogRepository {
   }
 
   @override
+  Future<void> reorderCategories(DrinkDomain domain, List<String> ids) async {
+    await _db.transaction(() async {
+      for (var i = 0; i < ids.length; i++) {
+        await (_db.update(_db.categories)
+              ..where(
+                (t) =>
+                    t.id.equals(ids[i]) &
+                    t.domain.equals(domain.storage),
+              ))
+            .write(CategoriesCompanion(sortOrder: Value(i)));
+      }
+    });
+  }
+
+  @override
   Future<String> saveUserIngredient(UserIngredientDraft draft) async {
     final name = draft.name.trim();
     if (name.isEmpty) throw StateError('请填写名称');

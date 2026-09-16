@@ -73,8 +73,8 @@ void main() {
   });
 
   test('语义化版本比较', () {
-    expect(AppUpdateChecker.isRemoteNewer('0.1.0', '0.1.1'), isTrue);
-    expect(AppUpdateChecker.isRemoteNewer('0.1.0', '0.1.0'), isFalse);
+    expect(AppUpdateChecker.isRemoteNewer('1.0.0', '1.0.1'), isTrue);
+    expect(AppUpdateChecker.isRemoteNewer('1.0.0', '1.0.0'), isFalse);
     expect(AppUpdateChecker.normalizeVersion('v1.2.0+4'), '1.2.0');
   });
 
@@ -101,11 +101,6 @@ void main() {
   test('菜单按板块分成咖单与酒单', () {
     expect(DrinkDomain.coffee.sheetName, '咖单');
     expect(DrinkDomain.alcohol.sheetName, '酒单');
-  });
-
-  test('白天锁定酒板块时副句不叫菜单总称', () {
-    final greet = greeting(isNight: false, domain: DrinkDomain.alcohol);
-    expect(greet.subtitle, '白日酒');
   });
 
   test('咖啡与酒都用英文主标题、中文副标题', () {

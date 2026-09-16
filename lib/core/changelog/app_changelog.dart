@@ -16,14 +16,15 @@ class AppReleaseNote {
 abstract final class AppChangelog {
   static const releases = <AppReleaseNote>[
     AppReleaseNote(
-      version: '0.1.0',
+      version: '1.0.0',
       date: '2026-09-16',
-      title: '日咖夜酒开箱',
+      title: '日咖夜酒正式版',
       highlights: [
-        '白天翻咖啡，夜晚翻酒单；外观和板块分开开关',
-        '图鉴、菜单、收藏都在本地，不用账号',
-        '可以记下自己的特调，也能加分类、基酒和咖啡豆',
-        '档案可导出成 zip，自制图片会一起带走',
+        '白天翻咖啡手册，夜晚翻酒吧酒单；外观和板块是两套独立开关',
+        '底栏：图鉴、吧台、菜单、收藏、主页；菜单同一页含咖单与酒单',
+        '咖啡分类改为浓缩、奶咖、手冲、冰咖；吧台新增耶加雪菲、肯尼亚 AA、哥伦比亚慧兰、巴西黄波旁、曼特宁、安提瓜、瑰夏等名豆',
+        '酒单为 IBA 公开名册；可自建特调、分类、基酒和咖啡豆',
+        '档案可导出 zip，自制图片会一起带走；检查更新只访问 GitHub Releases',
       ],
     ),
   ];

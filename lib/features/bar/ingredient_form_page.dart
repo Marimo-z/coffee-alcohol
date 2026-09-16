@@ -1,6 +1,3 @@
-import 'dart:io';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,7 +7,7 @@ import '../../app/theme/ca_icons.dart';
 import '../../domain/models/models.dart';
 import '../../shared/widgets/ca_widgets.dart';
 
-// 用户基酒 / 咖啡豆：名称、产地、介绍、风味、做法与图。
+// 用户基酒 / 咖啡豆：名称、产地、介绍、风味与做法。
 class IngredientFormPage extends ConsumerStatefulWidget {
   const IngredientFormPage({super.key, this.ingredientId});
 
@@ -29,7 +26,6 @@ class _IngredientFormPageState extends ConsumerState<IngredientFormPage> {
   final _methodInput = TextEditingController();
   IngredientKind _kind = IngredientKind.bean;
   String? _imageAsset;
-  String? _pendingImagePath;
   final _tags = <String>[];
   final _methods = <String>[];
   var _loading = true;
@@ -81,13 +77,6 @@ class _IngredientFormPageState extends ConsumerState<IngredientFormPage> {
     super.dispose();
   }
 
-  Future<void> _pickImage() async {
-    final file = await FilePicker.pickFile(type: FileType.image);
-    final path = file?.path;
-    if (path == null || path.isEmpty) return;
-    setState(() => _pendingImagePath = path);
-  }
-
   Future<void> _save() async {
     if (_name.text.trim().isEmpty) {
       ScaffoldMessenger.of(
@@ -108,7 +97,6 @@ class _IngredientFormPageState extends ConsumerState<IngredientFormPage> {
               summary: _summary.text,
               body: _body.text,
               imageAsset: _imageAsset,
-              pendingImagePath: _pendingImagePath,
               flavorTags: List.of(_tags),
               methods: List.of(_methods),
             ),
@@ -161,7 +149,6 @@ class _IngredientFormPageState extends ConsumerState<IngredientFormPage> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Scaffold(body: CaSkeletonList());
-    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         title: Text(_isEdit ? '编辑原料' : '新增原料'),
@@ -214,25 +201,6 @@ class _IngredientFormPageState extends ConsumerState<IngredientFormPage> {
             decoration: const InputDecoration(labelText: '介绍'),
             minLines: 3,
             maxLines: 8,
-          ),
-          const SizedBox(height: 24),
-          const CaSectionTitle('图片'),
-          AspectRatio(
-            aspectRatio: 1,
-            child: Material(
-              color: scheme.surfaceContainerHighest,
-              child: InkWell(
-                onTap: _pickImage,
-                child: _pendingImagePath != null
-                    ? Image.file(File(_pendingImagePath!), fit: BoxFit.cover)
-                    : CaMediaHero(
-                        path: _imageAsset,
-                        fallbackName: _name.text.trim().isEmpty
-                            ? '料'
-                            : _name.text.trim(),
-                      ),
-              ),
-            ),
           ),
           const SizedBox(height: 24),
           const CaSectionTitle('风味标签'),

@@ -1,10 +1,10 @@
 {
-  "version": 6,
+  "version": 7,
   "categories": [
     {
       "id": "cat_espresso",
       "domain": "coffee",
-      "name": "意式",
+      "name": "浓缩",
       "sortOrder": 0,
       "coverAsset": null
     },
@@ -12,28 +12,21 @@
       "id": "cat_pour",
       "domain": "coffee",
       "name": "手冲",
-      "sortOrder": 1,
+      "sortOrder": 2,
       "coverAsset": null
     },
     {
       "id": "cat_milk",
       "domain": "coffee",
       "name": "奶咖",
-      "sortOrder": 2,
-      "coverAsset": null
-    },
-    {
-      "id": "cat_sweet",
-      "domain": "coffee",
-      "name": "巧克力与甜",
-      "sortOrder": 3,
+      "sortOrder": 1,
       "coverAsset": null
     },
     {
       "id": "cat_iced",
       "domain": "coffee",
-      "name": "冰饮",
-      "sortOrder": 4,
+      "name": "冰咖",
+      "sortOrder": 3,
       "coverAsset": null
     },
     {
@@ -81,18 +74,127 @@
     {
       "id": "ing_ethiopia",
       "kind": "bean",
-      "name": "埃塞俄比亚水洗",
-      "origin": "耶加雪菲一带",
-      "summary": "干净的柑橘与花香，适合手冲。",
-      "body": "水洗处理把果胶洗去，杯测更干净。浅中烘常见柠檬与茉莉。手冲时略降水温，花香会先出来。",
+      "name": "耶加雪菲",
+      "origin": "埃塞俄比亚 · 耶加雪菲",
+      "summary": "茉莉与柠檬，水洗手冲的入门名产区。",
+      "body": "耶加雪菲是产区名，不是单一庄园。水洗批次更干净，常见茉莉、柠檬和红茶。手冲时闷蒸后绕圈，花香会先出来。",
       "flavorTags": [
-        "柑橘",
-        "花香",
+        "茉莉",
+        "柠檬",
         "茶感"
       ],
       "methods": [
         "手冲",
         "冷萃"
+      ],
+      "imageAsset": null
+    },
+    {
+      "id": "ing_kenya_aa",
+      "kind": "bean",
+      "name": "肯尼亚 AA",
+      "origin": "肯尼亚 · 涅里 / 基安布",
+      "summary": "黑加仑与番茄的明亮酸，手冲常客。",
+      "body": "肯尼亚 AA 指较大豆粒的分级，不是风味保证。好的批次酸质利落，常见黑加仑、番茄和红茶感。水温略低一点，酸不会刮舌。",
+      "flavorTags": [
+        "黑加仑",
+        "番茄",
+        "茶感"
+      ],
+      "methods": [
+        "手冲",
+        "法压"
+      ],
+      "imageAsset": null
+    },
+    {
+      "id": "ing_colombia",
+      "kind": "bean",
+      "name": "哥伦比亚 慧兰",
+      "origin": "哥伦比亚 · 慧兰",
+      "summary": "平衡的甜与坚果，奶咖和手冲都好用。",
+      "body": "慧兰海拔高、昼夜温差大，杯测常是红糖、柑橘和可可。它没有耶加那么飘，也没有曼特宁那么沉，适合当吧台日常豆。",
+      "flavorTags": [
+        "红糖",
+        "柑橘",
+        "可可"
+      ],
+      "methods": [
+        "手冲",
+        "意式",
+        "冷萃"
+      ],
+      "imageAsset": null
+    },
+    {
+      "id": "ing_brazil",
+      "kind": "bean",
+      "name": "巴西 黄波旁",
+      "origin": "巴西 · 米纳斯",
+      "summary": "坚果可可底，低酸，浓缩和冷萃都稳。",
+      "body": "黄波旁是巴西常见的波旁变种，日晒后常见花生、巧克力与低酸。拼配里常用它垫酒体。冷萃也合适，甜更靠前。",
+      "flavorTags": [
+        "坚果",
+        "可可",
+        "低酸"
+      ],
+      "methods": [
+        "浓缩",
+        "奶咖",
+        "冷萃"
+      ],
+      "imageAsset": null
+    },
+    {
+      "id": "ing_sumatra",
+      "kind": "bean",
+      "name": "苏门答腊 曼特宁",
+      "origin": "印度尼西亚 · 苏门答腊",
+      "summary": "草本与香料，酒体沉，湿刨法的代表。",
+      "body": "曼特宁常走湿刨处理，豆表更皱，杯里是草本、雪松和厚实酒体。酸低、回味长，适合深烘意式，或傍晚那杯更沉的手冲。",
+      "flavorTags": [
+        "草本",
+        "香料",
+        "醇厚"
+      ],
+      "methods": [
+        "手冲",
+        "意式"
+      ],
+      "imageAsset": null
+    },
+    {
+      "id": "ing_guatemala",
+      "kind": "bean",
+      "name": "危地马拉 安提瓜",
+      "origin": "危地马拉 · 安提瓜谷",
+      "summary": "可可与烟感，火山土壤的平衡杯。",
+      "body": "安提瓜谷被火山环抱，夜间凉。好的水洗批次有可可、柑橘和一点烟。它能撑奶，也不至于把手冲做成一杯焦。",
+      "flavorTags": [
+        "可可",
+        "柑橘",
+        "烟感"
+      ],
+      "methods": [
+        "手冲",
+        "奶咖"
+      ],
+      "imageAsset": null
+    },
+    {
+      "id": "ing_geisha",
+      "kind": "bean",
+      "name": "巴拿马 瑰夏",
+      "origin": "巴拿马 · 波奎特",
+      "summary": "茉莉与佛手柑，浅烘手冲的名豆。",
+      "body": "瑰夏因花香和茶感出了名，不是越贵越好喝。浅烘、中细研磨、略降水温，花香才站得住。拿去深烘做浓缩往往浪费。",
+      "flavorTags": [
+        "茉莉",
+        "佛手柑",
+        "茶感"
+      ],
+      "methods": [
+        "手冲"
       ],
       "imageAsset": null
     },
@@ -766,7 +868,7 @@
       "recipe": [
         {
           "ingredientId": "ing_ethiopia",
-          "name": "埃塞俄比亚水洗",
+          "name": "耶加雪菲",
           "amountMl": null,
           "amountLabel": "15 g",
           "isBase": true
@@ -788,7 +890,7 @@
     {
       "id": "drink_mocha",
       "domain": "coffee",
-      "categoryId": "cat_sweet",
+      "categoryId": "cat_milk",
       "nameZh": "摩卡",
       "nameEn": "Caffè Mocha",
       "summary": "可可、浓缩与奶，甜要有骨。",
@@ -896,8 +998,8 @@
       ],
       "recipe": [
         {
-          "ingredientId": "ing_ethiopia",
-          "name": "咖啡豆",
+          "ingredientId": "ing_brazil",
+          "name": "巴西 黄波旁",
           "amountMl": null,
           "amountLabel": "60 g",
           "isBase": true

@@ -1,55 +1,69 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../app/providers.dart';
 import '../../app/theme/ca_icons.dart';
 import '../../core/changelog/app_changelog.dart';
 import '../../core/constants.dart';
 import '../../core/update/app_update_checker.dart';
+import '../../domain/models/enums.dart';
 import '../../shared/widgets/ca_widgets.dart';
 
-// 主页：特调、外观、档案、版本与关于。
-class HomePage extends StatelessWidget {
+// 主页：品牌头 + 特调 / 设置 / 版本 / 支持。
+class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final scheme = Theme.of(context).colorScheme;
+    final domain = ref.watch(resolvedDomainProvider);
+    final tagline = domain == DrinkDomain.coffee ? 'Coffee' : 'Alcohol';
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
           children: [
+            Text(CaConstants.appName, style: text.displaySmall),
+            const SizedBox(height: 6),
+            Text(
+              '${CaConstants.appShort} · $tagline',
+              style: text.labelSmall?.copyWith(color: scheme.onSurfaceVariant),
+            ),
+            const SizedBox(height: 28),
             const CaSectionTitle('特调'),
             Card(
               child: ListTile(
                 leading: const Icon(CaIcons.cocktail),
                 title: const Text('特调'),
-                subtitle: const Text('记下自己的咖啡和酒'),
+                subtitle: const Text('记录你的灵感'),
                 trailing: const Icon(CaIcons.caretRight),
                 onTap: () => context.push('/me/custom'),
               ),
             ),
-            const SizedBox(height: 16),
-            const CaSectionTitle('外观'),
+            const SizedBox(height: 20),
+            const CaSectionTitle('设置'),
             Card(
-              child: ListTile(
-                leading: const Icon(CaIcons.palette),
-                title: const Text('外观与格式'),
-                trailing: const Icon(CaIcons.caretRight),
-                onTap: () => context.push('/me/appearance'),
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(CaIcons.palette),
+                    title: const Text('外观与格式'),
+                    trailing: const Icon(CaIcons.caretRight),
+                    onTap: () => context.push('/me/appearance'),
+                  ),
+                  ListTile(
+                    leading: const Icon(CaIcons.export),
+                    title: const Text('档案与备份'),
+                    trailing: const Icon(CaIcons.caretRight),
+                    onTap: () => context.push('/me/backup'),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 16),
-            const CaSectionTitle('档案'),
-            Card(
-              child: ListTile(
-                leading: const Icon(CaIcons.export),
-                title: const Text('档案与备份'),
-                trailing: const Icon(CaIcons.caretRight),
-                onTap: () => context.push('/me/backup'),
-              ),
-            ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 20),
             const CaSectionTitle('版本'),
             Card(
               child: Column(
@@ -57,7 +71,7 @@ class HomePage extends StatelessWidget {
                   ListTile(
                     leading: const Icon(CaIcons.arrowClockwise),
                     title: const Text('检查更新'),
-                    subtitle: const Text('从 GitHub 查询最新安装包'),
+                    subtitle: const Text('当前 v${CaConstants.appVersion}'),
                     onTap: () => _checkUpdate(context),
                   ),
                   ListTile(
@@ -69,17 +83,34 @@ class HomePage extends StatelessWidget {
                     trailing: const Icon(CaIcons.caretRight),
                     onTap: () => context.push('/me/changelog'),
                   ),
+                  ListTile(
+                    leading: const Icon(CaIcons.globe),
+                    title: const Text('官网'),
+                    subtitle: const Text(CaConstants.siteUrl),
+                    trailing: const Icon(CaIcons.caretRight),
+                    onTap: () => _openUrl(CaConstants.siteUrl),
+                  ),
                 ],
               ),
             ),
-            const SizedBox(height: 16),
-            const CaSectionTitle('关于'),
+            const SizedBox(height: 20),
+            const CaSectionTitle('支持'),
             Card(
-              child: ListTile(
-                leading: const Icon(CaIcons.info),
-                title: const Text('关于'),
-                trailing: const Icon(CaIcons.caretRight),
-                onTap: () => context.push('/me/about'),
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(CaIcons.tip),
+                    title: const Text('打赏支持'),
+                    trailing: const Icon(CaIcons.caretRight),
+                    onTap: () => context.push('/me/tip'),
+                  ),
+                  ListTile(
+                    leading: const Icon(CaIcons.shield),
+                    title: const Text('隐私政策'),
+                    trailing: const Icon(CaIcons.caretRight),
+                    onTap: () => context.push('/me/privacy'),
+                  ),
+                ],
               ),
             ),
           ],
@@ -138,6 +169,13 @@ class HomePage extends StatelessWidget {
               child: const Text('更新说明'),
             ),
             if (hasUpdate) ...[
+              TextButton(
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _openUrl(CaConstants.siteUrl);
+                },
+                child: const Text('打开官网'),
+              ),
               TextButton(
                 onPressed: () {
                   Navigator.pop(ctx);

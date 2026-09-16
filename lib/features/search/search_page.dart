@@ -282,7 +282,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           CaSelectOption(value: item.id, label: item.name),
       ],
     );
-    if (!mounted || pick == null) return;
+    if (!mounted || pick == null || pick.isAction) return;
     _setQuery(
       _query.copyWith(
         ingredientId: pick.value,
@@ -315,8 +315,8 @@ class _SearchPageState extends ConsumerState<SearchPage> {
           ),
       ],
     );
-    if (!mounted || pick == null) return;
-    _setQuery(_query.copyWith(abv: pick.value));
+    if (!mounted || pick == null || pick.isAction || pick.value == null) return;
+    _setQuery(_query.copyWith(abv: pick.value!));
   }
 }
 

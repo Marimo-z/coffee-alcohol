@@ -13,22 +13,22 @@ final categoryListProvider = StreamProvider.autoDispose<List<CategoryItem>>((
   return ref.watch(catalogRepositoryProvider).watchCategories(domain);
 });
 
-final categoryDrinksProvider = FutureProvider.autoDispose
+final categoryDrinksProvider = StreamProvider.autoDispose
     .family<List<DrinkSummary>, String>((ref, id) {
-      ref.watch(userListsChangedProvider);
       final domain = ref.watch(resolvedDomainProvider);
       return ref
           .watch(catalogRepositoryProvider)
-          .listDrinks(domain, categoryId: id);
+          .watchDrinks(domain, categoryId: id);
     });
 
-// 分类浏览。
+// 分类浏览；左侧手柄长按拖动改顺序。
 class CategoryPage extends ConsumerWidget {
   const CategoryPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final cats = ref.watch(categoryListProvider);
+    final domain = ref.watch(resolvedDomainProvider);
     return Scaffold(
       appBar: AppBar(
         title: const Text('分类'),
@@ -55,42 +55,56 @@ class CategoryPage extends ConsumerWidget {
               message: '图鉴里这一板块暂时空着。',
             );
           }
-          return ListView.separated(
+          return ReorderableListView.builder(
             padding: const EdgeInsets.all(16),
             itemCount: items.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
+            buildDefaultDragHandles: false,
+            onReorderItem: (oldIndex, newIndex) {
+              final next = [...items];
+              final item = next.removeAt(oldIndex);
+              next.insert(newIndex, item);
+              ref
+                  .read(userCatalogRepositoryProvider)
+                  .reorderCategories(
+                    domain,
+                    next.map((e) => e.id).toList(),
+                  );
+            },
             itemBuilder: (context, index) {
               final item = items[index];
-              return Card(
-                child: ListTile(
-                  leading: SizedBox(
-                    width: 56,
-                    height: 56,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: CaMediaHero(
-                        path: item.coverAsset,
-                        fallbackName: item.name,
+              return Padding(
+                key: ValueKey(item.id),
+                padding: EdgeInsets.only(
+                  bottom: index == items.length - 1 ? 0 : 12,
+                ),
+                child: ReorderableDelayedDragStartListener(
+                  index: index,
+                  child: Card(
+                    child: ListTile(
+                      leading: Icon(
+                        CaIcons.dragHandle,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
-                    ),
-                  ),
-                  title: Text(item.name),
-                  subtitle: Text(
-                    item.isUser
-                        ? '${item.drinkCount} 款 · 自制'
-                        : '${item.drinkCount} 款',
-                  ),
-                  trailing: item.isUser
-                      ? IconButton(
-                          tooltip: '编辑',
-                          onPressed: () =>
-                              context.push('/categories/${item.id}/edit'),
-                          icon: const Icon(CaIcons.pencil),
-                        )
-                      : const Icon(CaIcons.caretRight),
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => CategoryDrinksPage(category: item),
+                      title: Text(item.name),
+                      subtitle: Text(
+                        item.isUser
+                            ? '${item.drinkCount} 款 · 自制'
+                            : '${item.drinkCount} 款',
+                      ),
+                      trailing: item.isUser
+                          ? IconButton(
+                              tooltip: '编辑',
+                              onPressed: () =>
+                                  context.push('/categories/${item.id}/edit'),
+                              icon: const Icon(CaIcons.pencil),
+                            )
+                          : const Icon(CaIcons.caretRight),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              CategoryDrinksPage(category: item),
+                        ),
+                      ),
                     ),
                   ),
                 ),

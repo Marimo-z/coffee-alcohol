@@ -37,23 +37,6 @@ class DriftCatalogRepository implements CatalogRepository {
   }
 
   @override
-  Future<List<DrinkSummary>> listDrinks(
-    DrinkDomain domain, {
-    String? categoryId,
-  }) async {
-    final query = _db.select(_db.drinks)
-      ..where((t) => t.retired.equals(0) & t.domain.equals(domain.storage));
-    if (categoryId != null) {
-      query.where((t) => t.categoryId.equals(categoryId));
-    }
-    query.orderBy([
-      (t) => OrderingTerm.asc(t.nameEn),
-      (t) => OrderingTerm.asc(t.nameZh),
-    ]);
-    return _mapDrinks(await query.get());
-  }
-
-  @override
   Stream<List<DrinkSummary>> watchDrinks(
     DrinkDomain domain, {
     String? categoryId,
@@ -72,57 +55,6 @@ class DriftCatalogRepository implements CatalogRepository {
       _db.select(_db.favorites).watch(),
       _db.select(_db.menuItems).watch(),
       _summariesFrom,
-    );
-  }
-
-  @override
-  Future<List<DrinkSummary>> featured(DrinkDomain domain) async {
-    final query = _db.select(_db.drinks)
-      ..where(
-        (t) =>
-            t.retired.equals(0) &
-            t.domain.equals(domain.storage) &
-            t.featured.equals(1),
-      )
-      ..limit(8);
-    return _mapDrinks(await query.get());
-  }
-
-  @override
-  Future<List<DrinkSummary>> recentViews() async {
-    final views = await (_db.select(
-      _db.drinkViews,
-    )..orderBy([(t) => OrderingTerm.desc(t.viewedAt)])).get();
-    if (views.isEmpty) return const [];
-    final ids = views.map((e) => e.drinkId).toList();
-    final drinks = await (_db.select(
-      _db.drinks,
-    )..where((t) => t.id.isIn(ids) & t.retired.equals(0))).get();
-    final byId = {for (final d in drinks) d.id: d};
-    final ordered = [
-      for (final id in ids)
-        if (byId[id] != null) byId[id]!,
-    ];
-    return _mapDrinks(ordered);
-  }
-
-  @override
-  Stream<List<DrinkSummary>> watchRecentViews() {
-    return combineLatest4(
-      (_db.select(
-        _db.drinkViews,
-      )..orderBy([(t) => OrderingTerm.desc(t.viewedAt)])).watch(),
-      (_db.select(_db.drinks)..where((t) => t.retired.equals(0))).watch(),
-      _db.select(_db.favorites).watch(),
-      _db.select(_db.menuItems).watch(),
-      (views, drinks, favs, menu) {
-        final byId = {for (final drink in drinks) drink.id: drink};
-        final ordered = [
-          for (final view in views)
-            if (byId[view.drinkId] != null) byId[view.drinkId]!,
-        ];
-        return _summariesFrom(ordered, favs, menu);
-      },
     );
   }
 
@@ -410,8 +342,9 @@ class DriftUserListRepository implements UserListRepository {
           final drink = byId[fav.drinkId];
           if (drink == null) continue;
           if (domain != null &&
-              DrinkDomainX.fromStorage(drink.domain) != domain)
+              DrinkDomainX.fromStorage(drink.domain) != domain) {
             continue;
+          }
           final listed = menuByDrink[drink.id];
           summaries.add(
             drinkToSummary(

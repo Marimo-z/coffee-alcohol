@@ -105,11 +105,6 @@ class AtlasPage extends ConsumerWidget {
             onPressed: () => context.push('/categories'),
             icon: const Icon(CaIcons.category),
           ),
-          IconButton(
-            tooltip: '吧台',
-            onPressed: () => context.push('/bar'),
-            icon: const Icon(CaIcons.bar),
-          ),
         ],
       ),
       body: drinks.when(

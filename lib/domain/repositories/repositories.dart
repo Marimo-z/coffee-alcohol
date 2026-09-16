@@ -2,21 +2,10 @@ import '../models/models.dart';
 
 /// 图鉴与吧台只读查询。
 abstract class CatalogRepository {
-  Future<List<DrinkSummary>> listDrinks(
-    DrinkDomain domain, {
-    String? categoryId,
-  });
-
   Stream<List<DrinkSummary>> watchDrinks(
     DrinkDomain domain, {
     String? categoryId,
   });
-
-  Future<List<DrinkSummary>> featured(DrinkDomain domain);
-
-  Future<List<DrinkSummary>> recentViews();
-
-  Stream<List<DrinkSummary>> watchRecentViews();
 
   Stream<DrinkDetail?> watchDrinkDetail(String id);
 
@@ -62,6 +51,9 @@ abstract class UserCatalogRepository {
   Future<String> saveUserCategory(UserCategoryDraft draft);
 
   Future<void> deleteUserCategory(String id);
+
+  /// 按当前列表顺序重写该板块分类的 sortOrder。
+  Future<void> reorderCategories(DrinkDomain domain, List<String> ids);
 
   Future<String> saveUserIngredient(UserIngredientDraft draft);
 

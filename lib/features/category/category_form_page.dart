@@ -1,6 +1,3 @@
-import 'dart:io';
-
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,7 +7,7 @@ import '../../app/theme/ca_icons.dart';
 import '../../domain/models/models.dart';
 import '../../shared/widgets/ca_widgets.dart';
 
-// 用户分类：名称与封面。
+// 用户分类：名称；封面沿用已有值，表单不再上传。
 class CategoryFormPage extends ConsumerStatefulWidget {
   const CategoryFormPage({super.key, this.categoryId});
 
@@ -23,7 +20,6 @@ class CategoryFormPage extends ConsumerStatefulWidget {
 class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
   final _name = TextEditingController();
   String? _coverAsset;
-  String? _pendingImagePath;
   DrinkDomain _domain = DrinkDomain.coffee;
   var _loading = true;
   var _saving = false;
@@ -82,13 +78,6 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
     super.dispose();
   }
 
-  Future<void> _pickImage() async {
-    final file = await FilePicker.pickFile(type: FileType.image);
-    final path = file?.path;
-    if (path == null || path.isEmpty) return;
-    setState(() => _pendingImagePath = path);
-  }
-
   Future<void> _save() async {
     if (_name.text.trim().isEmpty) {
       ScaffoldMessenger.of(
@@ -106,7 +95,6 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
               domain: _domain,
               name: _name.text,
               coverAsset: _coverAsset,
-              pendingImagePath: _pendingImagePath,
             ),
           );
       if (mounted) context.pop();
@@ -157,7 +145,6 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
   @override
   Widget build(BuildContext context) {
     if (_loading) return const Scaffold(body: CaSkeletonList());
-    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         title: Text(_isEdit ? '编辑分类' : '新增分类'),
@@ -193,25 +180,6 @@ class _CategoryFormPageState extends ConsumerState<CategoryFormPage> {
           TextField(
             controller: _name,
             decoration: const InputDecoration(labelText: '名称'),
-          ),
-          const SizedBox(height: 24),
-          const CaSectionTitle('封面'),
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: Material(
-              color: scheme.surfaceContainerHighest,
-              child: InkWell(
-                onTap: _pickImage,
-                child: _pendingImagePath != null
-                    ? Image.file(File(_pendingImagePath!), fit: BoxFit.cover)
-                    : CaMediaHero(
-                        path: _coverAsset,
-                        fallbackName: _name.text.trim().isEmpty
-                            ? '类'
-                            : _name.text.trim(),
-                      ),
-              ),
-            ),
           ),
         ],
       ),

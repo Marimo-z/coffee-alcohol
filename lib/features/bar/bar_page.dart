@@ -41,102 +41,96 @@ class BarPage extends ConsumerWidget {
     final items = ref.watch(barListProvider);
     return Scaffold(
       appBar: AppBar(
-        title: const Text('吧台'),
+        titleSpacing: 16,
+        title: Align(
+          alignment: Alignment.centerLeft,
+          child: SegmentedButton<IngredientKind>(
+            showSelectedIcon: false,
+            style: const ButtonStyle(
+              visualDensity: VisualDensity.compact,
+              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            ),
+            segments: const [
+              ButtonSegment(
+                value: IngredientKind.spirit,
+                label: Text('基酒'),
+              ),
+              ButtonSegment(
+                value: IngredientKind.bean,
+                label: Text('咖啡豆'),
+              ),
+            ],
+            selected: {kind},
+            emptySelectionAllowed: false,
+            onSelectionChanged: (value) {
+              ref.read(barKindProvider.notifier).state = value.first;
+            },
+          ),
+        ),
         actions: [
           IconButton(
             tooltip: '新增',
             onPressed: () => context.push('/bar/new'),
             icon: const Icon(CaIcons.plus),
           ),
-          Padding(
-            padding: const EdgeInsets.only(right: 12),
-            child: Center(
-              child: DefaultTextStyle.merge(
-                style: Theme.of(context).textTheme.labelLarge,
-                child: SegmentedButton<IngredientKind>(
-                  showSelectedIcon: false,
-                  style: const ButtonStyle(
-                    visualDensity: VisualDensity.compact,
-                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  ),
-                  segments: const [
-                    ButtonSegment(
-                      value: IngredientKind.spirit,
-                      label: Text('基酒'),
-                    ),
-                    ButtonSegment(
-                      value: IngredientKind.bean,
-                      label: Text('咖啡豆'),
-                    ),
-                  ],
-                  selected: {kind},
-                  emptySelectionAllowed: false,
-                  onSelectionChanged: (value) {
-                    ref.read(barKindProvider.notifier).state = value.first;
-                  },
-                ),
-              ),
-            ),
-          ),
         ],
       ),
-      body: items.when(
-        loading: () => const CaSkeletonList(),
-        error: (_, _) => const CaEmpty(
-          icon: CaIcons.warning,
-          title: '吧台加载失败',
-          message: '试试再进一次。',
-        ),
-        data: (list) {
-          if (list.isEmpty) {
-            return const CaEmpty(
-              illustrationAsset: 'assets/illustrations/empty_atlas.svg',
-              title: '吧台还空着',
-              message: '换基酒或咖啡豆再看看。',
-            );
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.all(16),
-            itemCount: list.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (context, index) {
-              final item = list[index];
-              return Card(
-                child: ListTile(
-                  leading: SizedBox(
-                    width: 56,
-                    height: 56,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: CaMediaHero(
-                        path: item.imageAsset,
-                        fallbackName: item.name,
-                      ),
-                    ),
-                  ),
-                  title: Text(item.name),
-                  subtitle: Text(
-                    [
-                      if (item.isUser) '自制',
-                      item.origin,
-                      item.summary,
-                    ].whereType<String>().where((e) => e.isNotEmpty).join(' · '),
-                  ),
-                  trailing: item.isUser
-                      ? IconButton(
-                          tooltip: '编辑',
-                          onPressed: () =>
-                              context.push('/ingredients/${item.id}/edit'),
-                          icon: const Icon(CaIcons.pencil),
-                        )
-                      : null,
-                  onTap: () => context.push('/ingredients/${item.id}'),
-                ),
-              );
-            },
-          );
-        },
+      body: _barBody(items),
+    );
+  }
+
+  Widget _barBody(AsyncValue<List<IngredientItem>> items) {
+    return items.when(
+      loading: () => const CaSkeletonList(),
+      error: (_, _) => const CaEmpty(
+        icon: CaIcons.warning,
+        title: '吧台加载失败',
+        message: '试试再进一次。',
       ),
+      data: (list) {
+        if (list.isEmpty) {
+          return const CaEmpty(
+            illustrationAsset: 'assets/illustrations/empty_atlas.svg',
+            title: '吧台还空着',
+            message: '换基酒或咖啡豆再看看。',
+          );
+        }
+        return ListView.separated(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+          itemCount: list.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 12),
+          itemBuilder: (context, index) {
+            final item = list[index];
+            return Card(
+              child: ListTile(
+                leading: Icon(
+                  item.kind == IngredientKind.bean
+                      ? CaIcons.bean
+                      : CaIcons.bottle,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                title: Text(item.name),
+                subtitle: Text(
+                  [
+                    if (item.isUser) '自制',
+                    item.origin,
+                    item.summary,
+                  ].whereType<String>().where((e) => e.isNotEmpty).join(' · '),
+                ),
+                trailing: item.isUser
+                    ? IconButton(
+                        tooltip: '编辑',
+                        onPressed: () =>
+                            context.push('/ingredients/${item.id}/edit'),
+                        icon: const Icon(CaIcons.pencil),
+                      )
+                    : null,
+                onTap: () => context.push('/ingredients/${item.id}'),
+              ),
+            );
+          },
+        );
+      },
     );
   }
 }
@@ -195,11 +189,19 @@ class IngredientPage extends ConsumerWidget {
             children: [
               AspectRatio(
                 aspectRatio: 16 / 9,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: CaMediaHero(
-                    path: ingredient.imageAsset,
-                    fallbackName: ingredient.name,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: scheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Center(
+                    child: Icon(
+                      ingredient.kind == IngredientKind.bean
+                          ? CaIcons.bean
+                          : CaIcons.bottle,
+                      size: 72,
+                      color: scheme.onPrimaryContainer,
+                    ),
                   ),
                 ),
               ),

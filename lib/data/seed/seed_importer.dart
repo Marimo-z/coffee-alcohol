@@ -31,16 +31,23 @@ class SeedImporter {
       final incomingDrinkIds = drinks.map((e) => e['id'] as String).toSet();
       final incomingCatIds = categories.map((e) => e['id'] as String).toSet();
       final incomingIngIds = ingredients.map((e) => e['id'] as String).toSet();
+      final existingCats = {
+        for (final row in await _db.select(_db.categories).get()) row.id: row,
+      };
 
       for (final item in categories) {
+        final id = item['id'] as String;
+        final existing = existingCats[id];
         await _db
             .into(_db.categories)
             .insertOnConflictUpdate(
               CategoriesCompanion(
-                id: Value(item['id'] as String),
+                id: Value(id),
                 domain: Value(item['domain'] as String),
                 name: Value(item['name'] as String),
-                sortOrder: Value(item['sortOrder'] as int),
+                sortOrder: Value(
+                  existing?.sortOrder ?? item['sortOrder'] as int,
+                ),
                 coverAsset: Value(item['coverAsset'] as String?),
                 seedVersion: Value(version),
                 source: const Value(CaConstants.sourceSeed),
@@ -182,18 +189,26 @@ class SeedImporter {
         }
       }
 
-      final existingCats = await _db.select(_db.categories).get();
-      for (final row in existingCats) {
+      final remainingDrinks = await _db.select(_db.drinks).get();
+      final usedCatIds = {for (final row in remainingDrinks) row.categoryId};
+      final leftoverCats = await _db.select(_db.categories).get();
+      for (final row in leftoverCats) {
         if (row.source == CaConstants.sourceUser) continue;
         if (incomingCatIds.contains(row.id)) continue;
+        if (usedCatIds.contains(row.id)) continue;
         await (_db.delete(
           _db.categories,
         )..where((t) => t.id.equals(row.id))).go();
       }
-      final existingIngs = await _db.select(_db.ingredients).get();
-      for (final row in existingIngs) {
+      final usedIngIds = {
+        for (final line in await _db.select(_db.drinkIngredients).get())
+          if (line.ingredientId != null) line.ingredientId!,
+      };
+      final leftoverIngs = await _db.select(_db.ingredients).get();
+      for (final row in leftoverIngs) {
         if (row.source == CaConstants.sourceUser) continue;
         if (incomingIngIds.contains(row.id)) continue;
+        if (usedIngIds.contains(row.id)) continue;
         await (_db.delete(
           _db.ingredients,
         )..where((t) => t.id.equals(row.id))).go();
