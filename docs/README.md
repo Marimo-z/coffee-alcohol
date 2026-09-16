@@ -34,7 +34,7 @@
 - `flutter-implement-json-serialization`
 - `flutter-add-widget-test` / `flutter-add-integration-test` / `flutter-add-widget-preview`
 - `flutter-setup-localization`（首期仅中文，暂不必启用）
-- `flutter-use-http-package`：**本项目禁止业务联网**，不要按该 skill 接入 HTTP
+- `flutter-use-http-package`：**本项目禁止业务联网**（检查更新除外，用 dart:io HttpClient），不要按该 skill 接入 HTTP
 
 ### 官方 Dart（`dart-lang/skills`）
 

@@ -1,4 +1,5 @@
 import 'package:ca_app/core/format.dart';
+import 'package:ca_app/core/update/app_update_checker.dart';
 import 'package:ca_app/data/backup/backup_service.dart';
 import 'package:ca_app/domain/models/models.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,6 +70,12 @@ void main() {
     final parsed = backupFromJson(backupToJson(payload));
     expect(parsed.drinks.single.nameZh, '自己的手冲');
     expect(parsed.drinks.single.recipe.single.name, '热水');
+  });
+
+  test('语义化版本比较', () {
+    expect(AppUpdateChecker.isRemoteNewer('0.1.0', '0.1.1'), isTrue);
+    expect(AppUpdateChecker.isRemoteNewer('0.1.0', '0.1.0'), isFalse);
+    expect(AppUpdateChecker.normalizeVersion('v1.2.0+4'), '1.2.0');
   });
 
   test('过高备份版本被拒绝', () {

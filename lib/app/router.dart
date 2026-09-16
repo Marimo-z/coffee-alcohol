@@ -14,6 +14,7 @@ import '../features/menu/menu_page.dart';
 import '../features/search/search_page.dart';
 import '../features/settings/appearance_page.dart';
 import '../features/settings/backup_page.dart';
+import '../features/settings/changelog_page.dart';
 import '../features/custom/custom_drink_form_page.dart';
 import '../features/custom/custom_drinks_page.dart';
 
@@ -139,6 +140,11 @@ final caRouter = GoRouter(
       path: '/me/backup',
       parentNavigatorKey: _rootKey,
       builder: (context, state) => const BackupPage(),
+    ),
+    GoRoute(
+      path: '/me/changelog',
+      parentNavigatorKey: _rootKey,
+      builder: (context, state) => const ChangelogPage(),
     ),
     GoRoute(
       path: '/me/about',

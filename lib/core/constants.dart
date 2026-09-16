@@ -2,6 +2,9 @@
 abstract final class CaConstants {
   static const appName = '日咖夜酒';
   static const appShort = 'C&A';
+  static const appVersion = '0.1.0';
+  static const githubOwner = '';
+  static const githubRepo = '';
   static const backupFormat = 'ca-backup';
   static const backupFormatVersion = 2;
   static const defaultDayStartMinutes = 7 * 60;
