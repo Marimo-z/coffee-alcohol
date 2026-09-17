@@ -18,6 +18,13 @@ final appDatabaseProvider = Provider<AppDatabase>((ref) {
   throw StateError('AppDatabase 需在 bootstrap 中 override');
 });
 
+/// 开屏已读出的设置，避免主界面首帧还在 AsyncLoading 时落到默认浅色。
+final bootSettingsProvider = Provider<AppSettings?>((ref) => null);
+
+AppSettings? _effectiveSettings(Ref ref) {
+  return ref.watch(settingsControllerProvider).value ?? ref.watch(bootSettingsProvider);
+}
+
 final catalogRepositoryProvider = Provider<CatalogRepository>((ref) {
   return DriftCatalogRepository(ref.watch(appDatabaseProvider));
 });
@@ -64,7 +71,11 @@ final nowProvider = StreamProvider<DateTime>((ref) {
 
 class SettingsController extends AsyncNotifier<AppSettings> {
   @override
-  Future<AppSettings> build() => ref.watch(settingsRepositoryProvider).load();
+  Future<AppSettings> build() async {
+    final boot = ref.read(bootSettingsProvider);
+    if (boot != null) return boot;
+    return ref.watch(settingsRepositoryProvider).load();
+  }
 
   Future<void> saveSettings(AppSettings settings) async {
     await ref.read(settingsRepositoryProvider).save(settings);
@@ -78,7 +89,7 @@ final settingsControllerProvider = AsyncNotifierProvider<SettingsController, App
 );
 
 final isNightProvider = Provider<bool>((ref) {
-  final settings = ref.watch(settingsControllerProvider).value;
+  final settings = _effectiveSettings(ref);
   final now = ref.watch(nowProvider).value ?? ref.watch(clockProvider).now();
   if (settings == null) return false;
   return isNight(
@@ -89,7 +100,7 @@ final isNightProvider = Provider<bool>((ref) {
 });
 
 final resolvedThemeModeProvider = Provider<ThemeMode>((ref) {
-  final settings = ref.watch(settingsControllerProvider).value;
+  final settings = _effectiveSettings(ref);
   final night = ref.watch(isNightProvider);
   if (settings == null) return ThemeMode.light;
   return switch (settings.themeMode) {
@@ -100,7 +111,7 @@ final resolvedThemeModeProvider = Provider<ThemeMode>((ref) {
 });
 
 final resolvedDomainProvider = Provider<DrinkDomain>((ref) {
-  final settings = ref.watch(settingsControllerProvider).value;
+  final settings = _effectiveSettings(ref);
   final night = ref.watch(isNightProvider);
   if (settings == null) return DrinkDomain.coffee;
   return switch (settings.domainMode) {

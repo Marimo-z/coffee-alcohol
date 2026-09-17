@@ -11,6 +11,15 @@ void main() {
     expect(formatAmount(null, '1 片', VolumeUnit.ml), '1 片');
   });
 
+  test('特调咖啡豆用量补 g', () {
+    expect(normalizeBeanAmount('18'), '18 g');
+    expect(normalizeBeanAmount('18.5'), '18.5 g');
+    expect(normalizeBeanAmount('18 g'), '18 g');
+    expect(normalizeBeanAmount(''), '');
+    expect(beanAmountForEditor('18 g'), '18');
+    expect(beanAmountForEditor('18克'), '18');
+  });
+
   test('备份 JSON 往返', () {
     final payload = BackupPayload(
       exportedAt: DateTime.parse('2026-09-15T12:00:00.000'),
@@ -28,7 +37,6 @@ void main() {
       menuItems: [
         (drinkId: 'drink_americano', sortOrder: 0, createdAt: 2, price: '28'),
       ],
-      drinkViews: [(drinkId: 'drink_americano', viewedAt: 3)],
     );
     final parsed = backupFromJson(backupToJson(payload));
     expect(parsed.settings.themeMode, ThemePref.dark);
@@ -52,7 +60,6 @@ void main() {
       ),
       favorites: const [],
       menuItems: const [],
-      drinkViews: const [],
       drinks: const [
         BackupUserDrink(
           id: 'drink_user_1',

@@ -162,9 +162,6 @@ class DriftUserCatalogRepository implements UserCatalogRepository {
         _db.menuItems,
       )..where((t) => t.drinkId.equals(id))).go();
       await (_db.delete(
-        _db.drinkViews,
-      )..where((t) => t.drinkId.equals(id))).go();
-      await (_db.delete(
         _db.drinkIngredients,
       )..where((t) => t.drinkId.equals(id))).go();
       await (_db.delete(

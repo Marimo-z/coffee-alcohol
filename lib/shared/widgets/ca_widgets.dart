@@ -4,6 +4,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/theme/ca_icons.dart';
+import '../../core/format.dart';
 import '../../core/media/ca_media_store.dart';
 import '../../domain/models/models.dart';
 
@@ -381,6 +382,37 @@ class CaStatusScaffold extends StatelessWidget {
       error: (error, _) =>
           const CaEmpty(icon: CaIcons.warning, title: '读库失败', message: '请重试。'),
       data: (_) => builder(context),
+    );
+  }
+}
+
+/// 序号与正文同一行高，首行对齐。
+class CaNumberedLine extends StatelessWidget {
+  const CaNumberedLine({super.key, required this.index, required this.body});
+
+  final int index;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final style = Theme.of(context).textTheme.bodyMedium?.copyWith(height: 1.6);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          width: 28,
+          child: Text(
+            twoDigits(index),
+            style: style?.copyWith(
+              color: scheme.primary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(child: Text(body, style: style)),
+      ],
     );
   }
 }

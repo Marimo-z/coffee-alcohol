@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -15,9 +13,7 @@ import '../../shared/widgets/ca_widgets.dart';
 
 final drinkDetailProvider = StreamProvider.autoDispose
     .family<DrinkDetail?, String>((ref, id) {
-      final repo = ref.watch(catalogRepositoryProvider);
-      unawaited(repo.recordView(id));
-      return repo.watchDrinkDetail(id);
+      return ref.watch(catalogRepositoryProvider).watchDrinkDetail(id);
     });
 
 // 饮品详情：介绍、风味、配方、步骤。

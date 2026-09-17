@@ -35,12 +35,23 @@ class HomePage extends ConsumerWidget {
             const SizedBox(height: 28),
             const CaSectionTitle('特调'),
             Card(
-              child: ListTile(
-                leading: const Icon(CaIcons.cocktail),
-                title: const Text('特调'),
-                subtitle: const Text('记录你的灵感'),
-                trailing: const Icon(CaIcons.caretRight),
-                onTap: () => context.push('/me/custom'),
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(CaIcons.category),
+                    title: const Text('分类'),
+                    subtitle: const Text('饮品类型管理'),
+                    trailing: const Icon(CaIcons.caretRight),
+                    onTap: () => context.push('/categories'),
+                  ),
+                  ListTile(
+                    leading: const Icon(CaIcons.cocktail),
+                    title: const Text('特调'),
+                    subtitle: const Text('记录你的灵感'),
+                    trailing: const Icon(CaIcons.caretRight),
+                    onTap: () => context.push('/me/custom'),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 20),
@@ -94,7 +105,7 @@ class HomePage extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 20),
-            const CaSectionTitle('支持'),
+            const CaSectionTitle('关于'),
             Card(
               child: Column(
                 children: [

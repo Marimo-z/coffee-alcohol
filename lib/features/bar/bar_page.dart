@@ -146,10 +146,6 @@ class IngredientPage extends ConsumerWidget {
     final drinks = ref.watch(ingredientDrinksProvider(id));
     return Scaffold(
       appBar: AppBar(
-        title: item.maybeWhen(
-          data: (v) => Text(v?.name ?? '原料'),
-          orElse: () => const Text('原料'),
-        ),
         actions: [
           item.maybeWhen(
             data: (v) => v != null && v.isUser
@@ -178,126 +174,167 @@ class IngredientPage extends ConsumerWidget {
               message: '换一支再看看。',
             );
           }
-          final scheme = Theme.of(context).colorScheme;
-          final text = Theme.of(context).textTheme;
-          final kindLabel = ingredient.kind == IngredientKind.bean
-              ? '咖啡豆'
-              : '基酒';
-          final origin = ingredient.origin;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 48),
             children: [
-              AspectRatio(
-                aspectRatio: 16 / 9,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: scheme.primaryContainer,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Center(
-                    child: Icon(
-                      ingredient.kind == IngredientKind.bean
-                          ? CaIcons.bean
-                          : CaIcons.bottle,
-                      size: 72,
-                      color: scheme.onPrimaryContainer,
-                    ),
-                  ),
+              _IngredientMasthead(ingredient: ingredient),
+              if (ingredient.flavorTags.isNotEmpty) ...[
+                const SizedBox(height: 20),
+                Wrap(
+                  spacing: 4,
+                  runSpacing: 4,
+                  children: [
+                    for (final tag in ingredient.flavorTags) CaTag(tag),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 4,
-                runSpacing: 4,
-                children: [
-                  CaTag(kindLabel),
-                  if (ingredient.isUser) const CaTag('自制'),
-                  if (origin != null && origin.isNotEmpty) CaTag(origin),
-                ],
-              ),
+              ],
               const SizedBox(height: 32),
               const CaSectionTitle('介绍'),
               Text(
                 ingredient.body,
-                style: text.bodyLarge?.copyWith(height: 1.7),
+                style: Theme.of(context).textTheme.bodyLarge?.copyWith(height: 1.7),
               ),
-              if (ingredient.flavorTags.isNotEmpty) ...[
-                const SizedBox(height: 32),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Text('风味', style: text.labelSmall),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Wrap(
-                        alignment: WrapAlignment.end,
-                        spacing: 4,
-                        runSpacing: 4,
-                        children: [
-                          for (final tag in ingredient.flavorTags) CaTag(tag),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
               if (ingredient.methods.isNotEmpty) ...[
                 const SizedBox(height: 32),
                 const CaSectionTitle('常用做法'),
-                for (var i = 0; i < ingredient.methods.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 16),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        twoDigits(i + 1),
-                        style: text.labelSmall?.copyWith(
-                          color: scheme.primary,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-                          ingredient.methods[i],
-                          style: text.bodyMedium?.copyWith(height: 1.6),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                _IngredientMethods(methods: ingredient.methods),
               ],
               const SizedBox(height: 32),
               const CaSectionTitle('用它调制'),
-              drinks.when(
-                loading: () => const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 12),
-                  child: LinearProgressIndicator(),
-                ),
-                error: (_, _) => const SizedBox.shrink(),
-                data: (list) {
-                  if (list.isEmpty) {
-                    return Text(
-                      '还没有用它做的饮品。',
-                      style: text.bodyMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    );
-                  }
-                  return Column(
-                    children: [
-                      for (var i = 0; i < list.length; i++) ...[
-                        if (i > 0) const SizedBox(height: 4),
-                        CaDrinkTile(drink: list[i]),
-                      ],
-                    ],
-                  );
-                },
-              ),
+              _IngredientDrinks(drinks: drinks),
             ],
           );
         },
       ),
+    );
+  }
+}
+
+/// 产地行 + 衬线大标题 + 一句风味。
+class _IngredientMasthead extends StatelessWidget {
+  const _IngredientMasthead({required this.ingredient});
+
+  final IngredientItem ingredient;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    final origin = ingredient.origin?.trim();
+    final kicker = [
+      ingredient.kind == IngredientKind.bean ? '咖啡豆' : '基酒',
+      if (ingredient.isUser) '自制',
+      if (origin != null && origin.isNotEmpty) origin,
+    ].join(' · ');
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(
+              ingredient.kind == IngredientKind.bean ? CaIcons.bean : CaIcons.bottle,
+              size: 18,
+              color: scheme.primary,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                kicker,
+                style: text.labelSmall,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(ingredient.name, style: text.displaySmall),
+        if (ingredient.summary.isNotEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            ingredient.summary,
+            style: text.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+              height: 1.5,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// 短做法横排成目录，长句仍可折行。
+class _IngredientMethods extends StatelessWidget {
+  const _IngredientMethods({required this.methods});
+
+  final List<String> methods;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    final maxW = MediaQuery.sizeOf(context).width - 32;
+    final indexStyle = text.labelSmall?.copyWith(
+      color: scheme.primary,
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    return Wrap(
+      spacing: 24,
+      runSpacing: 16,
+      children: [
+        for (var i = 0; i < methods.length; i++)
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: maxW),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(twoDigits(i + 1), style: indexStyle),
+                const SizedBox(width: 8),
+                Flexible(child: Text(methods[i], style: text.titleMedium)),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _IngredientDrinks extends StatelessWidget {
+  const _IngredientDrinks({required this.drinks});
+
+  final AsyncValue<List<DrinkSummary>> drinks;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return drinks.when(
+      loading: () => const Column(
+        children: [
+          CaSkeletonBox(height: 72),
+          SizedBox(height: 12),
+          CaSkeletonBox(height: 72),
+        ],
+      ),
+      error: (_, _) => const SizedBox.shrink(),
+      data: (list) {
+        if (list.isEmpty) {
+          return Text(
+            '还没有用它做的饮品。',
+            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          );
+        }
+        return Column(
+          children: [
+            for (var i = 0; i < list.length; i++) ...[
+              if (i > 0) const SizedBox(height: 12),
+              Card(child: CaDrinkTile(drink: list[i])),
+            ],
+          ],
+        );
+      },
     );
   }
 }

@@ -20,7 +20,6 @@ part 'app_database.g.dart';
     FlavorNotes,
     Favorites,
     MenuItems,
-    DrinkViews,
     AppSettingsRows,
     SeedMeta,
   ],
@@ -31,7 +30,7 @@ class AppDatabase extends _$AppDatabase {
     : super(executor ?? driftDatabase(name: 'ca_app'));
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -76,6 +75,9 @@ CREATE VIRTUAL TABLE IF NOT EXISTS drinks_fts USING fts5(
         await customStatement(
           "ALTER TABLE ingredients ADD COLUMN source TEXT NOT NULL DEFAULT 'seed'",
         );
+      }
+      if (from < 7) {
+        await customStatement('DROP TABLE IF EXISTS drink_views');
       }
     },
   );

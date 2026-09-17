@@ -282,27 +282,6 @@ class DriftCatalogRepository implements CatalogRepository {
     final list = tags.toList()..sort();
     return list;
   }
-
-  @override
-  Future<void> recordView(String drinkId) async {
-    final now = DateTime.now().millisecondsSinceEpoch;
-    await _db
-        .into(_db.drinkViews)
-        .insertOnConflictUpdate(
-          DrinkViewsCompanion(drinkId: Value(drinkId), viewedAt: Value(now)),
-        );
-    final all = await (_db.select(
-      _db.drinkViews,
-    )..orderBy([(t) => OrderingTerm.desc(t.viewedAt)])).get();
-    if (all.length > CaConstants.maxRecentViews) {
-      final extra = all.skip(CaConstants.maxRecentViews);
-      for (final row in extra) {
-        await (_db.delete(
-          _db.drinkViews,
-        )..where((t) => t.drinkId.equals(row.drinkId))).go();
-      }
-    }
-  }
 }
 
 class DriftUserListRepository implements UserListRepository {

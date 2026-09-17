@@ -36,8 +36,6 @@ abstract class CatalogRepository {
   });
 
   Future<List<String>> allFlavorTags(DrinkDomain domain);
-
-  Future<void> recordView(String drinkId);
 }
 
 /// 用户自建特调。

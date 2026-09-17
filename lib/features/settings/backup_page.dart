@@ -11,14 +11,13 @@ class BackupPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('档案与备份')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
         children: [
           Text(
-            'zip 含设置、收藏、菜单、最近看过，以及自制分类、原料、特调和图片。种子图鉴仍在 App 内。',
+            'zip 含设置、收藏、菜单，以及自制分类、原料、特调和图片。种子图鉴仍在 App 内。',
             style: Theme.of(context).textTheme.bodyLarge,
           ),
           const SizedBox(height: 16),
@@ -46,13 +45,6 @@ class BackupPage extends ConsumerWidget {
                 ),
               ],
             ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            '旧的 .json 备份不再作为导入入口。',
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: scheme.onSurfaceVariant),
           ),
         ],
       ),
@@ -87,7 +79,7 @@ class BackupPage extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: const Text('覆盖本机档案？'),
         content: const Text(
-          '导入会替换设置、收藏、菜单和最近看过，并写入备份里的自制图鉴与图片。种子图鉴不会被改掉。',
+          '导入会替换设置、收藏、菜单，并写入备份里的自制图鉴与图片。种子图鉴不会被改掉。',
         ),
         actions: [
           TextButton(

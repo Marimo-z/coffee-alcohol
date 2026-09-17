@@ -24,7 +24,6 @@ class DriftBackupRepository implements BackupRepository {
     final settings = await _settings.load();
     final favorites = await _db.select(_db.favorites).get();
     final menu = await _db.select(_db.menuItems).get();
-    final views = await _db.select(_db.drinkViews).get();
     final cats = await (_db.select(
       _db.categories,
     )..where((t) => t.source.equals(CaConstants.sourceUser))).get();
@@ -89,9 +88,6 @@ class DriftBackupRepository implements BackupRepository {
             createdAt: row.createdAt,
             price: row.price,
           ),
-      ],
-      drinkViews: [
-        for (final row in views) (drinkId: row.drinkId, viewedAt: row.viewedAt),
       ],
       categories: [
         for (final row in cats)
@@ -290,7 +286,6 @@ class DriftBackupRepository implements BackupRepository {
       await _settings.save(payload.settings);
       await _db.delete(_db.favorites).go();
       await _db.delete(_db.menuItems).go();
-      await _db.delete(_db.drinkViews).go();
       for (final item in payload.favorites) {
         final exists = await (_db.select(
           _db.drinks,
@@ -325,23 +320,6 @@ class DriftBackupRepository implements BackupRepository {
                 sortOrder: item.sortOrder,
                 createdAt: item.createdAt,
                 price: Value(item.price),
-              ),
-            );
-      }
-      for (final item in payload.drinkViews) {
-        final exists = await (_db.select(
-          _db.drinks,
-        )..where((t) => t.id.equals(item.drinkId))).getSingleOrNull();
-        if (exists == null) {
-          ignored++;
-          continue;
-        }
-        await _db
-            .into(_db.drinkViews)
-            .insert(
-              DrinkViewsCompanion.insert(
-                drinkId: item.drinkId,
-                viewedAt: item.viewedAt,
               ),
             );
       }
@@ -412,10 +390,6 @@ Map<String, dynamic> backupToJson(BackupPayload payload) {
           'createdAt': item.createdAt,
           if (item.price != null) 'price': item.price,
         },
-    ],
-    'drinkViews': [
-      for (final item in payload.drinkViews)
-        {'drinkId': item.drinkId, 'viewedAt': item.viewedAt},
     ],
     'categories': [
       for (final item in payload.categories)
@@ -515,12 +489,6 @@ BackupPayload backupFromJson(Map<String, dynamic> json) {
           createdAt: item['createdAt'] as int,
           price: item['price'] as String?,
         ),
-    ],
-    drinkViews: [
-      for (final item
-          in (json['drinkViews'] as List? ?? const [])
-              .cast<Map<String, dynamic>>())
-        (drinkId: item['drinkId'] as String, viewedAt: item['viewedAt'] as int),
     ],
     categories: [
       for (final item

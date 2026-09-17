@@ -26,9 +26,6 @@ final caRouter = GoRouter(
   navigatorKey: _rootKey,
   initialLocation: '/atlas',
   routes: [
-    GoRoute(path: '/today', redirect: (_, _) => '/atlas'),
-    GoRoute(path: '/me', redirect: (_, _) => '/home'),
-    GoRoute(path: '/me/favorites', redirect: (_, _) => '/favorites'),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
         return AppShell(navigationShell: navigationShell);

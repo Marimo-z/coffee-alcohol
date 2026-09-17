@@ -109,14 +109,6 @@ class MenuItems extends Table {
   Set<Column<Object>> get primaryKey => {drinkId};
 }
 
-class DrinkViews extends Table {
-  TextColumn get drinkId => text().references(Drinks, #id)();
-  IntColumn get viewedAt => integer()();
-
-  @override
-  Set<Column<Object>> get primaryKey => {drinkId};
-}
-
 class AppSettingsRows extends Table {
   IntColumn get id => integer()();
   TextColumn get themeMode => text()();

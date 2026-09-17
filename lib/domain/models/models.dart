@@ -316,7 +316,6 @@ class BackupPayload {
     required this.settings,
     required this.favorites,
     required this.menuItems,
-    required this.drinkViews,
     this.categories = const [],
     this.ingredients = const [],
     this.drinks = const [],
@@ -327,7 +326,6 @@ class BackupPayload {
   final List<({String drinkId, int createdAt})> favorites;
   final List<({String drinkId, int sortOrder, int createdAt, String? price})>
   menuItems;
-  final List<({String drinkId, int viewedAt})> drinkViews;
   final List<BackupUserCategory> categories;
   final List<BackupUserIngredient> ingredients;
   final List<BackupUserDrink> drinks;
