@@ -1,7 +1,7 @@
 name: ca_app
 description: 日咖夜酒 — 离线咖啡与鸡尾酒图鉴
 publish_to: "none"
-version: 1.0.0+10
+version: 1.0.0+11
 
 environment:
   sdk: ^3.12.0

@@ -10,6 +10,8 @@ build/
 .idea/
 .vscode/
 *.freezed.dart
+.flutter-plugins
+.flutter-plugins-dependencies
 
 # Android
 android/local.properties

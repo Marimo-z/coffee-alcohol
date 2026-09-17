@@ -2,7 +2,9 @@
 
 完全离线的 Android 饮品图鉴：**白天翻咖啡，夜晚翻酒单**。
 
-应用 ID：`dev.ca.ca_app`。文档见 **[docs/README.md](docs/README.md)**。
+应用 ID：`dev.ca.ca_app`。版本 **1.0.0**。文档见 **[docs/README.md](docs/README.md)**。
+
+官网与安装包：<https://ca.marimo.top/>
 
 ## 运行
 
@@ -14,13 +16,12 @@ dart run build_runner build --delete-conflicting-outputs
 flutter run
 ```
 
-首次在仓库根目录创建工程时请保留 `docs/`。
+## 已实现
 
-## 已实现（M0–M3 + 部分 P1）
-
-- 四 Tab：今日 / 图鉴 / 菜单 / 我的
-- Drift + 种子图鉴（美式、内格罗尼等）
+- 五 Tab：图鉴 / 吧台 / 菜单 / 收藏 / 主页
+- Drift + 种子图鉴（咖啡分类与 IBA 公开酒单）
 - 收藏、上架咖单/酒单、拖拽排序
-- 外观与板块两套独立开关、时段、ml/oz
-- 本地备份导入导出
+- 外观与板块两套独立开关、时段、ml/oz（咖啡豆用量为 g）
+- 本地 zip 备份（含自制图）
 - 详情风味雷达；时段本地通知（默认关）
+- 纸色开屏，资源就绪后再进入主界面
