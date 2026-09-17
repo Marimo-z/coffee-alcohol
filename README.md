@@ -16,6 +16,15 @@ dart run build_runner build --delete-conflicting-outputs
 flutter run
 ```
 
+## 打包
+
+```bash
+flutter build apk --release
+copy build\app\outputs\flutter-apk\app-release.apk dist\ca-1.0.0.apk
+```
+
+安装包在 **`dist/`**。`build/` 里是编译中间文件，不用管。
+
 ## 已实现
 
 - 五 Tab：图鉴 / 吧台 / 菜单 / 收藏 / 主页

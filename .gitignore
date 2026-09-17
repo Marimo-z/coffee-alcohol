@@ -34,3 +34,7 @@ Thumbs.db
 # IBA 官网参考图（仅本地手绘对照，不入库）
 tool/iba_photo_refs/images/
 __pycache__/
+
+# 打包好的安装包（体积大，只放本机 dist/）
+dist/*.apk
+dist/*.aab

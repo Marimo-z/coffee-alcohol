@@ -4,56 +4,53 @@ import 'ca_colors.dart';
 
 TextTheme _textTheme(Brightness brightness, ColorScheme scheme) {
   final base = brightness == Brightness.light ? ThemeData.light().textTheme : ThemeData.dark().textTheme;
-  final sans = base
-      .copyWith(
-        displaySmall: base.displaySmall?.copyWith(
-          fontSize: 30,
-          height: 1.25,
-          fontWeight: FontWeight.w600,
-          color: scheme.onSurface,
-        ),
-        headlineSmall: base.headlineSmall?.copyWith(
-          fontSize: 22,
-          height: 1.3,
-          fontWeight: FontWeight.w600,
-          color: scheme.onSurface,
-        ),
-        titleMedium: base.titleMedium?.copyWith(
-          fontSize: 16,
-          height: 1.4,
-          fontWeight: FontWeight.w600,
-          color: scheme.onSurface,
-        ),
-        bodyLarge: base.bodyLarge?.copyWith(
-          fontSize: 16,
-          height: 1.7,
-          fontWeight: FontWeight.w400,
-          color: scheme.onSurface,
-        ),
-        bodyMedium: base.bodyMedium?.copyWith(
-          fontSize: 15,
-          height: 1.45,
-          fontWeight: FontWeight.w400,
-          color: scheme.onSurface,
-        ),
-        labelLarge: base.labelLarge?.copyWith(
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
-          color: scheme.onSurface,
-        ),
-        labelSmall: base.labelSmall?.copyWith(
-          fontSize: 12,
-          height: 1.3,
-          letterSpacing: 0.8,
-          fontWeight: FontWeight.w500,
-          color: scheme.onSurfaceVariant,
-        ),
-      )
-      .apply(fontFamily: 'Noto Sans SC');
-  return sans.copyWith(
-    displaySmall: sans.displaySmall?.copyWith(fontFamily: 'Noto Serif SC', fontWeight: FontWeight.w600),
-    headlineSmall: sans.headlineSmall?.copyWith(fontFamily: 'Noto Serif SC', fontWeight: FontWeight.w600),
+  final text = base.copyWith(
+    displaySmall: base.displaySmall?.copyWith(
+      fontSize: 30,
+      height: 1.25,
+      fontWeight: FontWeight.w600,
+      fontFamily: 'serif',
+      color: scheme.onSurface,
+    ),
+    headlineSmall: base.headlineSmall?.copyWith(
+      fontSize: 22,
+      height: 1.3,
+      fontWeight: FontWeight.w600,
+      fontFamily: 'serif',
+      color: scheme.onSurface,
+    ),
+    titleMedium: base.titleMedium?.copyWith(
+      fontSize: 16,
+      height: 1.4,
+      fontWeight: FontWeight.w600,
+      color: scheme.onSurface,
+    ),
+    bodyLarge: base.bodyLarge?.copyWith(
+      fontSize: 16,
+      height: 1.7,
+      fontWeight: FontWeight.w400,
+      color: scheme.onSurface,
+    ),
+    bodyMedium: base.bodyMedium?.copyWith(
+      fontSize: 15,
+      height: 1.45,
+      fontWeight: FontWeight.w400,
+      color: scheme.onSurface,
+    ),
+    labelLarge: base.labelLarge?.copyWith(
+      fontSize: 14,
+      fontWeight: FontWeight.w500,
+      color: scheme.onSurface,
+    ),
+    labelSmall: base.labelSmall?.copyWith(
+      fontSize: 12,
+      height: 1.3,
+      letterSpacing: 0.8,
+      fontWeight: FontWeight.w500,
+      color: scheme.onSurfaceVariant,
+    ),
   );
+  return text;
 }
 
 ThemeData _build({required Brightness brightness, required ColorScheme scheme, required CaColors extra}) {

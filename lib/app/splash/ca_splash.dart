@@ -104,7 +104,7 @@ class CaSplashLayer extends StatelessWidget {
                 CaConstants.appName,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Noto Serif SC',
+                  fontFamily: 'serif',
                   fontSize: 32,
                   height: 1.2,
                   fontWeight: FontWeight.w600,
@@ -122,7 +122,6 @@ class CaSplashLayer extends StatelessWidget {
                 CaConstants.appEnglish,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontFamily: 'Noto Sans SC',
                   fontSize: 12,
                   height: 1.3,
                   fontWeight: FontWeight.w500,

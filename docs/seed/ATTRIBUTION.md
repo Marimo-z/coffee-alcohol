@@ -12,4 +12,4 @@ IBA 官网照片与长文案受版权保护，App 内配图仍是本地绘制的
 
 ## 字体
 
-正文字体 [Noto Sans SC](https://github.com/notofonts/noto-cjk) 与标题字体 [Noto Serif SC](https://github.com/notofonts/noto-cjk) 使用 SIL Open Font License 1.1。可变字体子集位于 `assets/fonts/`，许可证全文见 `assets/fonts/OFL.txt`。
+中文使用 Android 系统字体，安装包内不再附带 Noto Sans/Serif SC。
