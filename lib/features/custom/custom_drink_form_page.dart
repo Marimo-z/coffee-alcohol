@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../app/theme/ca_icons.dart';
+import '../../core/format.dart';
 import '../../domain/models/models.dart';
 import '../../shared/widgets/ca_select_sheet.dart';
 import '../../shared/widgets/ca_widgets.dart';
@@ -113,10 +114,14 @@ class _CustomDrinkFormPageState extends ConsumerState<CustomDrinkFormPage> {
       ..clear()
       ..addAll(drink.flavorTags);
     for (final line in detail.recipe) {
+      final grams = drink.domain == DrinkDomain.coffee &&
+          (line.isBase || line.ingredientId != null);
       _recipe.add(
         _RecipeRow(
           name: line.name,
-          amount: line.amountLabel ?? '',
+          amount: grams
+              ? beanAmountForEditor(line.amountLabel ?? '')
+              : (line.amountLabel ?? ''),
           ingredientId: line.ingredientId,
           isBase: line.isBase,
         ),
@@ -276,6 +281,7 @@ class _CustomDrinkFormPageState extends ConsumerState<CustomDrinkFormPage> {
           row.name.text = match.first.name;
         }
       }
+      _syncBeanAmountField(row);
     });
   }
 
@@ -326,7 +332,9 @@ class _CustomDrinkFormPageState extends ConsumerState<CustomDrinkFormPage> {
                 for (final row in _recipe)
                   RecipeLine(
                     name: row.name.text,
-                    amountLabel: row.amount.text,
+                    amountLabel: _usesGrams(row)
+                        ? normalizeBeanAmount(row.amount.text)
+                        : row.amount.text,
                     ingredientId: row.ingredientId,
                     isBase: row.isBase,
                   ),
@@ -374,6 +382,17 @@ class _CustomDrinkFormPageState extends ConsumerState<CustomDrinkFormPage> {
 
   void _toast(String text) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  bool _usesGrams(_RecipeRow row) =>
+      _domain == DrinkDomain.coffee &&
+      (row.isBase || row.ingredientId != null);
+
+  void _syncBeanAmountField(_RecipeRow row) {
+    if (!_usesGrams(row)) return;
+    row.amount.text = beanAmountForEditor(
+      row.amount.text.replaceFirst(RegExp(r'\s*ml$', caseSensitive: false), ''),
+    );
   }
 
   @override
@@ -529,9 +548,7 @@ class _CustomDrinkFormPageState extends ConsumerState<CustomDrinkFormPage> {
                       const SizedBox(height: 12),
                       TextField(
                         controller: _nameEn,
-                        decoration: const InputDecoration(
-                          labelText: '英文名（选填）',
-                        ),
+                        decoration: const InputDecoration(labelText: '英文名（选填）'),
                         textInputAction: TextInputAction.next,
                       ),
                     ],
@@ -652,11 +669,19 @@ class _CustomDrinkFormPageState extends ConsumerState<CustomDrinkFormPage> {
                   flex: 2,
                   child: TextField(
                     controller: row.amount,
-                    decoration: const InputDecoration(
+                    decoration: InputDecoration(
                       labelText: '用量',
-                      hintText: '30 ml',
+                      hintText: _usesGrams(row) ? '18' : '30 ml',
+                      suffixText: _usesGrams(row) ? 'g' : null,
                       isDense: true,
                     ),
+                    keyboardType: _usesGrams(row)
+                        ? const TextInputType.numberWithOptions(decimal: true)
+                        : TextInputType.text,
+                    inputFormatters: [
+                      if (_usesGrams(row))
+                        FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                    ],
                   ),
                 ),
                 IconButton(
@@ -684,6 +709,7 @@ class _CustomDrinkFormPageState extends ConsumerState<CustomDrinkFormPage> {
                         item.isBase = false;
                       }
                       row.isBase = value;
+                      _syncBeanAmountField(row);
                     });
                   },
                 ),
@@ -763,9 +789,9 @@ class _IndexBadge extends StatelessWidget {
         child: Center(
           child: Text(
             '$index',
-            style: Theme.of(context).textTheme.labelLarge?.copyWith(
-              color: scheme.onPrimaryContainer,
-            ),
+            style: Theme.of(
+              context,
+            ).textTheme.labelLarge?.copyWith(color: scheme.onPrimaryContainer),
           ),
         ),
       ),

@@ -37,3 +37,19 @@ String? normalizeMenuPrice(String? raw) {
 
 String formatMenuPrice(String amount, PriceCurrency currency) =>
     '${currency.symbol}$amount';
+
+final _plainAmount = RegExp(r'^\d+(\.\d+)?$');
+final _gramsSuffix = RegExp(r'\s*(g|克)$', caseSensitive: false);
+
+/// 特调咖啡豆：纯数字补 g，已有单位则不动。
+String normalizeBeanAmount(String raw) {
+  final text = raw.trim();
+  if (text.isEmpty) return text;
+  if (_plainAmount.hasMatch(text)) return '$text g';
+  return text;
+}
+
+/// 编辑框只留数字，单位用 suffix 展示。
+String beanAmountForEditor(String raw) {
+  return raw.trim().replaceFirst(_gramsSuffix, '').trim();
+}
