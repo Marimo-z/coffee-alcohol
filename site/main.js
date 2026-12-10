@@ -8,7 +8,7 @@
     owner: "Marimo-z",
     repo: "coffee-alcohol",
     apkUrl: "",
-    githubHome: "https://github.com/Marimo-z",
+    githubHome: "https://github.com/Marimo-z/coffee-alcohol",
   };
 
   const apiBase = `https://api.github.com/repos/${config.owner}/${config.repo}`;
