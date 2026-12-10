@@ -3,7 +3,7 @@ abstract final class CaConstants {
   static const appName = '日咖夜酒';
   static const appShort = 'C&A';
   static const appEnglish = 'Coffee & Alcohol';
-  static const appVersion = '1.0.0';
+  static const appVersion = '1.0.1';
   static const githubOwner = 'Marimo-z';
   static const githubRepo = 'coffee-alcohol';
   static const siteUrl = 'https://ca.marimo.top/';
