@@ -258,6 +258,19 @@ img {
   margin-bottom: 1.15rem;
 }
 
+.section__lead {
+  margin: 0.55rem 0 0;
+  max-width: 40rem;
+  color: var(--muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.section__lead a {
+  color: inherit;
+  text-underline-offset: 0.15em;
+}
+
 .section__head h2 {
   margin: 0;
   font-size: clamp(1.45rem, 2.8vw, 1.85rem);
