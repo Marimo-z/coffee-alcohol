@@ -4,9 +4,9 @@
   const themeDuration = 550;
 
   const config = {
-    // 公开分发仓（应用仓库私有，安装包和官网发到这里）
+    // 源码仓即分发仓：Releases 与官网同仓
     owner: "Marimo-z",
-    repo: "coffee-alcohol-releases",
+    repo: "coffee-alcohol",
     apkUrl: "",
     githubHome: "https://github.com/Marimo-z",
   };

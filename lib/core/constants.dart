@@ -5,7 +5,7 @@ abstract final class CaConstants {
   static const appEnglish = 'Coffee & Alcohol';
   static const appVersion = '1.0.0';
   static const githubOwner = 'Marimo-z';
-  static const githubRepo = 'coffee-alcohol-releases';
+  static const githubRepo = 'coffee-alcohol';
   static const siteUrl = 'https://ca.marimo.top/';
   static const backupFormat = 'ca-backup';
   static const backupFormatVersion = 2;

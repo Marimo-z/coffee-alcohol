@@ -1,12 +1,10 @@
 # 日咖夜酒宣传站（静态页）
 
-本目录是官网源码。线上托管在公开分发仓（与 APK Releases 同仓）：
+本目录是官网源码，由本仓库 GitHub Actions 部署到 Pages：
 
 **https://ca.marimo.top/**
 
-公开仓：https://github.com/Marimo-z/coffee-alcohol-releases
-
-应用仓库保持私有。安装包和 GitHub Pages 官网放在上述公开仓。
+仓库：https://github.com/Marimo-z/coffee-alcohol
 
 ## 本地预览
 
@@ -16,25 +14,9 @@ npx --yes serve site
 
 ## 更新线上官网
 
-改完本仓库 `site/` 后同步到公开仓：
+改完 `site/` 后推送到 `main`，Actions 会自动发布 Pages。无需再向其它仓库 force push。
 
-```powershell
-# 在项目根目录执行
-$deploy = "$env:TEMP\coffee-alcohol-releases-web"
-Remove-Item $deploy -Recurse -Force -ErrorAction SilentlyContinue
-New-Item -ItemType Directory -Force -Path $deploy | Out-Null
-Copy-Item -Recurse -Force site\* $deploy\
-New-Item -ItemType File -Force -Path "$deploy\.nojekyll" | Out-Null
-Push-Location $deploy
-git init -b main
-git add -A
-git commit -m "deploy: update site"
-git remote add origin https://github.com/Marimo-z/coffee-alcohol-releases.git
-git push -u origin main --force
-Pop-Location
-```
-
-注意：`git push --force` 只会更新分支上的网页文件，**不会删除已有 Releases / Tag**。务必带上 `CNAME`，否则 GitHub Pages 会清掉自定义域名。
+手动触发：GitHub → Actions → Deploy site → Run workflow。
 
 ## 绑定域名
 
@@ -43,15 +25,15 @@ Pop-Location
 若需更换：
 
 1. 改 `site/CNAME` 为一行新域名
-2. 同步到公开仓
+2. 推送到 `main` 让 Actions 部署
 3. DNS：`CNAME` → 主机记录 `ca`，记录值 `marimo-z.github.io`
-4. Pages 设置里确认 Custom domain，并勾选 **Enforce HTTPS**
+4. 仓库 Settings → Pages → Custom domain，勾选 **Enforce HTTPS**
 
 ## 可改配置
 
 编辑 `site/main.js` 顶部 `config`：
 
-- `owner` / `repo`：默认 `Marimo-z/coffee-alcohol-releases`
+- `owner` / `repo`：默认 `Marimo-z/coffee-alcohol`
 - `apkUrl`：可选直链
 - `githubHome`：开发者主页
 
