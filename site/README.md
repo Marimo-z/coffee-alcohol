@@ -31,10 +31,12 @@ npx --yes serve site
 
 ## 可改配置
 
+发新版时同步改 `site/releases.json`（官网历史列表与「下载最新版」直链都读它），并更新 `site/index.html` 里下载按钮的兜底 `href`。
+
 编辑 `site/main.js` 顶部 `config`：
 
 - `owner` / `repo`：默认 `Marimo-z/coffee-alcohol`
-- `apkUrl`：可选直链
-- `githubHome`：开发者主页
+- `releasesJson`：默认 `./releases.json`
+- `githubHome`：仓库主页
 
 顶栏可切换明暗主题，色板对齐应用内咖啡手册 / 酒吧酒单。
