@@ -2,9 +2,10 @@
 
 完全离线的 Android 饮品图鉴：**白天翻咖啡，夜晚翻酒单**。
 
-应用 ID：`dev.ca.ca_app`。版本 **1.0.0**。文档见 **[docs/README.md](docs/README.md)**。
+应用 ID：`dev.ca.ca_app`。版本 **1.0.1**。文档见 **[docs/README.md](docs/README.md)**。
 
-官网与安装包：<https://ca.marimo.top/>
+官网与安装包：<https://ca.marimo.top/>  
+源码与 Releases：<https://github.com/Marimo-z/coffee-alcohol>
 
 ## 运行
 
@@ -20,7 +21,7 @@ flutter run
 
 ```bash
 flutter build apk --release
-copy build\app\outputs\flutter-apk\app-release.apk dist\ca-1.0.0.apk
+copy build\app\outputs\flutter-apk\app-release.apk dist\ca-1.0.1.apk
 ```
 
 安装包在 **`dist/`**。`build/` 里是编译中间文件，不用管。
