@@ -16,6 +16,16 @@ class AppReleaseNote {
 abstract final class AppChangelog {
   static const releases = <AppReleaseNote>[
     AppReleaseNote(
+      version: '1.0.1',
+      date: '2026-12-10',
+      title: '源码开源，更新通道合一',
+      highlights: [
+        '项目开源：检查更新与安装包都走同一个公开仓库',
+        '官网与 Releases 集中在 coffee-alcohol',
+        '建议从官网重装本版，旧包会连不上已下线的分发仓',
+      ],
+    ),
+    AppReleaseNote(
       version: '1.0.0',
       date: '2026-09-17',
       title: '日咖夜酒来了',
