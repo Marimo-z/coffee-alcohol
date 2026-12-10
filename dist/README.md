@@ -4,7 +4,7 @@
 
 ```bash
 flutter build apk --release
-copy build\app\outputs\flutter-apk\app-release.apk dist\ca-1.0.0.apk
+copy build\app\outputs\flutter-apk\app-release.apk dist\ca-1.0.1.apk
 ```
 
 对外分发走 GitHub Releases：https://github.com/Marimo-z/coffee-alcohol/releases
