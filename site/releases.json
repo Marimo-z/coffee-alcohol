@@ -1,0 +1,22 @@
+[
+  {
+    "version": "1.0.1",
+    "tag": "v1.0.1",
+    "publishedAt": "2026-12-10T02:14:06Z",
+    "apk": {
+      "name": "ca-1.0.1.apk",
+      "size": 69663878,
+      "url": "https://github.com/Marimo-z/coffee-alcohol/releases/download/v1.0.1/ca-1.0.1.apk"
+    }
+  },
+  {
+    "version": "1.0.0",
+    "tag": "v1.0.0",
+    "publishedAt": "2026-12-10T02:03:06Z",
+    "apk": {
+      "name": "ca-1.0.0.apk",
+      "size": 69663874,
+      "url": "https://github.com/Marimo-z/coffee-alcohol/releases/download/v1.0.0/ca-1.0.0.apk"
+    }
+  }
+]
